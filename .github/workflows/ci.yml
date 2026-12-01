@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: bitdance-pocket-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -22,6 +25,7 @@ jobs:
           repository: CodeEagle/bitdance-pocket
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: private-src
+          persist-credentials: false
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
@@ -36,9 +40,15 @@ jobs:
         working-directory: private-src
         run: npm test
 
+      - name: Wipe Private Checkout
+        if: always()
+        run: rm -rf -- private-src
+
   pocket-build-macos:
     name: Pocket Release Toolchain Build & Lint (macOS 15 arm64)
     runs-on: macos-15
+    env:
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Checkout Public CI Repo
         uses: actions/checkout@v4
@@ -51,6 +61,7 @@ jobs:
           repository: CodeEagle/bitdance-pocket
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: private-src
+          persist-credentials: false
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
@@ -72,26 +83,95 @@ jobs:
           node "$RUNNER_TEMP/install_studio.mjs" --dir="$RUNNER_TEMP/pocket-sdk" --no-start
           echo "POCKET_SDK_ROOT=$RUNNER_TEMP/pocket-sdk" >> "$GITHUB_ENV"
 
-      - name: Sync Pocket Tsconfig & Agent Contract
+      - name: Run Compliance, Typecheck, Strict Lint, Conformance & Builds
         working-directory: private-src
         run: |
-          node "$POCKET_SDK_ROOT/scripts/create_project.mjs" --sync-agents . --sdk-root="$POCKET_SDK_ROOT"
+          set -euo pipefail
+          SOURCE_SHA="$(git rev-parse HEAD)"
+          export SOURCE_SHA
+          run_gate() {
+            local step_name="$1"
+            shift
+            echo "=== Running ${step_name} ==="
+            if ! "$@" > "$RUNNER_TEMP/step.log" 2>&1; then
+              cat "$RUNNER_TEMP/step.log"
+              node -e '
+                const fs = require("node:fs");
+                const tail = fs.readFileSync(process.env.RUNNER_TEMP + "/step.log", "utf8").slice(-3500);
+                fs.writeFileSync(process.env.RUNNER_TEMP + "/ci-report.json", JSON.stringify({
+                  status: "failed",
+                  stage: process.argv[1],
+                  source_sha: process.env.SOURCE_SHA,
+                  run_url: process.env.RUN_URL,
+                  diagnostics: tail,
+                }, null, 2));
+              ' "$step_name"
+              exit 1
+            fi
+            cat "$RUNNER_TEMP/step.log"
+          }
 
-      - name: Run Compliance, Typecheck, Strict AST Lint & Conformance Tests
-        working-directory: private-src
-        run: |
-          npm run check:compliance
-          npm run check
-          npm run lint
-          npm test
+          run_gate "sync-agents" node "$POCKET_SDK_ROOT/scripts/create_project.mjs" --sync-agents . --sdk-root="$POCKET_SDK_ROOT"
+          run_gate "check:compliance" npm run check:compliance
+          run_gate "check" npm run check
+          run_gate "lint" npm run lint
+          run_gate "test" npm test
+          run_gate "build" npm run build
+          run_gate "build:web" npm run build:web
 
-      - name: Build Guest Bytecode (app.qjbc + app.pak) & Web Bundle
-        working-directory: private-src
-        run: |
-          npm run build
-          npm run build:web
-          ls -lh build/pocket/app.qjbc build/pocket/app.pak
-          ls -lh build/web/pocket-web.js build/web/pocket.config.json build/web/app.qjbc build/web/app.pak build/web/engine/pocketjs.wasm
+          node --input-type=module - <<'EOF'
+          import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+
+          const requiredFiles = [
+            "build/pocket/app.qjbc",
+            "build/pocket/app.pak",
+            "build/pocket/app.bytecode.json",
+            "build/pocket/guest-manifest.json",
+            "build/web/pocket.config.json",
+            "build/web/build-info.json",
+            "build/web/pocket-web.js",
+            "build/web/app.qjbc",
+            "build/web/app.pak",
+            "build/web/engine/pocketjs.wasm",
+          ];
+          for (const rel of requiredFiles) {
+            if (!existsSync(rel) || statSync(rel).size <= 0) {
+              throw new Error(`Missing or empty build artifact: ${rel}`);
+            }
+          }
+
+          const bcMeta = JSON.parse(readFileSync("build/pocket/app.bytecode.json", "utf8"));
+          const sdkPkg = JSON.parse(readFileSync(`${process.env.POCKET_SDK_ROOT}/package.json`, "utf8"));
+          const sizes = {
+            app_qjbc_bytes: statSync("build/pocket/app.qjbc").size,
+            app_pak_bytes: statSync("build/pocket/app.pak").size,
+            pocketjs_wasm_bytes: statSync("build/web/engine/pocketjs.wasm").size,
+          };
+
+          const report = {
+            status: "passed",
+            stage: "all_gates_green",
+            source_sha: process.env.SOURCE_SHA,
+            run_url: process.env.RUN_URL,
+            sdk_version: sdkPkg.version,
+            bytecode_abi: bcMeta.runtimeAbi,
+            gates: ["check:compliance", "check", "lint", "test", "build", "build:web"],
+            artifact_sizes: sizes,
+          };
+          writeFileSync(`${process.env.RUNNER_TEMP}/ci-report.json`, JSON.stringify(report, null, 2));
+
+          const summary = [
+            "## BitDance Pocket Release Build & Conformance Summary",
+            "",
+            `- **Private Source Commit**: \`${process.env.SOURCE_SHA}\``,
+            `- **Pocket Release SDK**: \`sdk-v${sdkPkg.version}\` (\`PocketFlutter/pocket-releases\`)`,
+            `- **QuickJS Bytecode ABI**: \`${bcMeta.runtimeAbi}\``,
+            `- **All Gates Passed**: \`check:compliance\`, \`check\`, \`lint --strict\`, \`conformance test\`, \`build\`, \`build:web\``,
+            `- **Artifact Sizes**: \`app.qjbc\` = ${sizes.app_qjbc_bytes} B, \`app.pak\` = ${sizes.app_pak_bytes} B, \`pocketjs.wasm\` = ${sizes.pocketjs_wasm_bytes} B`,
+            "",
+          ].join("\n");
+          writeFileSync(process.env.GITHUB_STEP_SUMMARY, summary, { flag: "a" });
+          EOF
 
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
@@ -100,5 +180,24 @@ jobs:
           path: |
             private-src/build/pocket/app.qjbc
             private-src/build/pocket/app.pak
+            private-src/build/pocket/app.bytecode.json
+            private-src/build/pocket/guest-manifest.json
             private-src/build/web/
           if-no-files-found: error
+
+      - name: Wipe Private Checkout & Publish Sanitized CI Status
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: |
+          rm -rf -- private-src "$RUNNER_TEMP/step.log"
+          if [[ -f "$RUNNER_TEMP/ci-report.json" ]]; then
+            cd ci-runner
+            git checkout --orphan ci-status-tmp
+            git rm -rf . >/dev/null 2>&1 || true
+            cp "$RUNNER_TEMP/ci-report.json" latest.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add latest.json
+            git commit -m "ci: report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
+            git push origin HEAD:refs/heads/ci-status --force >/dev/null 2>&1 || true
+          fi
