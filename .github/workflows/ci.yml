@@ -36,9 +36,20 @@ jobs:
         working-directory: private-src
         run: npm run check:compliance
 
-      - name: Run Pixel-Composer Conformance Suite
+      - name: Run Pixel-Composer Conformance & Parallel Track Suites
         working-directory: private-src
-        run: npm test
+        run: |
+          npm test
+          for extra_test in tests/test_upstream_schemas.mjs tests/test_exact_wave1.mjs tests/test_exact_wave2.mjs; do
+            if [[ -f "$extra_test" ]]; then
+              echo "=== Running ${extra_test} ==="
+              node --experimental-strip-types "$extra_test"
+            fi
+          done
+          if [[ -f "tests/run_showcase_oracle_a.mjs" ]]; then
+            echo "=== Running 113 Showcase Oracle A Baseline ==="
+            node --experimental-strip-types tests/run_showcase_oracle_a.mjs
+          fi
 
       - name: Wipe Private Checkout
         if: always()
@@ -132,6 +143,18 @@ jobs:
           run_gate "check" npm run check
           run_gate "lint" npm run lint
           run_gate "test" npm test
+
+          for extra_test in tests/test_upstream_schemas.mjs tests/test_exact_wave1.mjs tests/test_exact_wave2.mjs; do
+            if [[ -f "$extra_test" ]]; then
+              run_gate "$extra_test" node --experimental-strip-types "$extra_test"
+            fi
+          done
+
+          mkdir -p build
+          if [[ -f "tests/run_showcase_oracle_a.mjs" ]]; then
+            run_gate "showcase-oracle-a" node --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
+          fi
+
           run_gate "build:mobile" npm run build:mobile
           run_gate "build:web" npm run build:web
           run_gate "flutter:pub-get" bash -lc "cd flutter && flutter pub get"
@@ -170,6 +193,16 @@ jobs:
             pocketjs_wasm_bytes: statSync("build/web/engine/pocketjs.wasm").size,
           };
 
+          let oracleSummary = null;
+          if (existsSync("build/showcase-oracle-a-report.json")) {
+            try {
+              const rawOracle = JSON.parse(readFileSync("build/showcase-oracle-a-report.json", "utf8"));
+              oracleSummary = rawOracle.summary ?? rawOracle;
+            } catch {
+              oracleSummary = null;
+            }
+          }
+
           const report = {
             status: "passed",
             stage: "all_gates_green",
@@ -184,16 +217,18 @@ jobs:
               "check",
               "lint",
               "test",
+              ...(oracleSummary ? ["showcase-oracle-a"] : []),
               "build:mobile",
               "build:web",
               "flutter:pub-get",
               "flutter:analyze",
             ],
             artifact_sizes: sizes,
+            ...(oracleSummary ? { showcase_oracle_a: oracleSummary } : {}),
           };
           writeFileSync(`${process.env.RUNNER_TEMP}/ci-report.json`, JSON.stringify(report, null, 2));
 
-          const summary = [
+          const summaryLines = [
             "## BitDance Pocket Release Build & Conformance Summary",
             "",
             `- **Private Source Commit**: \`${process.env.SOURCE_SHA}\``,
@@ -202,9 +237,14 @@ jobs:
             `- **QuickJS Bytecode ABI**: \`${bcMeta.runtimeAbi}\``,
             `- **All Gates Passed**: \`check:compliance\`, \`check\`, \`lint --strict\`, \`conformance test\`, \`build:mobile\`, \`build:web\`, \`flutter pub get\`, \`flutter analyze\``,
             `- **Artifact Sizes**: \`app.qjbc\` = ${sizes.app_qjbc_bytes} B, \`app.pak\` = ${sizes.app_pak_bytes} B, \`pocketjs.wasm\` = ${sizes.pocketjs_wasm_bytes} B`,
-            "",
-          ].join("\n");
-          writeFileSync(process.env.GITHUB_STEP_SUMMARY, summary, { flag: "a" });
+          ];
+          if (oracleSummary) {
+            summaryLines.push(
+              `- **Showcase Oracle A**: \`${JSON.stringify(oracleSummary).slice(0, 400)}\``,
+            );
+          }
+          summaryLines.push("");
+          writeFileSync(process.env.GITHUB_STEP_SUMMARY, summaryLines.join("\n"), { flag: "a" });
           EOF
 
       - name: Upload Release Artifacts
@@ -216,6 +256,7 @@ jobs:
             private-src/build/pocket/app.pak
             private-src/build/pocket/app.bytecode.json
             private-src/build/pocket/guest-manifest.json
+            private-src/build/showcase-oracle-a-report.json
             private-src/flutter/assets/
             private-src/build/web/
           if-no-files-found: error
