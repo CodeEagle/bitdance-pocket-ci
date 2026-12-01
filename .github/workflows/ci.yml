@@ -48,7 +48,7 @@ jobs:
           done
           if [[ -f "tests/run_showcase_oracle_a.mjs" ]]; then
             echo "=== Running 113 Showcase Oracle A Baseline ==="
-            node --experimental-strip-types tests/run_showcase_oracle_a.mjs
+            node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs
           fi
 
       - name: Wipe Private Checkout
@@ -152,7 +152,7 @@ jobs:
 
           mkdir -p build
           if [[ -f "tests/run_showcase_oracle_a.mjs" ]]; then
-            run_gate "showcase-oracle-a" node --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
+            run_gate "showcase-oracle-a" node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
           fi
 
           run_gate "build:mobile" npm run build:mobile
