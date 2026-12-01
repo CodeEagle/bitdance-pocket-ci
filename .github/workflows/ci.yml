@@ -46,10 +46,19 @@ jobs:
               node --experimental-strip-types "$extra_test"
             fi
           done
+          mkdir -p build
           if [[ -f "tests/run_showcase_oracle_a.mjs" ]]; then
             echo "=== Running 113 Showcase Oracle A Baseline ==="
-            node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs
+            node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
           fi
+
+      - name: Upload Showcase Oracle A Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showcase-oracle-a-report
+          path: private-src/build/showcase-oracle-a-report.json
+          if-no-files-found: warn
 
       - name: Wipe Private Checkout
         if: always()
@@ -149,11 +158,6 @@ jobs:
               run_gate "$extra_test" node --experimental-strip-types "$extra_test"
             fi
           done
-
-          mkdir -p build
-          if [[ -f "tests/run_showcase_oracle_a.mjs" ]]; then
-            run_gate "showcase-oracle-a" node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
-          fi
 
           run_gate "build:mobile" npm run build:mobile
           run_gate "build:web" npm run build:web
@@ -256,7 +260,6 @@ jobs:
             private-src/build/pocket/app.pak
             private-src/build/pocket/app.bytecode.json
             private-src/build/pocket/guest-manifest.json
-            private-src/build/showcase-oracle-a-report.json
             private-src/flutter/assets/
             private-src/build/web/
           if-no-files-found: error
