@@ -45,7 +45,7 @@ jobs:
         run: rm -rf -- private-src
 
   pocket-build-macos:
-    name: Pocket Release Toolchain Build & Lint (macOS 15 arm64)
+    name: Pocket Release Toolchain & Flutter Host Build (macOS 15 arm64)
     runs-on: macos-15
     env:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -68,6 +68,12 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Setup Flutter Stable (for pocket-open-sdk sdk-v0.1.35 Host)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
       - name: Install Standalone SDK from PocketFlutter/pocket-releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -83,7 +89,7 @@ jobs:
           node "$RUNNER_TEMP/install_studio.mjs" --dir="$RUNNER_TEMP/pocket-sdk" --no-start
           echo "POCKET_SDK_ROOT=$RUNNER_TEMP/pocket-sdk" >> "$GITHUB_ENV"
 
-      - name: Run Compliance, Typecheck, Strict Lint, Conformance & Builds
+      - name: Run Compliance, Typecheck, Strict Lint, Conformance, Guest/Web Build & Flutter Host Analyze
         working-directory: private-src
         run: |
           set -euo pipefail
@@ -116,8 +122,10 @@ jobs:
           run_gate "check" npm run check
           run_gate "lint" npm run lint
           run_gate "test" npm test
-          run_gate "build" npm run build
+          run_gate "build:mobile" npm run build:mobile
           run_gate "build:web" npm run build:web
+          run_gate "flutter:pub-get" bash -lc "cd flutter && flutter pub get"
+          run_gate "flutter:analyze" bash -lc "cd flutter && flutter analyze --no-fatal-infos"
 
           node --input-type=module - <<'EOF'
           import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -127,6 +135,10 @@ jobs:
             "build/pocket/app.pak",
             "build/pocket/app.bytecode.json",
             "build/pocket/guest-manifest.json",
+            "flutter/assets/app.qjbc",
+            "flutter/assets/app.pak",
+            "flutter/assets/app.bytecode.json",
+            "flutter/assets/guest-manifest.json",
             "build/web/pocket.config.json",
             "build/web/build-info.json",
             "build/web/pocket-web.js",
@@ -154,8 +166,18 @@ jobs:
             source_sha: process.env.SOURCE_SHA,
             run_url: process.env.RUN_URL,
             sdk_version: sdkPkg.version,
+            open_sdk_ref: "sdk-v0.1.35",
             bytecode_abi: bcMeta.runtimeAbi,
-            gates: ["check:compliance", "check", "lint", "test", "build", "build:web"],
+            gates: [
+              "check:compliance",
+              "check",
+              "lint",
+              "test",
+              "build:mobile",
+              "build:web",
+              "flutter:pub-get",
+              "flutter:analyze",
+            ],
             artifact_sizes: sizes,
           };
           writeFileSync(`${process.env.RUNNER_TEMP}/ci-report.json`, JSON.stringify(report, null, 2));
@@ -165,8 +187,9 @@ jobs:
             "",
             `- **Private Source Commit**: \`${process.env.SOURCE_SHA}\``,
             `- **Pocket Release SDK**: \`sdk-v${sdkPkg.version}\` (\`PocketFlutter/pocket-releases\`)`,
+            `- **Flutter Host Dependency**: \`PocketFlutter/pocket-open-sdk.git\` @ \`sdk-v0.1.35\` (\`sdk/packages/pocket_flutter\`)`,
             `- **QuickJS Bytecode ABI**: \`${bcMeta.runtimeAbi}\``,
-            `- **All Gates Passed**: \`check:compliance\`, \`check\`, \`lint --strict\`, \`conformance test\`, \`build\`, \`build:web\``,
+            `- **All Gates Passed**: \`check:compliance\`, \`check\`, \`lint --strict\`, \`conformance test\`, \`build:mobile\`, \`build:web\`, \`flutter pub get\`, \`flutter analyze\``,
             `- **Artifact Sizes**: \`app.qjbc\` = ${sizes.app_qjbc_bytes} B, \`app.pak\` = ${sizes.app_pak_bytes} B, \`pocketjs.wasm\` = ${sizes.pocketjs_wasm_bytes} B`,
             "",
           ].join("\n");
@@ -182,6 +205,7 @@ jobs:
             private-src/build/pocket/app.pak
             private-src/build/pocket/app.bytecode.json
             private-src/build/pocket/guest-manifest.json
+            private-src/flutter/assets/
             private-src/build/web/
           if-no-files-found: error
 
