@@ -12,34 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  sync-bootstrap:
-    name: Bootstrap & Verify Private Repo Access
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout Public CI Repo
-        uses: actions/checkout@v4
-
-      - name: Unpack Bootstrap Archive to Private Repo (if present)
-        if: hashFiles('bootstrap/bitdance-pocket-src.tar.gz') != ''
-        env:
-          PAT_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
-        run: |
-          set -euo pipefail
-          WORK_DIR="$(mktemp -d)"
-          tar -xzf bootstrap/bitdance-pocket-src.tar.gz -C "$WORK_DIR"
-          cd "$WORK_DIR"
-          rm -rf .git
-          git init -b main
-          git config user.name "CodeEagle"
-          git config user.email "CodeEagle@users.noreply.github.com"
-          git add -A
-          git commit -m "feat: complete Pixel-Composer port on PocketFlutter/pocket-releases"
-          git remote add origin "https://x-access-token:${PAT_TOKEN}@github.com/CodeEagle/bitdance-pocket.git"
-          git push --force origin main
-
   conformance-ubuntu:
     name: Conformance & Compliance (Ubuntu 24.04 · Node 24)
-    needs: sync-bootstrap
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout Private Source Repo
@@ -64,7 +38,6 @@ jobs:
 
   pocket-build-macos:
     name: Pocket Release Toolchain Build & Lint (macOS 15 arm64)
-    needs: sync-bootstrap
     runs-on: macos-15
     steps:
       - name: Checkout Public CI Repo
@@ -118,7 +91,7 @@ jobs:
           npm run build
           npm run build:web
           ls -lh build/pocket/app.qjbc build/pocket/app.pak
-          ls -lh build/web/index.html
+          ls -lh build/web/pocket-web.js build/web/pocket.config.json build/web/app.qjbc build/web/app.pak build/web/engine/pocketjs.wasm
 
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
