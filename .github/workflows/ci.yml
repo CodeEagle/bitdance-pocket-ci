@@ -1,0 +1,131 @@
+name: BitDance Pocket Build & Conformance CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: bitdance-pocket-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync-bootstrap:
+    name: Bootstrap & Verify Private Repo Access
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Public CI Repo
+        uses: actions/checkout@v4
+
+      - name: Unpack Bootstrap Archive to Private Repo (if present)
+        if: hashFiles('bootstrap/bitdance-pocket-src.tar.gz') != ''
+        env:
+          PAT_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          WORK_DIR="$(mktemp -d)"
+          tar -xzf bootstrap/bitdance-pocket-src.tar.gz -C "$WORK_DIR"
+          cd "$WORK_DIR"
+          rm -rf .git
+          git init -b main
+          git config user.name "CodeEagle"
+          git config user.email "CodeEagle@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: complete Pixel-Composer port on PocketFlutter/pocket-releases"
+          git remote add origin "https://x-access-token:${PAT_TOKEN}@github.com/CodeEagle/bitdance-pocket.git"
+          git push --force origin main
+
+  conformance-ubuntu:
+    name: Conformance & Compliance (Ubuntu 24.04 · Node 24)
+    needs: sync-bootstrap
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Private Source Repo
+        uses: actions/checkout@v4
+        with:
+          repository: CodeEagle/bitdance-pocket
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private-src
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verify Pocket Guest Compliance
+        working-directory: private-src
+        run: npm run check:compliance
+
+      - name: Run Pixel-Composer Conformance Suite
+        working-directory: private-src
+        run: npm test
+
+  pocket-build-macos:
+    name: Pocket Release Toolchain Build & Lint (macOS 15 arm64)
+    needs: sync-bootstrap
+    runs-on: macos-15
+    steps:
+      - name: Checkout Public CI Repo
+        uses: actions/checkout@v4
+        with:
+          path: ci-runner
+
+      - name: Checkout Private Source Repo
+        uses: actions/checkout@v4
+        with:
+          repository: CodeEagle/bitdance-pocket
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private-src
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install Standalone SDK from PocketFlutter/pocket-releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -f "ci-runner/scripts/install_studio.mjs" ]; then
+            cp ci-runner/scripts/install_studio.mjs "$RUNNER_TEMP/install_studio.mjs"
+          else
+            gh api repos/PocketFlutter/pocket-releases/contents/scripts/install_studio.mjs --jq .content \
+              | base64 --decode > "$RUNNER_TEMP/install_studio.mjs"
+          fi
+          node "$RUNNER_TEMP/install_studio.mjs" --dir="$RUNNER_TEMP/pocket-sdk" --no-start
+          echo "POCKET_SDK_ROOT=$RUNNER_TEMP/pocket-sdk" >> "$GITHUB_ENV"
+
+      - name: Sync Pocket Tsconfig & Agent Contract
+        working-directory: private-src
+        run: |
+          node "$POCKET_SDK_ROOT/scripts/create_project.mjs" --sync-agents . --sdk-root="$POCKET_SDK_ROOT"
+
+      - name: Run Compliance, Typecheck, Strict AST Lint & Conformance Tests
+        working-directory: private-src
+        run: |
+          npm run check:compliance
+          npm run check
+          npm run lint
+          npm test
+
+      - name: Build Guest Bytecode (app.qjbc + app.pak) & Web Bundle
+        working-directory: private-src
+        run: |
+          npm run build
+          npm run build:web
+          ls -lh build/pocket/app.qjbc build/pocket/app.pak
+          ls -lh build/web/index.html
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitdance-pocket-release-bundle
+          path: |
+            private-src/build/pocket/app.qjbc
+            private-src/build/pocket/app.pak
+            private-src/build/web/
+          if-no-files-found: error
