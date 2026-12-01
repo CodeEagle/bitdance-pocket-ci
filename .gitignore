@@ -1,0 +1,4 @@
+.DS_Store
+bootstrap/
+scripts/publish_codeeagle.mjs
+scripts/sealed_box.mjs
