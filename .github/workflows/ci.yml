@@ -55,6 +55,14 @@ jobs:
         with:
           path: ci-runner
 
+      - name: Checkout PocketFlutter/pocket-releases Installer
+        uses: actions/checkout@v4
+        with:
+          repository: PocketFlutter/pocket-releases
+          path: pocket-installer
+          persist-credentials: false
+          show-progress: false
+
       - name: Checkout Private Source Repo
         uses: actions/checkout@v4
         with:
@@ -74,23 +82,12 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install Standalone SDK from PocketFlutter/pocket-releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if [ -f "ci-runner/scripts/install_studio.mjs" ]; then
-            cp ci-runner/scripts/install_studio.mjs "$RUNNER_TEMP/install_studio.mjs"
-          else
-            gh api repos/PocketFlutter/pocket-releases/contents/scripts/install_studio.mjs --jq .content \
-              | base64 --decode > "$RUNNER_TEMP/install_studio.mjs"
-          fi
-          node "$RUNNER_TEMP/install_studio.mjs" --dir="$RUNNER_TEMP/pocket-sdk" --no-start
-          echo "POCKET_SDK_ROOT=$RUNNER_TEMP/pocket-sdk" >> "$GITHUB_ENV"
-
-      - name: Run Compliance, Typecheck, Strict Lint, Conformance, Guest/Web Build & Flutter Host Analyze
+      - name: Install Pocket Release SDK, Run Gates, Build QJBC/Web & Verify Flutter Host
         working-directory: private-src
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          POCKET_SDK_ROOT: ${{ runner.temp }}/pocket-sdk
+          POCKET_INSTALLER_SCRIPT: ${{ github.workspace }}/pocket-installer/scripts/install_studio.mjs
         run: |
           set -euo pipefail
           SOURCE_SHA="$(git rev-parse HEAD)"
@@ -116,6 +113,19 @@ jobs:
             fi
             cat "$RUNNER_TEMP/step.log"
           }
+
+          install_sdk_with_retry() {
+            rm -rf "$POCKET_SDK_ROOT"
+            if node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start; then
+              return 0
+            fi
+            echo "Retrying Pocket SDK download without repo-scoped token..."
+            rm -rf "$POCKET_SDK_ROOT"
+            env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start
+          }
+
+          run_gate "install-sdk" install_sdk_with_retry
+          rm -rf -- "$GITHUB_WORKSPACE/pocket-installer"
 
           run_gate "sync-agents" node "$POCKET_SDK_ROOT/scripts/create_project.mjs" --sync-agents . --sdk-root="$POCKET_SDK_ROOT"
           run_gate "check:compliance" npm run check:compliance
@@ -169,6 +179,7 @@ jobs:
             open_sdk_ref: "sdk-v0.1.35",
             bytecode_abi: bcMeta.runtimeAbi,
             gates: [
+              "install-sdk",
               "check:compliance",
               "check",
               "lint",
