@@ -549,10 +549,11 @@ jobs:
               path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
           EOF_OVR
           rm -f pubspec.lock
-          if ! (
+          build_android_apk() {
             flutter pub get &&
             mkdir -p "$RUNNER_TEMP/android-symbols" "$RUNNER_TEMP/native-android" &&
             flutter build apk --release \
+              --android-skip-build-dependency-validation \
               --split-per-abi \
               --target-platform android-arm64 \
               --tree-shake-icons \
@@ -560,7 +561,20 @@ jobs:
               --build-number=210 \
               --split-debug-info="$RUNNER_TEMP/android-symbols" \
               -Ppocket.compressNativeLibraries=true
-          ) > "$RUNNER_TEMP/android.log" 2>&1; then
+          }
+          upgrade_gradle_wrapper_and_retry() {
+            echo "Retrying APK build after upgrading Gradle wrapper to 9.3.1..."
+            python3 - <<'PY_GRADLE'
+          for path, old, new in [
+              ("android/gradle/wrapper/gradle-wrapper.properties", "gradle-8.14-", "gradle-9.3.1-"),
+              ("android/settings.gradle.kts", 'version "8.11.1"', 'version "8.13.0"'),
+          ]:
+              txt = open(path, "r", encoding="utf-8").read()
+              open(path, "w", encoding="utf-8").write(txt.replace(old, new))
+          PY_GRADLE
+            build_android_apk
+          }
+          if ! (build_android_apk || upgrade_gradle_wrapper_and_retry) > "$RUNNER_TEMP/android.log" 2>&1; then
             cat "$RUNNER_TEMP/android.log"
             python3 - <<'PY_ERR'
           import json, os
