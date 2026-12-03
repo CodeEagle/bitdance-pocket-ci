@@ -291,6 +291,62 @@ jobs:
           run_gate "package:macos" package_macos_bundle
 
           # 2. Build Native iOS arm64 Runner.app via SwiftPM (pocket_flutter/ios/pocket_flutter/Package.swift)
+          align_ios_open_sdk_symbols() {
+            node --input-type=module - <<'EOF_IOS_ABI'
+          import { execFileSync } from "node:child_process";
+          import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+          const iosDir = `${process.env.POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter/ios`;
+          const archivePath = `${iosDir}/pocket_flutter/Frameworks/PocketFlutter.xcframework/ios-arm64/libpocket_flutter.a`;
+          if (existsSync(archivePath)) {
+            const nmOut = execFileSync("nm", ["-gU", archivePath], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+            const defined = new Set();
+            for (const m of nmOut.matchAll(/\b(_pocket_[a-z0-9_]+)\b/g)) {
+              defined.add(m[1]);
+            }
+            console.log(`Indexed ${defined.size} exported _pocket_* symbols in ios-arm64/libpocket_flutter.a`);
+
+            const pkgPath = `${iosDir}/pocket_flutter/Package.swift`;
+            if (existsSync(pkgPath)) {
+              const orig = readFileSync(pkgPath, "utf8");
+              const filtered = orig
+                .split("\n")
+                .filter((line) => {
+                  const m = line.match(/"-u",\s*"-Xlinker",\s*"(_pocket_[a-z0-9_]+)"/);
+                  if (!m) return true;
+                  const keep = defined.has(m[1]);
+                  if (!keep) console.log(`Pruned stale Package.swift -u symbol: ${m[1]}`);
+                  return keep;
+                })
+                .join("\n");
+              if (filtered !== orig) writeFileSync(pkgPath, filtered);
+            }
+
+            const retainerCandidates = [
+              `${iosDir}/pocket_flutter/Sources/pocket_flutter/PocketNativeAbiRetainer.swift`,
+              `${iosDir}/Classes/PocketNativeAbiRetainer.swift`,
+            ];
+            for (const retPath of retainerCandidates) {
+              if (!existsSync(retPath)) continue;
+              const orig = readFileSync(retPath, "utf8");
+              const filtered = orig
+                .split("\n")
+                .filter((line) => {
+                  if (!line.includes("@_silgen_name(") && !line.includes("_sym_pocket_")) return true;
+                  const m = line.match(/\b(?:_sym_)?(pocket_[a-z0-9_]+)\b/);
+                  if (!m) return true;
+                  const keep = defined.has(`_${m[1]}`);
+                  if (!keep) console.log(`Pruned stale Swift retainer symbol in ${retPath}: _${m[1]}`);
+                  return keep;
+                })
+                .join("\n");
+              if (filtered !== orig) writeFileSync(retPath, filtered);
+            }
+          }
+          EOF_IOS_ABI
+          }
+          run_gate "align:ios-open-sdk-symbols" align_ios_open_sdk_symbols
+
           flutter config --enable-swift-package-manager
           node -e '
             const fs = require("node:fs");
