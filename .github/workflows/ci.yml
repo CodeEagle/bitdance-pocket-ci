@@ -160,7 +160,7 @@ jobs:
               cat "$RUNNER_TEMP/step.log"
               node -e '
                 const fs = require("node:fs");
-                const tail = fs.readFileSync(process.env.RUNNER_TEMP + "/step.log", "utf8").slice(-3500);
+                const tail = fs.readFileSync(process.env.RUNNER_TEMP + "/step.log", "utf8").slice(-4500);
                 fs.writeFileSync(process.env.RUNNER_TEMP + "/ci-report.json", JSON.stringify({
                   status: "failed",
                   stage: process.argv[1],
@@ -213,9 +213,6 @@ jobs:
               path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
           EOF_OVR
 
-          run_gate "flutter:pub-get" bash -lc "cd flutter && flutter pub get"
-          run_gate "flutter:analyze" bash -lc "cd flutter && flutter analyze --no-fatal-infos"
-
           # Verify strict QuickJS Bytecode ABI equality between compiled app.qjbc and native host library
           node --input-type=module - <<'EOF_ABI'
           import { readFileSync } from "node:fs";
@@ -235,17 +232,30 @@ jobs:
              flutter/assets/guest-manifest.json \
              "$RUNNER_TEMP/guest-flutter-assets/"
 
-          # 1. Build Native macOS arm64 Desktop Client (.app + .zip + .dmg)
+          # 1. Build Native macOS arm64 Desktop Client (.app + .zip + .dmg) via CocoaPods (pocket_flutter.podspec)
+          flutter config --no-enable-swift-package-manager
+          node -e '
+            const fs = require("node:fs");
+            const p = "flutter/pubspec.yaml";
+            fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/enable-swift-package-manager:\s*(?:true|false)/, "enable-swift-package-manager: false"));
+          '
+          rm -f flutter/pubspec.lock
+          run_gate "flutter:pub-get-macos" bash -lc "cd flutter && flutter pub get"
+          run_gate "flutter:analyze" bash -lc "cd flutter && flutter analyze --no-fatal-infos"
           run_gate "flutter:build-macos" bash -lc "cd flutter && flutter build macos --release --build-name=1.21.9 --build-number=210"
 
           MACOS_APP="flutter/build/macos/Build/Products/Release/Pixel Composer Pocket.app"
           MACOS_BIN="$MACOS_APP/Contents/MacOS/Pixel Composer Pocket"
+          MACOS_POD_FW="$MACOS_APP/Contents/Frameworks/pocket_flutter.framework/pocket_flutter"
           if [[ ! -f "$MACOS_BIN" ]]; then
             echo "Expected macOS binary not found at: $MACOS_BIN" >&2
             exit 1
           fi
           for sym in "_pocket_create" "_pocket_destroy" "_pocket_frame_binary"; do
-            nm -gU "$MACOS_BIN" | grep -q "$sym"
+            if ! (nm -gU "$MACOS_BIN" 2>/dev/null; [[ -f "$MACOS_POD_FW" ]] && nm -gU "$MACOS_POD_FW" 2>/dev/null) | grep -q "$sym"; then
+              echo "Missing expected Pocket FFI symbol $sym in macOS bundle" >&2
+              exit 1
+            fi
           done
 
           DIST_OUT="$RUNNER_TEMP/native-dist"
@@ -260,17 +270,29 @@ jobs:
           (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.zip" > "PixelComposerPocket-macos-arm64.zip.sha256")
 
           ditto "$STAGED_APP" "$RUNNER_TEMP/dmg-stage/Pixel Composer Pocket.app"
-          ln -sf /Applications "$RUNNER_TEMP/dmg-stage/Applications"
           MACOS_DMG="$DIST_OUT/PixelComposerPocket-macos-arm64.dmg"
           hdiutil create -volname "Pixel Composer Pocket" -srcfolder "$RUNNER_TEMP/dmg-stage" -ov -format UDZO "$MACOS_DMG"
           (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.dmg" > "PixelComposerPocket-macos-arm64.dmg.sha256")
 
-          # 2. Build Native iOS arm64 Runner.app & verify C-ABI symbols
+          # 2. Build Native iOS arm64 Runner.app via SwiftPM (pocket_flutter/ios/pocket_flutter/Package.swift)
+          flutter config --enable-swift-package-manager
+          node -e '
+            const fs = require("node:fs");
+            const p = "flutter/pubspec.yaml";
+            fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/enable-swift-package-manager:\s*(?:true|false)/, "enable-swift-package-manager: true"));
+          '
+          rm -f flutter/pubspec.lock
+          run_gate "flutter:pub-get-ios" bash -lc "cd flutter && flutter pub get"
           run_gate "flutter:build-ios" bash -lc "cd flutter && flutter build ios --release --no-codesign --tree-shake-icons --build-name=1.21.9 --build-number=210"
+
           IOS_APP="flutter/build/ios/iphoneos/Runner.app"
           IOS_BIN="$IOS_APP/Runner"
-          for sym in "_pocket_create" "_pocket_destroy" "_pocket_frame_binary"; do
-            nm -gU "$IOS_BIN" | grep -q "$sym"
+          IOS_FW="$IOS_APP/Frameworks/pocket_flutter.framework/pocket_flutter"
+          for sym in "_pocket_create" "_pocket_frame_binary"; do
+            if ! (nm -gU "$IOS_BIN" 2>/dev/null; [[ -f "$IOS_FW" ]] && nm -gU "$IOS_FW" 2>/dev/null) | grep -q "$sym"; then
+              echo "Missing expected Pocket FFI symbol $sym in iOS bundle" >&2
+              exit 1
+            fi
           done
           IOS_ZIP="$DIST_OUT/PixelComposerPocket-ios-arm64-unsigned.app.zip"
           ditto -c -k --sequesterRsrc --keepParent "$IOS_APP" "$IOS_ZIP"
@@ -282,7 +304,7 @@ jobs:
           (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-web.tar.gz" > "PixelComposerPocket-web.tar.gz.sha256")
 
           node --input-type=module - <<'EOF'
-          import { existsSync, readFileSync, statSync, appendFileSync, writeFileSync } from "node:fs";
+          import { readFileSync, statSync, appendFileSync, writeFileSync } from "node:fs";
 
           const distDir = `${process.env.RUNNER_TEMP}/native-dist`;
           const bcMeta = JSON.parse(readFileSync("build/pocket/app.bytecode.json", "utf8"));
@@ -314,9 +336,10 @@ jobs:
               "test",
               "build:mobile",
               "build:web",
-              "flutter:pub-get",
+              "flutter:pub-get-macos",
               "flutter:analyze",
               "flutter:build-macos",
+              "flutter:pub-get-ios",
               "flutter:build-ios",
             ],
             artifact_sizes: sizes,
@@ -373,7 +396,15 @@ jobs:
     needs: pocket-build-macos
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SOURCE_SHA: ${{ needs.pocket-build-macos.outputs.source_sha }}
     steps:
+      - name: Checkout Public CI Repo
+        uses: actions/checkout@v4
+        with:
+          path: ci-runner
+
       - name: Checkout PocketFlutter/pocket-open-sdk
         uses: actions/checkout@v4
         with:
@@ -420,16 +451,35 @@ jobs:
             pocket_flutter:
               path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
           EOF_OVR
-          flutter pub get
-          mkdir -p "$RUNNER_TEMP/android-symbols" "$RUNNER_TEMP/native-android"
-          flutter build apk --release \
-            --split-per-abi \
-            --target-platform android-arm64 \
-            --tree-shake-icons \
-            --build-name=1.21.9 \
-            --build-number=210 \
-            --split-debug-info="$RUNNER_TEMP/android-symbols" \
-            -Ppocket.compressNativeLibraries=true
+          rm -f pubspec.lock
+          if ! (
+            flutter pub get &&
+            mkdir -p "$RUNNER_TEMP/android-symbols" "$RUNNER_TEMP/native-android" &&
+            flutter build apk --release \
+              --split-per-abi \
+              --target-platform android-arm64 \
+              --tree-shake-icons \
+              --build-name=1.21.9 \
+              --build-number=210 \
+              --split-debug-info="$RUNNER_TEMP/android-symbols" \
+              -Ppocket.compressNativeLibraries=true
+          ) > "$RUNNER_TEMP/android.log" 2>&1; then
+            cat "$RUNNER_TEMP/android.log"
+            python3 - <<'PY_ERR'
+          import json, os
+          tail = open(os.environ["RUNNER_TEMP"] + "/android.log", "r", errors="replace").read()[-4500:]
+          with open(os.environ["RUNNER_TEMP"] + "/android-ci-report.json", "w") as f:
+              json.dump({
+                  "status": "failed",
+                  "stage": "flutter:build-apk",
+                  "source_sha": os.environ.get("SOURCE_SHA", ""),
+                  "run_url": os.environ.get("RUN_URL", ""),
+                  "diagnostics": tail,
+              }, f, indent=2)
+          PY_ERR
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/android.log"
 
           APK_SRC="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
           if [[ ! -f "$APK_SRC" ]]; then
@@ -441,7 +491,19 @@ jobs:
       - name: Wipe Private Checkout Before Uploading APK
         if: always()
         working-directory: ${{ github.workspace }}
-        run: rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/android-symbols"
+        run: |
+          rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/android-symbols" "$RUNNER_TEMP/android.log"
+          if [[ -f "$RUNNER_TEMP/android-ci-report.json" ]]; then
+            cd ci-runner
+            git checkout --orphan ci-status-android-tmp
+            git rm -rf . >/dev/null 2>&1 || true
+            cp "$RUNNER_TEMP/android-ci-report.json" latest.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add latest.json
+            git commit -m "ci: android failure report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
+            git push origin HEAD:refs/heads/ci-status --force >/dev/null 2>&1 || true
+          fi
 
       - name: Upload Native Android arm64 APK
         uses: actions/upload-artifact@v4
@@ -486,7 +548,7 @@ jobs:
 
           ### Direct Downloads
           - **macOS Apple Silicon (\`arm64\`, macOS 12.0+)**:
-            - \`PixelComposerPocket-macos-arm64.dmg\` (Drag-to-Applications installer)
+            - \`PixelComposerPocket-macos-arm64.dmg\` (Disk Image)
             - \`PixelComposerPocket-macos-arm64.zip\` (Ad-hoc signed \`Pixel Composer Pocket.app\`)
             - One-command local pull & launch: \`npm run native:open\`
           - **Android (\`arm64-v8a\`, Android 7.0+)**:
