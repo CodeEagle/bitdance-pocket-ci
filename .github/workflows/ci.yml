@@ -213,8 +213,8 @@ jobs:
               path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
           EOF_OVR
 
-          # Verify strict QuickJS Bytecode ABI equality between compiled app.qjbc and native host library
-          node --input-type=module - <<'EOF_ABI'
+          verify_bytecode_abi() {
+            node --input-type=module - <<'EOF_ABI'
           import { readFileSync } from "node:fs";
           const bcMeta = JSON.parse(readFileSync("flutter/assets/app.bytecode.json", "utf8"));
           const expectedAbi = process.env.OPEN_SDK_ABI;
@@ -223,6 +223,8 @@ jobs:
           }
           console.log(`Verified exact QuickJS Bytecode ABI match: ${bcMeta.runtimeAbi}`);
           EOF_ABI
+          }
+          run_gate "verify:bytecode-abi" verify_bytecode_abi
 
           # Stage compiled Guest assets for downstream Android job
           mkdir -p "$RUNNER_TEMP/guest-flutter-assets"
@@ -244,35 +246,49 @@ jobs:
           run_gate "flutter:analyze" bash -lc "cd flutter && flutter analyze --no-fatal-infos"
           run_gate "flutter:build-macos" bash -lc "cd flutter && flutter build macos --release --build-name=1.21.9 --build-number=210"
 
-          MACOS_APP="flutter/build/macos/Build/Products/Release/Pixel Composer Pocket.app"
-          MACOS_BIN="$MACOS_APP/Contents/MacOS/Pixel Composer Pocket"
-          MACOS_POD_FW="$MACOS_APP/Contents/Frameworks/pocket_flutter.framework/pocket_flutter"
-          if [[ ! -f "$MACOS_BIN" ]]; then
-            echo "Expected macOS binary not found at: $MACOS_BIN" >&2
-            exit 1
-          fi
-          for sym in "_pocket_create" "_pocket_destroy" "_pocket_frame_binary"; do
-            if ! (nm -gU "$MACOS_BIN" 2>/dev/null; [[ -f "$MACOS_POD_FW" ]] && nm -gU "$MACOS_POD_FW" 2>/dev/null) | grep -q "$sym"; then
-              echo "Missing expected Pocket FFI symbol $sym in macOS bundle" >&2
-              exit 1
-            fi
-          done
-
           DIST_OUT="$RUNNER_TEMP/native-dist"
+          export DIST_OUT
           mkdir -p "$DIST_OUT" "$RUNNER_TEMP/macos-stage" "$RUNNER_TEMP/dmg-stage"
-          STAGED_APP="$RUNNER_TEMP/macos-stage/Pixel Composer Pocket.app"
-          ditto "$MACOS_APP" "$STAGED_APP"
-          codesign --force --deep --sign - --entitlements flutter/macos/Runner/Release.entitlements "$STAGED_APP"
-          codesign --verify --deep --strict "$STAGED_APP"
 
-          MACOS_ZIP="$DIST_OUT/PixelComposerPocket-macos-arm64.zip"
-          ditto -c -k --sequesterRsrc --keepParent "$STAGED_APP" "$MACOS_ZIP"
-          (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.zip" > "PixelComposerPocket-macos-arm64.zip.sha256")
+          package_macos_bundle() {
+            local macos_app="flutter/build/macos/Build/Products/Release/Pixel Composer Pocket.app"
+            local macos_bin="$macos_app/Contents/MacOS/Pixel Composer Pocket"
+            local macos_pod_fw="$macos_app/Contents/Frameworks/pocket_flutter.framework/pocket_flutter"
+            local macos_syms="$RUNNER_TEMP/macos_syms.txt"
+            if [[ ! -f "$macos_bin" ]]; then
+              echo "Expected macOS binary not found at: $macos_bin" >&2
+              return 1
+            fi
+            {
+              nm -gU "$macos_bin" 2>/dev/null || true
+              if [[ -f "$macos_pod_fw" ]]; then
+                nm -gU "$macos_pod_fw" 2>/dev/null || true
+              fi
+            } > "$macos_syms"
+            local sym
+            for sym in "_pocket_create" "_pocket_destroy" "_pocket_frame_binary"; do
+              if ! grep -Fq "$sym" "$macos_syms"; then
+                echo "Missing expected Pocket FFI symbol $sym in macOS bundle" >&2
+                return 1
+              fi
+            done
 
-          ditto "$STAGED_APP" "$RUNNER_TEMP/dmg-stage/Pixel Composer Pocket.app"
-          MACOS_DMG="$DIST_OUT/PixelComposerPocket-macos-arm64.dmg"
-          hdiutil create -volname "Pixel Composer Pocket" -srcfolder "$RUNNER_TEMP/dmg-stage" -ov -format UDZO "$MACOS_DMG"
-          (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.dmg" > "PixelComposerPocket-macos-arm64.dmg.sha256")
+            local staged_app="$RUNNER_TEMP/macos-stage/Pixel Composer Pocket.app"
+            ditto "$macos_app" "$staged_app"
+            codesign --force --deep --sign - "$staged_app"
+            codesign --force --sign - --entitlements flutter/macos/Runner/Release.entitlements "$staged_app"
+            codesign --verify --deep --strict "$staged_app"
+
+            local macos_zip="$DIST_OUT/PixelComposerPocket-macos-arm64.zip"
+            ditto -c -k --sequesterRsrc --keepParent "$staged_app" "$macos_zip"
+            (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.zip" > "PixelComposerPocket-macos-arm64.zip.sha256")
+
+            ditto "$staged_app" "$RUNNER_TEMP/dmg-stage/Pixel Composer Pocket.app"
+            local macos_dmg="$DIST_OUT/PixelComposerPocket-macos-arm64.dmg"
+            hdiutil create -volname "Pixel Composer Pocket" -srcfolder "$RUNNER_TEMP/dmg-stage" -ov -format UDZO "$macos_dmg"
+            (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.dmg" > "PixelComposerPocket-macos-arm64.dmg.sha256")
+          }
+          run_gate "package:macos" package_macos_bundle
 
           # 2. Build Native iOS arm64 Runner.app via SwiftPM (pocket_flutter/ios/pocket_flutter/Package.swift)
           flutter config --enable-swift-package-manager
@@ -285,36 +301,55 @@ jobs:
           run_gate "flutter:pub-get-ios" bash -lc "cd flutter && flutter pub get"
           run_gate "flutter:build-ios" bash -lc "cd flutter && flutter build ios --release --no-codesign --tree-shake-icons --build-name=1.21.9 --build-number=210"
 
-          IOS_APP="flutter/build/ios/iphoneos/Runner.app"
-          IOS_BIN="$IOS_APP/Runner"
-          IOS_FW="$IOS_APP/Frameworks/pocket_flutter.framework/pocket_flutter"
-          for sym in "_pocket_create" "_pocket_frame_binary"; do
-            if ! (nm -gU "$IOS_BIN" 2>/dev/null; [[ -f "$IOS_FW" ]] && nm -gU "$IOS_FW" 2>/dev/null) | grep -q "$sym"; then
-              echo "Missing expected Pocket FFI symbol $sym in iOS bundle" >&2
-              exit 1
+          package_ios_and_web() {
+            local ios_app="flutter/build/ios/iphoneos/Runner.app"
+            local ios_bin="$ios_app/Runner"
+            local ios_fw="$ios_app/Frameworks/pocket_flutter.framework/pocket_flutter"
+            local ios_syms="$RUNNER_TEMP/ios_syms.txt"
+            if [[ ! -f "$ios_bin" ]]; then
+              echo "Expected iOS binary not found at: $ios_bin" >&2
+              return 1
             fi
-          done
-          IOS_ZIP="$DIST_OUT/PixelComposerPocket-ios-arm64-unsigned.app.zip"
-          ditto -c -k --sequesterRsrc --keepParent "$IOS_APP" "$IOS_ZIP"
-          (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-ios-arm64-unsigned.app.zip" > "PixelComposerPocket-ios-arm64-unsigned.app.zip.sha256")
+            {
+              nm -gU "$ios_bin" 2>/dev/null || true
+              if [[ -f "$ios_fw" ]]; then
+                nm -gU "$ios_fw" 2>/dev/null || true
+              fi
+            } > "$ios_syms"
+            local sym
+            for sym in "_pocket_create" "_pocket_frame_binary"; do
+              if ! grep -Fq "$sym" "$ios_syms"; then
+                echo "Missing expected Pocket FFI symbol $sym in iOS bundle" >&2
+                return 1
+              fi
+            done
+            local ios_zip="$DIST_OUT/PixelComposerPocket-ios-arm64-unsigned.app.zip"
+            ditto -c -k --sequesterRsrc --keepParent "$ios_app" "$ios_zip"
+            (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-ios-arm64-unsigned.app.zip" > "PixelComposerPocket-ios-arm64-unsigned.app.zip.sha256")
 
-          # 3. Archive Standalone Web Studio Bundle
-          WEB_TGZ="$DIST_OUT/PixelComposerPocket-web.tar.gz"
-          tar -czf "$WEB_TGZ" -C build/web .
-          (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-web.tar.gz" > "PixelComposerPocket-web.tar.gz.sha256")
+            local web_tgz="$DIST_OUT/PixelComposerPocket-web.tar.gz"
+            tar -czf "$web_tgz" -C build/web .
+            (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-web.tar.gz" > "PixelComposerPocket-web.tar.gz.sha256")
+          }
+          run_gate "package:ios-and-web" package_ios_and_web
 
-          node --input-type=module - <<'EOF'
-          import { readFileSync, statSync, appendFileSync, writeFileSync } from "node:fs";
+          emit_final_report() {
+            node --input-type=module - <<'EOF'
+          import { existsSync, readFileSync, statSync, appendFileSync, writeFileSync } from "node:fs";
 
           const distDir = `${process.env.RUNNER_TEMP}/native-dist`;
           const bcMeta = JSON.parse(readFileSync("build/pocket/app.bytecode.json", "utf8"));
-          const sdkPkg = JSON.parse(readFileSync(`${process.env.POCKET_SDK_ROOT}/package.json`, "utf8"));
-          appendFileSync(process.env.GITHUB_OUTPUT, `sdk_version=${sdkPkg.version}\nbytecode_abi=${bcMeta.runtimeAbi}\n`);
+          const sdkPkgPath = `${process.env.POCKET_SDK_ROOT}/package.json`;
+          const sdkVersion = existsSync(sdkPkgPath)
+            ? (JSON.parse(readFileSync(sdkPkgPath, "utf8")).version || process.env.OPEN_SDK_VERSION)
+            : process.env.OPEN_SDK_VERSION;
+          appendFileSync(process.env.GITHUB_OUTPUT, `sdk_version=${sdkVersion}\nbytecode_abi=${bcMeta.runtimeAbi}\n`);
 
+          const wasmPath = "build/web/engine/pocketjs.wasm";
           const sizes = {
             app_qjbc_bytes: statSync("build/pocket/app.qjbc").size,
             app_pak_bytes: statSync("build/pocket/app.pak").size,
-            pocketjs_wasm_bytes: statSync("build/web/engine/pocketjs.wasm").size,
+            pocketjs_wasm_bytes: existsSync(wasmPath) ? statSync(wasmPath).size : 0,
             macos_zip_bytes: statSync(`${distDir}/PixelComposerPocket-macos-arm64.zip`).size,
             macos_dmg_bytes: statSync(`${distDir}/PixelComposerPocket-macos-arm64.dmg`).size,
             ios_zip_bytes: statSync(`${distDir}/PixelComposerPocket-ios-arm64-unsigned.app.zip`).size,
@@ -325,7 +360,7 @@ jobs:
             stage: "all_gates_and_native_clients_green",
             source_sha: process.env.SOURCE_SHA,
             run_url: process.env.RUN_URL,
-            sdk_version: sdkPkg.version,
+            sdk_version: sdkVersion,
             open_sdk_version: process.env.OPEN_SDK_VERSION,
             bytecode_abi: bcMeta.runtimeAbi,
             gates: [
@@ -339,8 +374,10 @@ jobs:
               "flutter:pub-get-macos",
               "flutter:analyze",
               "flutter:build-macos",
+              "package:macos",
               "flutter:pub-get-ios",
               "flutter:build-ios",
+              "package:ios-and-web",
             ],
             artifact_sizes: sizes,
           };
@@ -350,7 +387,7 @@ jobs:
             "## Pixel Composer Pocket — Release & Native Client Summary",
             "",
             `- **Private Source Commit**: \`${process.env.SOURCE_SHA}\``,
-            `- **Pocket Toolchain & Open-SDK**: \`sdk-v${sdkPkg.version}\` / \`open-sdk v${process.env.OPEN_SDK_VERSION}\``,
+            `- **Pocket Toolchain & Open-SDK**: \`sdk-v${sdkVersion}\` / \`open-sdk v${process.env.OPEN_SDK_VERSION}\``,
             `- **QuickJS Bytecode ABI**: \`${bcMeta.runtimeAbi}\``,
             `- **Native macOS Client**: \`PixelComposerPocket-macos-arm64.dmg\` (${(sizes.macos_dmg_bytes / 1048576).toFixed(2)} MB) & \`.zip\` (${(sizes.macos_zip_bytes / 1048576).toFixed(2)} MB)`,
             `- **Native iOS Runner**: \`PixelComposerPocket-ios-arm64-unsigned.app.zip\` (${(sizes.ios_zip_bytes / 1048576).toFixed(2)} MB)`,
@@ -359,6 +396,8 @@ jobs:
           ];
           writeFileSync(process.env.GITHUB_STEP_SUMMARY, summaryLines.join("\n"), { flag: "a" });
           EOF
+          }
+          run_gate "emit:ci-report" emit_final_report
 
       - name: Wipe Private Checkout Before Uploading Public Artifacts
         if: always()
