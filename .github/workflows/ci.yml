@@ -523,6 +523,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: "gradle"
+          cache-dependency-path: "private-src/flutter/android/**/*.gradle*"
 
       - name: Setup Flutter Stable
         uses: subosito/flutter-action@v2
@@ -540,6 +542,7 @@ jobs:
         working-directory: private-src/flutter
         env:
           POCKET_OPEN_SDK_DIR: ${{ github.workspace }}/pocket-open-sdk
+          GRADLE_OPTS: "-Dorg.gradle.internal.http.retry.maxRetries=10 -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=120000"
         run: |
           set -euo pipefail
           chmod +x android/gradlew
@@ -562,19 +565,18 @@ jobs:
               --split-debug-info="$RUNNER_TEMP/android-symbols" \
               -Ppocket.compressNativeLibraries=true
           }
-          upgrade_gradle_wrapper_and_retry() {
-            echo "Retrying APK build after upgrading Gradle wrapper to 9.3.1..."
-            python3 - <<'PY_GRADLE'
-          for path, old, new in [
-              ("android/gradle/wrapper/gradle-wrapper.properties", "gradle-8.14-", "gradle-9.3.1-"),
-              ("android/settings.gradle.kts", 'version "8.11.1"', 'version "8.13.0"'),
-          ]:
-              txt = open(path, "r", encoding="utf-8").read()
-              open(path, "w", encoding="utf-8").write(txt.replace(old, new))
-          PY_GRADLE
-            build_android_apk
+          retry_apk_with_backoff() {
+            local attempt
+            for attempt in 1 2 3; do
+              echo "APK build attempt ${attempt}..."
+              if build_android_apk; then
+                return 0
+              fi
+              sleep $((attempt * 15))
+            done
+            return 1
           }
-          if ! (build_android_apk || upgrade_gradle_wrapper_and_retry) > "$RUNNER_TEMP/android.log" 2>&1; then
+          if ! retry_apk_with_backoff > "$RUNNER_TEMP/android.log" 2>&1; then
             cat "$RUNNER_TEMP/android.log"
             python3 - <<'PY_ERR'
           import json, os
