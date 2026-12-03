@@ -518,11 +518,11 @@ jobs:
           path: private-src
           persist-credentials: false
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
           cache: "gradle"
           cache-dependency-path: "private-src/flutter/android/**/*.gradle*"
 
@@ -552,20 +552,74 @@ jobs:
               path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
           EOF_OVR
           rm -f pubspec.lock
+
+          align_android_gradle_template() {
+            rm -rf "$RUNNER_TEMP/tpl_android"
+            flutter create --org com.codeeagle --project-name pixelcomposer --platforms=android "$RUNNER_TEMP/tpl_android"
+            python3 - <<'PY_ALIGN'
+          import os, re, shutil
+
+          tpl = os.environ["RUNNER_TEMP"] + "/tpl_android/android"
+          for rel in [
+              "settings.gradle.kts",
+              "build.gradle.kts",
+              "gradle.properties",
+              "gradle/wrapper/gradle-wrapper.properties",
+          ]:
+              src = os.path.join(tpl, rel)
+              if os.path.exists(src):
+                  shutil.copyfile(src, os.path.join("android", rel))
+
+          app_kts_src = os.path.join(tpl, "app/build.gradle.kts")
+          if os.path.exists(app_kts_src):
+              txt = open(app_kts_src, "r", encoding="utf-8").read()
+              txt = txt.replace(
+                  'namespace = "com.codeeagle.pixelcomposer"',
+                  'namespace = "com.codeeagle.pixelcomposer"\n    packaging {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }',
+                  1,
+              )
+              txt = txt.replace(
+                  "minSdk = flutter.minSdkVersion",
+                  "minSdk = maxOf(flutter.minSdkVersion, 24)",
+                  1,
+              )
+              txt = txt.replace(
+                  'signingConfig = signingConfigs.getByName("debug")',
+                  'signingConfig = signingConfigs.getByName("debug")\n            isMinifyEnabled = true\n            isShrinkResources = true\n            proguardFiles(\n                getDefaultProguardFile("proguard-android-optimize.txt"),\n                "proguard-rules.pro"\n            )',
+                  1,
+              )
+              open("android/app/build.gradle.kts", "w", encoding="utf-8").write(txt)
+
+          st_txt = open("android/settings.gradle.kts", "r", encoding="utf-8").read()
+          m_agp = re.search(r'id\("com\.android\.application"\)\s+version\s+"([^"]+)"', st_txt)
+          pf_gradle = os.environ["POCKET_OPEN_SDK_DIR"] + "/sdk/packages/pocket_flutter/android/build.gradle"
+          if m_agp and os.path.exists(pf_gradle):
+              agp_ver = m_agp.group(1)
+              pf_txt = open(pf_gradle, "r", encoding="utf-8").read()
+              pf_txt = re.sub(
+                  r"com\.android\.tools\.build:gradle:[0-9A-Za-z.\-]+",
+                  f"com.android.tools.build:gradle:{agp_ver}",
+                  pf_txt,
+              )
+              pf_txt = pf_txt.replace("JavaVersion.VERSION_11", "JavaVersion.VERSION_17")
+              open(pf_gradle, "w", encoding="utf-8").write(pf_txt)
+              print(f"Aligned pocket_flutter AGP to {agp_ver}")
+          PY_ALIGN
+          }
+
           build_android_apk() {
             flutter pub get &&
             mkdir -p "$RUNNER_TEMP/android-symbols" "$RUNNER_TEMP/native-android" &&
             flutter build apk --release \
-              --android-skip-build-dependency-validation \
               --split-per-abi \
               --target-platform android-arm64 \
               --tree-shake-icons \
               --build-name=1.21.9 \
               --build-number=210 \
-              --split-debug-info="$RUNNER_TEMP/android-symbols" \
-              -Ppocket.compressNativeLibraries=true
+              --split-debug-info="$RUNNER_TEMP/android-symbols"
           }
           retry_apk_with_backoff() {
+            align_android_gradle_template
             local attempt
             for attempt in 1 2 3; do
               echo "APK build attempt ${attempt}..."
