@@ -1,32 +1,7 @@
 {
-  "status": "passed",
-  "stage": "all_gates_and_native_clients_green",
-  "source_sha": "c92ad6c64a7fa34b9103201f9b97f682052db6c0",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47534724516",
-  "sdk_version": "0.1.44",
-  "open_sdk_version": "0.1.44",
-  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
-  "gates": [
-    "install-sdk",
-    "check:compliance",
-    "check",
-    "lint",
-    "build:mobile",
-    "build:web",
-    "flutter:pub-get-macos",
-    "flutter:analyze",
-    "flutter:build-macos",
-    "package:macos",
-    "flutter:pub-get-ios",
-    "flutter:build-ios",
-    "package:ios-and-web"
-  ],
-  "artifact_sizes": {
-    "app_qjbc_bytes": 2050949,
-    "app_pak_bytes": 32864,
-    "pocketjs_wasm_bytes": 2861708,
-    "macos_zip_bytes": 10718834,
-    "macos_dmg_bytes": 11883196,
-    "ios_zip_bytes": 9026745
-  }
+  "status": "failed",
+  "stage": "check",
+  "source_sha": "3f89dd9c9a4f38e67801f3ada6b6b5ca99fda740",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47537434696",
+  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave6-warp-logic/exact-flood-region-channel.ts:317:17 - error TS4104: The type 'readonly [number, number, number, number]' is 'readonly' and cannot be assigned to the mutable type 'Rgba4'.\ncheck_project: failed (1 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
 }
