@@ -1,7 +1,32 @@
 {
-  "status": "failed",
-  "stage": "check",
-  "source_sha": "fd2ed25e67684c1cb151169008c8970fcf4a57b1",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47530829952",
-  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:485:38 - error TS2304: Cannot find name 'colorMap'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:485:67 - error TS2304: Cannot find name 'node'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:487:31 - error TS2304: Cannot find name 'colorMap'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:489:13 - error TS2304: Cannot find name 'colorMap'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:490:18 - error TS2304: Cannot find name 'colorMapRng'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:490:35 - error TS2304: Cannot find name 'colorMapRng'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:491:18 - error TS2304: Cannot find name 'colorMapRng'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:491:35 - error TS2304: Cannot find name 'colorMapRng'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:494:38 - error TS2304: Cannot find name 'tileGrad'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:497:35 - error TS2304: Cannot find name 'angleMap'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:497:64 - error TS2304: Cannot find name 'node'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:498:35 - error TS2304: Cannot find name 'shiftMap'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:498:64 - error TS2304: Cannot find name 'node'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:499:33 - error TS2304: Cannot find name 'gapMap'.\n[pocket-typecheck] src/nodes/exact-wave2/exact-grid-noise.ts:499:60 - error TS2304: Cannot find name 'node'.\n[pocket-typecheck] src/nodes/exact-wave6-mkfx/mk-grass-flake.ts:492:15 - error TS2322: Type '{ readonly nextState: bigint; readonly value: number; }' is not assignable to type 'number'.\ncheck_project: failed (16 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "5b045f10dcae983de99b72d0b23e581ee7512fd5",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47531313403",
+  "sdk_version": "0.1.44",
+  "open_sdk_version": "0.1.44",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 2047987,
+    "app_pak_bytes": 32864,
+    "pocketjs_wasm_bytes": 2861708,
+    "macos_zip_bytes": 10718115,
+    "macos_dmg_bytes": 11881967,
+    "ios_zip_bytes": 9026028
+  }
 }
