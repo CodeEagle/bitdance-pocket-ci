@@ -1,7 +1,32 @@
 {
-  "status": "failed",
-  "stage": "check",
-  "source_sha": "28645ba8153c4b265d2edd01495ecd569910de07",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47519137894",
-  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave4-path-uv/exact-wave4-helpers.ts:33:3 - error TS2305: Module '\"../exact-common/index.ts\"' has no exported member 'makeDefPortIn'.\n[pocket-typecheck] src/nodes/exact-wave4-path-uv/exact-wave4-helpers.ts:34:3 - error TS2305: Module '\"../exact-common/index.ts\"' has no exported member 'makeDefPortOut'.\ncheck_project: failed (2 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "4f20ae9a2d73fd7a8d2798331e5553234deea49a",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47519432690",
+  "sdk_version": "0.1.44",
+  "open_sdk_version": "0.1.44",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 2475435,
+    "app_pak_bytes": 32672,
+    "pocketjs_wasm_bytes": 2861708,
+    "macos_zip_bytes": 10705711,
+    "macos_dmg_bytes": 11890851,
+    "ios_zip_bytes": 9013625
+  }
 }
