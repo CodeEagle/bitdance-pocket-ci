@@ -66,6 +66,16 @@ jobs:
             echo "=== Running 113 Showcase Oracle A Baseline ==="
             node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
             cp build/showcase-oracle-a-report.json "$RUNNER_TEMP/oracle-a.json"
+            if [[ -f "tests/generate_visual_regression.mjs" ]]; then
+              echo "=== Generating Showcase Visual Regression Triptychs ==="
+              node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_visual_regression.mjs \
+                --report build/showcase-oracle-a-report.json \
+                --out-dir build/visual-regression \
+                --max-images 113
+              if [[ -f "build/visual-regression/visual-regression-summary.md" ]]; then
+                cat build/visual-regression/visual-regression-summary.md >> "$GITHUB_STEP_SUMMARY"
+              fi
+            fi
             if [[ -f "scripts/check_ci_ratchet.mjs" ]]; then
               echo "=== Running CI Ratchet Gate ==="
               node scripts/check_ci_ratchet.mjs \
@@ -81,6 +91,15 @@ jobs:
         with:
           name: showcase-oracle-a-report
           path: private-src/build/showcase-oracle-a-report.json
+          if-no-files-found: warn
+
+      - name: Upload Showcase Visual Regression
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showcase-visual-regression
+          path: private-src/build/visual-regression
+          retention-days: 7
           if-no-files-found: warn
 
       - name: Wipe Private Checkout & Publish Showcase Oracle A Branch
@@ -113,6 +132,9 @@ jobs:
             run_id: process.env.RUN_ID || "",
             source_sha: process.env.SOURCE_SHA || "",
             summary: report.summary ?? null,
+            combined_exact: report.combined?.exactCount ?? null,
+            det_exact: report.acceptanceGate?.deterministic?.exactPassCount ?? null,
+            det_total: report.acceptanceGate?.deterministic?.total ?? null,
             rmseBuckets: report.rmseBuckets ?? null,
             timing: report.timing ?? null,
           };
