@@ -1,7 +1,7 @@
 {
   "status": "failed",
   "stage": "check",
-  "source_sha": "3f89dd9c9a4f38e67801f3ada6b6b5ca99fda740",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47537434696",
-  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave6-warp-logic/exact-flood-region-channel.ts:317:17 - error TS4104: The type 'readonly [number, number, number, number]' is 'readonly' and cannot be assigned to the mutable type 'Rgba4'.\ncheck_project: failed (1 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+  "source_sha": "18d4407da7b1ba866e5656ae10fce07d8a4bab12",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47538262519",
+  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave3-fx/exact-kisrhombille-blur-shape.ts:197:43 - error TS2345: Argument of type 'number[]' is not assignable to parameter of type 'readonly [number, number]'.\n  Target requires 2 element(s) but source may have fewer.\n[pocket-typecheck] src/nodes/exact-wave3-fx/exact-kisrhombille-blur-shape.ts:198:45 - error TS2345: Argument of type 'number[]' is not assignable to parameter of type 'readonly [number, number]'.\n  Target requires 2 element(s) but source may have fewer.\n[pocket-typecheck] src/nodes/exact-wave3-fx/exact-kisrhombille-blur-shape.ts:330:7 - error TS2322: Type '\"M10_Pattern_Noise\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave3-fx/exact-kisrhombille-blur-shape.ts:355:7 - error TS2322: Type '\"M08_Blur_Filter\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave3-fx/exact-refract.ts:41:7 - error TS2322: Type '\"M08_Blur_Filter\"' is not assignable to type 'NodeModuleId'.\ncheck_project: failed (5 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
 }
