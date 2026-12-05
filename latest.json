@@ -1,8 +1,8 @@
 {
   "status": "passed",
   "stage": "all_gates_and_native_clients_green",
-  "source_sha": "4f20ae9a2d73fd7a8d2798331e5553234deea49a",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47519432690",
+  "source_sha": "9b275ca80f19871cad711ebfabd59783e39371e4",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47520389772",
   "sdk_version": "0.1.44",
   "open_sdk_version": "0.1.44",
   "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
@@ -26,7 +26,7 @@
     "app_pak_bytes": 32672,
     "pocketjs_wasm_bytes": 2861708,
     "macos_zip_bytes": 10705711,
-    "macos_dmg_bytes": 11890851,
+    "macos_dmg_bytes": 11890832,
     "ios_zip_bytes": 9013625
   }
 }
