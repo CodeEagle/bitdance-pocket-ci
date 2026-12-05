@@ -41,9 +41,20 @@ jobs:
         working-directory: private-src
         run: npm run check:compliance
 
+      - name: Fetch Prior Oracle A History
+        working-directory: ci-runner
+        run: |
+          set -euo pipefail
+          : > "$RUNNER_TEMP/oracle-a-history.jsonl"
+          if git fetch origin oracle-a --depth=1 >/dev/null 2>&1; then
+            git show FETCH_HEAD:history.jsonl > "$RUNNER_TEMP/oracle-a-history.jsonl" 2>/dev/null || true
+          fi
+
       - name: Run Pixel-Composer Conformance & Parallel Track Suites
         working-directory: private-src
         run: |
+          set -euo pipefail
+          git rev-parse HEAD > "$RUNNER_TEMP/oracle-a-source-sha.txt"
           npm test
           shopt -s nullglob
           for extra_test in tests/test_*.mjs; do
@@ -55,6 +66,13 @@ jobs:
             echo "=== Running 113 Showcase Oracle A Baseline ==="
             node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
             cp build/showcase-oracle-a-report.json "$RUNNER_TEMP/oracle-a.json"
+            if [[ -f "scripts/check_ci_ratchet.mjs" ]]; then
+              echo "=== Running CI Ratchet Gate ==="
+              node scripts/check_ci_ratchet.mjs \
+                --oracle build/showcase-oracle-a-report.json \
+                --history "$RUNNER_TEMP/oracle-a-history.jsonl" \
+                --summary-out "$GITHUB_STEP_SUMMARY"
+            fi
           fi
 
       - name: Upload Showcase Oracle A Report
@@ -69,15 +87,44 @@ jobs:
         if: always()
         working-directory: ${{ github.workspace }}
         run: |
+          set -euo pipefail
           rm -rf -- private-src
           if [[ -f "$RUNNER_TEMP/oracle-a.json" ]]; then
+            SOURCE_SHA=""
+            if [[ -f "$RUNNER_TEMP/oracle-a-source-sha.txt" ]]; then
+              SOURCE_SHA="$(cat "$RUNNER_TEMP/oracle-a-source-sha.txt")"
+            fi
+            export SOURCE_SHA
+            export RUN_ID="${{ github.run_id }}"
             cd ci-runner
-            git checkout --orphan oracle-a-tmp
-            git rm -rf . >/dev/null 2>&1 || true
+            if git fetch origin oracle-a >/dev/null 2>&1; then
+              git checkout -B oracle-a FETCH_HEAD
+            else
+              git checkout --orphan oracle-a
+              git rm -rf . >/dev/null 2>&1 || true
+            fi
             cp "$RUNNER_TEMP/oracle-a.json" latest.json
+            node --input-type=module - <<'EOF'
+          import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+          const report = JSON.parse(readFileSync("latest.json", "utf8"));
+          const entry = {
+            timestamp: new Date().toISOString(),
+            run_id: process.env.RUN_ID || "",
+            source_sha: process.env.SOURCE_SHA || "",
+            summary: report.summary ?? null,
+            rmseBuckets: report.rmseBuckets ?? null,
+            timing: report.timing ?? null,
+          };
+          const existing = existsSync("history.jsonl")
+            ? readFileSync("history.jsonl", "utf8").split(/\r?\n/).filter((l) => l.trim() !== "")
+            : [];
+          existing.push(JSON.stringify(entry));
+          writeFileSync("history.jsonl", existing.slice(-200).join("\n") + "\n", "utf8");
+          EOF
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add latest.json
+            git add latest.json history.jsonl
             git commit -m "ci: showcase oracle-a report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
             git push origin HEAD:refs/heads/oracle-a --force >/dev/null 2>&1 || true
           fi
@@ -196,13 +243,6 @@ jobs:
           run_gate "check:compliance" npm run check:compliance
           run_gate "check" npm run check
           run_gate "lint" npm run lint
-          run_gate "test" npm test
-
-          shopt -s nullglob
-          for extra_test in tests/test_*.mjs; do
-            run_gate "$extra_test" node --experimental-strip-types "$extra_test"
-          done
-
           run_gate "build:mobile" npm run build:mobile
           run_gate "build:web" npm run build:web
 
@@ -426,7 +466,6 @@ jobs:
               "check:compliance",
               "check",
               "lint",
-              "test",
               "build:mobile",
               "build:web",
               "flutter:pub-get-macos",
@@ -461,15 +500,42 @@ jobs:
         if: always()
         working-directory: ${{ github.workspace }}
         run: |
+          set -euo pipefail
           rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/step.log" "$RUNNER_TEMP/macos-stage" "$RUNNER_TEMP/dmg-stage"
           if [[ -f "$RUNNER_TEMP/ci-report.json" ]]; then
+            export RUN_ID="${{ github.run_id }}"
             cd ci-runner
-            git checkout --orphan ci-status-tmp
-            git rm -rf . >/dev/null 2>&1 || true
+            if git fetch origin ci-status >/dev/null 2>&1; then
+              git checkout -B ci-status FETCH_HEAD
+            else
+              git checkout --orphan ci-status
+              git rm -rf . >/dev/null 2>&1 || true
+            fi
             cp "$RUNNER_TEMP/ci-report.json" latest.json
+            node --input-type=module - <<'EOF'
+          import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+          const report = JSON.parse(readFileSync("latest.json", "utf8"));
+          const entry = {
+            timestamp: new Date().toISOString(),
+            run_id: process.env.RUN_ID || "",
+            source_sha: report.source_sha ?? "",
+            status: report.status ?? "",
+            stage: report.stage ?? "",
+            sdk_version: report.sdk_version ?? null,
+            open_sdk_version: report.open_sdk_version ?? null,
+            bytecode_abi: report.bytecode_abi ?? null,
+            artifact_sizes: report.artifact_sizes ?? null,
+          };
+          const existing = existsSync("history.jsonl")
+            ? readFileSync("history.jsonl", "utf8").split(/\r?\n/).filter((l) => l.trim() !== "")
+            : [];
+          existing.push(JSON.stringify(entry));
+          writeFileSync("history.jsonl", existing.slice(-200).join("\n") + "\n", "utf8");
+          EOF
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add latest.json
+            git add latest.json history.jsonl
             git commit -m "ci: report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
             git push origin HEAD:refs/heads/ci-status --force >/dev/null 2>&1 || true
           fi
@@ -682,7 +748,7 @@ jobs:
   publish-native-release:
     name: Publish Binary Native Client Release (macOS + Android + iOS + Web)
     if: github.event_name != 'pull_request'
-    needs: [pocket-build-macos, native-android-ubuntu]
+    needs: [conformance-ubuntu, pocket-build-macos, native-android-ubuntu]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
