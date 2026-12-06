@@ -85,6 +85,7 @@ jobs:
                 --oracle build/showcase-oracle-a-report.json
                 --history "$RUNNER_TEMP/oracle-a-history.jsonl"
                 --min-det-exact 19
+                --min-det-pass 20
                 --min-combined-exact 30
                 --max-vrs-gt40 10
                 --max-vrs-mean-rmse 19.5
@@ -154,6 +155,8 @@ jobs:
             summary: report.summary ?? null,
             combined_exact: report.combined?.exactCount ?? null,
             det_exact: report.acceptanceGate?.deterministic?.exactPassCount ?? null,
+            det_pass: report.acceptanceGate?.deterministic?.passCount ?? null,
+            det_d3d11_rop_fallback: report.acceptanceGate?.deterministic?.d3d11RopFallbackPassCount ?? null,
             det_total: report.acceptanceGate?.deterministic?.total ?? null,
             rmseBuckets: report.rmseBuckets ?? null,
             vrs: vrsSummary,
