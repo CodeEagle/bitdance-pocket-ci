@@ -84,8 +84,8 @@ jobs:
               RATCHET_ARGS=(
                 --oracle build/showcase-oracle-a-report.json
                 --history "$RUNNER_TEMP/oracle-a-history.jsonl"
-                --min-det-exact 18
-                --min-combined-exact 29
+                --min-det-exact 19
+                --min-combined-exact 30
                 --max-vrs-gt40 10
                 --max-vrs-mean-rmse 19.5
                 --min-vrs-mean-ssim 0.84
