@@ -72,16 +72,29 @@ jobs:
                 --report build/showcase-oracle-a-report.json \
                 --out-dir build/visual-regression \
                 --max-images 113
+              if [[ -f "build/visual-regression/visual-regression-summary.json" ]]; then
+                cp build/visual-regression/visual-regression-summary.json "$RUNNER_TEMP/visual-regression-summary.json"
+              fi
               if [[ -f "build/visual-regression/visual-regression-summary.md" ]]; then
                 cat build/visual-regression/visual-regression-summary.md >> "$GITHUB_STEP_SUMMARY"
               fi
             fi
             if [[ -f "scripts/check_ci_ratchet.mjs" ]]; then
               echo "=== Running CI Ratchet Gate ==="
-              node scripts/check_ci_ratchet.mjs \
-                --oracle build/showcase-oracle-a-report.json \
-                --history "$RUNNER_TEMP/oracle-a-history.jsonl" \
+              RATCHET_ARGS=(
+                --oracle build/showcase-oracle-a-report.json
+                --history "$RUNNER_TEMP/oracle-a-history.jsonl"
+                --min-det-exact 18
+                --min-combined-exact 29
+                --max-vrs-gt40 10
+                --max-vrs-mean-rmse 19.5
+                --min-vrs-mean-ssim 0.84
                 --summary-out "$GITHUB_STEP_SUMMARY"
+              )
+              if [[ -f "build/visual-regression/visual-regression-summary.json" ]]; then
+                RATCHET_ARGS+=(--visual-regression build/visual-regression/visual-regression-summary.json)
+              fi
+              node scripts/check_ci_ratchet.mjs "${RATCHET_ARGS[@]}"
             fi
           fi
 
@@ -115,6 +128,7 @@ jobs:
             fi
             export SOURCE_SHA
             export RUN_ID="${{ github.run_id }}"
+            export VRS_SUMMARY_PATH="$RUNNER_TEMP/visual-regression-summary.json"
             cd ci-runner
             if git fetch origin oracle-a >/dev/null 2>&1; then
               git checkout -B oracle-a FETCH_HEAD
@@ -127,6 +141,12 @@ jobs:
           import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
           const report = JSON.parse(readFileSync("latest.json", "utf8"));
+          let vrsSummary = null;
+          const vrsPath = process.env.VRS_SUMMARY_PATH;
+          if (vrsPath && existsSync(vrsPath)) {
+            const vrsReport = JSON.parse(readFileSync(vrsPath, "utf8"));
+            vrsSummary = vrsReport.summary ?? null;
+          }
           const entry = {
             timestamp: new Date().toISOString(),
             run_id: process.env.RUN_ID || "",
@@ -136,6 +156,7 @@ jobs:
             det_exact: report.acceptanceGate?.deterministic?.exactPassCount ?? null,
             det_total: report.acceptanceGate?.deterministic?.total ?? null,
             rmseBuckets: report.rmseBuckets ?? null,
+            vrs: vrsSummary,
             timing: report.timing ?? null,
           };
           const existing = existsSync("history.jsonl")
