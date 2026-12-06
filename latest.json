@@ -1,7 +1,32 @@
 {
-  "status": "failed",
-  "stage": "flutter:build-apk",
-  "source_sha": "173c8308fc1c2660d186aae9a751f209b2e0caad",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47668762608",
-  "diagnostics": ". Received status code 429 from server: Too Many Requests\n> There is 1 more failure with an identical cause.\n\n* Try:\n> Run with --stacktrace option to get the stack trace.\n> Run with --info or --debug option to get more log output.\n> Run with --scan to get full insights from a Build Scan (powered by Develocity).\n> Get more help at https://help.gradle.org.\n\nBUILD FAILED in 4s\nRunning Gradle task 'assembleRelease'...                            4.3s\n[!] Gradle threw an error while downloading artifacts from the network.\nGradle task assembleRelease failed with exit code 1\nAPK build attempt 3...\nResolving dependencies...\nDownloading packages...\n  flutter_lints 5.0.0 (6.0.0 available)\n  lints 5.1.1 (6.1.0 available)\n  material_color_utilities 0.13.0 (0.13.1 available)\n! pocket_flutter 0.1.0 from path /home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/pocket-open-sdk/sdk/packages/pocket_flutter (overridden in ./pubspec_overrides.yaml)\n  test_api 0.7.14 (0.7.15 available)\nGot dependencies!\n4 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.\nRunning Gradle task 'assembleRelease'...                        \n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkReleaseDuplicateClasses' (registered by plugin 'com.android.internal.application').\n> Could not resolve all files for configuration ':app:releaseRuntimeClasspath'.\n   > Could not resolve io.flutter:arm64_v8a_release:1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419.\n     Required by:\n         project ':app'\n      > Repository MavenRepo is disabled due to earlier error below:\n         > Could not download org.jetbrains.kotlin.android.gradle.plugin-2.4.20.jar (org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.4.20)\n            > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.4.20/org.jetbrains.kotlin.android.gradle.plugin-2.4.20.jar'.\n               > Could not HEAD 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.4.20/org.jetbrains.kotlin.android.gradle.plugin-2.4.20.jar'. Received status code 429 from server: Too Many Requests\n> There is 1 more failure with an identical cause.\n\n* Try:\n> Run with --stacktrace option to get the stack trace.\n> Run with --info or --debug option to get more log output.\n> Run with --scan to get full insights from a Build Scan (powered by Develocity).\n> Get more help at https://help.gradle.org.\n\nBUILD FAILED in 3s\nRunning Gradle task 'assembleRelease'...                            4.1s\n[!] Gradle threw an error while downloading artifacts from the network.\nRetrying Gradle Build: #1, wait time: 100ms\nRunning Gradle task 'assembleRelease'...                        \n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:checkReleaseDuplicateClasses' (registered by plugin 'com.android.internal.application').\n> Could not resolve all files for configuration ':app:releaseRuntimeClasspath'.\n   > Could not resolve io.flutter:arm64_v8a_release:1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419.\n     Required by:\n         project ':app'\n      > Repository MavenRepo is disabled due to earlier error below:\n         > Could not download org.jetbrains.kotlin.android.gradle.plugin-2.4.20.jar (org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.4.20)\n            > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.4.20/org.jetbrains.kotlin.android.gradle.plugin-2.4.20.jar'.\n               > Could not HEAD 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/android/org.jetbrains.kotlin.android.gradle.plugin/2.4.20/org.jetbrains.kotlin.android.gradle.plugin-2.4.20.jar'. Received status code 429 from server: Too Many Requests\n> There is 1 more failure with an identical cause.\n\n* Try:\n> Run with --stacktrace option to get the stack trace.\n> Run with --info or --debug option to get more log output.\n> Run with --scan to get full insights from a Build Scan (powered by Develocity).\n> Get more help at https://help.gradle.org.\n\nBUILD FAILED in 3s\nRunning Gradle task 'assembleRelease'...                            4.0s\n[!] Gradle threw an error while downloading artifacts from the network.\nGradle task assembleRelease failed with exit code 1\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "a674c21e28a3cec193cd9f388a0c7a4ea0acb95a",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/47670193354",
+  "sdk_version": "0.1.44",
+  "open_sdk_version": "0.1.44",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 2323666,
+    "app_pak_bytes": 32864,
+    "pocketjs_wasm_bytes": 2861708,
+    "macos_zip_bytes": 10840333,
+    "macos_dmg_bytes": 12014406,
+    "ios_zip_bytes": 9148255
+  }
 }
