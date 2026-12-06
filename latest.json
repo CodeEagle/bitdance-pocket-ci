@@ -1,6 +1,6 @@
 {
   "suite": "showcase-dual-oracle",
-  "generatedAt": "2026-12-06T13:57:00.506Z",
+  "generatedAt": "2026-12-06T15:48:07.611Z",
   "packPath": "fixtures/showcase-113.pack",
   "refPackPath": "fixtures/showcase-ref-frame01.pack",
   "totalProjects": 113,
@@ -16,46 +16,46 @@
   },
   "rmseBuckets": {
     "le5": 18,
-    "le15": 13,
+    "le15": 12,
     "le40": 51,
-    "gt40": 31
+    "gt40": 32
   },
   "timing": {
-    "totalEvalMs": 190005.76,
-    "avgEvalMs": 1681.47,
-    "p95EvalMs": 5570.12,
+    "totalEvalMs": 184604.81,
+    "avgEvalMs": 1633.67,
+    "p95EvalMs": 5611.22,
     "slowestTop5": [
       {
         "name": "Aurora_121092.pxc",
-        "evalMs": 13105.97
+        "evalMs": 13105.13
       },
       {
         "name": "Dungeon Floor_121092.pxc",
-        "evalMs": 12090.49
+        "evalMs": 12218.63
       },
       {
         "name": "Tower Badge_121092.pxc",
-        "evalMs": 10106.56
-      },
-      {
-        "name": "Dominoes_121092.pxc",
-        "evalMs": 6964.64
+        "evalMs": 10020.25
       },
       {
         "name": "Aqua Shots_121092.pxc",
-        "evalMs": 5859.14
+        "evalMs": 5656.32
+      },
+      {
+        "name": "Plasma Ball_121092.pxc",
+        "evalMs": 5616.67
       }
     ]
   },
   "oracleB": {
     "totalRefFiles": 97,
     "comparableProjects": 96,
-    "alignedExact": 23,
-    "alignedLsb2OrBetter": 23,
+    "alignedExact": 24,
+    "alignedLsb2OrBetter": 24,
     "summary": {
-      "EXACT": 23,
+      "EXACT": 24,
       "LSB_LE_2": 0,
-      "MISMATCH": 73,
+      "MISMATCH": 72,
       "DIMENSION_MISMATCH": 0,
       "QUARANTINED": 1,
       "NO_REF": 16,
@@ -63,8 +63,8 @@
     }
   },
   "combined": {
-    "exactCount": 29,
-    "lsb2OrBetterCount": 29,
+    "exactCount": 30,
+    "lsb2OrBetterCount": 30,
     "exactProjects": [
       "3D Maze_121092.pxc",
       "Amphitheatre_121092.pxc",
@@ -77,6 +77,7 @@
       "Castle grey 1_121092.pxc",
       "Conveyor Belt_121092.pxc",
       "Curtain_121092.pxc",
+      "Dominoes_121092.pxc",
       "Ferriswheel_121092.pxc",
       "Fire & Smoke_121092.pxc",
       "Flower Bloom_121092.pxc",
@@ -108,6 +109,7 @@
       "Castle grey 1_121092.pxc",
       "Conveyor Belt_121092.pxc",
       "Curtain_121092.pxc",
+      "Dominoes_121092.pxc",
       "Ferriswheel_121092.pxc",
       "Fire & Smoke_121092.pxc",
       "Flower Bloom_121092.pxc",
@@ -134,8 +136,8 @@
     "comparableTotal": 113,
     "deterministic": {
       "total": 20,
-      "exactPassCount": 18,
-      "failCount": 2,
+      "exactPassCount": 19,
+      "failCount": 1,
       "allPass": false,
       "exactPassProjects": [
         "Amphitheatre_121092.pxc",
@@ -145,6 +147,7 @@
         "Castle grey 1_121092.pxc",
         "Conveyor Belt_121092.pxc",
         "Curtain_121092.pxc",
+        "Dominoes_121092.pxc",
         "Ferriswheel_121092.pxc",
         "Ice_121092.pxc",
         "IsoCubes_121092.pxc",
@@ -158,233 +161,6 @@
         "Windmill_121092.pxc"
       ],
       "failedProjects": [
-        {
-          "name": "Dominoes_121092.pxc",
-          "bestMatchRatio": 0.916077,
-          "oracleACategory": "MISMATCH",
-          "oracleBCategory": "MISMATCH",
-          "matchedFrame": 38,
-          "sweptFrames": 60,
-          "totalFrames": 60,
-          "diffSummary": {
-            "frameMismatches": [
-              8460,
-              8460,
-              8400,
-              8254,
-              7971,
-              7271,
-              4706,
-              4245,
-              4122,
-              4050,
-              3925,
-              3925,
-              3925,
-              4019,
-              4202,
-              4515,
-              5134,
-              7264,
-              7179,
-              7101,
-              7112,
-              7130,
-              7092,
-              7134,
-              7141,
-              7125,
-              7114,
-              7084,
-              6999,
-              6916,
-              6898,
-              6917,
-              6838,
-              6630,
-              5980,
-              5114,
-              3806,
-              3569,
-              1803,
-              3023,
-              3513,
-              3567,
-              3580,
-              3596,
-              3699,
-              4114,
-              4824,
-              5439,
-              5954,
-              5917,
-              5564,
-              4732,
-              4145,
-              4145,
-              4145,
-              4145,
-              4145,
-              4145,
-              4145,
-              4145
-            ],
-            "bbox": [
-              0,
-              4,
-              125,
-              123
-            ],
-            "topColorPairs": [
-              {
-                "pair": "0xffffff67->0xffffff66",
-                "count": 93
-              },
-              {
-                "pair": "0xffffff66->0xffffff65",
-                "count": 58
-              },
-              {
-                "pair": "0xff264e70->0xff254e70",
-                "count": 53
-              },
-              {
-                "pair": "0xff264e70->0xff254d70",
-                "count": 48
-              },
-              {
-                "pair": "0xff264e71->0xff264e70",
-                "count": 45
-              },
-              {
-                "pair": "0xffffff68->0xffffff67",
-                "count": 41
-              },
-              {
-                "pair": "0xff274f71->0xff264e70",
-                "count": 29
-              },
-              {
-                "pair": "0xff176f7b->0xff176f7a",
-                "count": 24
-              },
-              {
-                "pair": "0xff285071->0xff274f71",
-                "count": 24
-              },
-              {
-                "pair": "0xffb3da43->0xffb3da42",
-                "count": 24
-              },
-              {
-                "pair": "0xff176f7a->0xff166f7a",
-                "count": 22
-              },
-              {
-                "pair": "0xffffff64->0xffffff63",
-                "count": 22
-              }
-            ],
-            "samplePixels": [
-              [
-                11,
-                4,
-                "0xff252446",
-                "0xff201533"
-              ],
-              [
-                28,
-                4,
-                "0xff254d70",
-                "0xff252446"
-              ],
-              [
-                99,
-                4,
-                "0xff254d70",
-                "0xff252446"
-              ],
-              [
-                116,
-                4,
-                "0xff252446",
-                "0xff201533"
-              ],
-              [
-                15,
-                7,
-                "0xff254d70",
-                "0xff252446"
-              ],
-              [
-                112,
-                7,
-                "0xff254d70",
-                "0xff252446"
-              ],
-              [
-                2,
-                22,
-                "0xff252446",
-                "0xff201533"
-              ],
-              [
-                125,
-                22,
-                "0xff252446",
-                "0xff201533"
-              ],
-              [
-                54,
-                40,
-                "0xff264e70",
-                "0xff254d70"
-              ],
-              [
-                55,
-                40,
-                "0xff264e70",
-                "0xff254d70"
-              ],
-              [
-                56,
-                40,
-                "0xff264e70",
-                "0xff254d70"
-              ],
-              [
-                57,
-                40,
-                "0xff264e70",
-                "0xff254d70"
-              ],
-              [
-                58,
-                40,
-                "0xff264e70",
-                "0xff254d70"
-              ],
-              [
-                59,
-                40,
-                "0xff264e70",
-                "0xff254d70"
-              ],
-              [
-                60,
-                40,
-                "0xff176f7a",
-                "0xff166e7a"
-              ],
-              [
-                61,
-                40,
-                "0xff176f7a",
-                "0xff166e7a"
-              ]
-            ]
-          }
-        },
         {
           "name": "Tower Badge_121092.pxc",
           "bestMatchRatio": 0.980666,
@@ -780,30 +556,10 @@
   "nodeTypeImpactRanking": [
     {
       "nodeType": "Node_Blend",
-      "affectedProjects": 82,
-      "deterministicAffectedProjects": 2,
-      "nonLsb2Projects": 82,
-      "totalInstances": 611,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 82,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Aqua Shots_121092.pxc",
-        "Armor_121092.pxc",
-        "Art Deco_121092.pxc",
-        "Aurora_121092.pxc",
-        "Barbed Wire_122002.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_Posterize",
       "affectedProjects": 81,
-      "deterministicAffectedProjects": 2,
+      "deterministicAffectedProjects": 1,
       "nonLsb2Projects": 81,
-      "totalInstances": 146,
+      "totalInstances": 609,
       "categories": {
         "LSB_LE_2": 0,
         "MISMATCH": 81,
@@ -819,14 +575,14 @@
       ]
     },
     {
-      "nodeType": "Node_Outline",
-      "affectedProjects": 63,
-      "deterministicAffectedProjects": 2,
-      "nonLsb2Projects": 63,
-      "totalInstances": 218,
+      "nodeType": "Node_Posterize",
+      "affectedProjects": 80,
+      "deterministicAffectedProjects": 1,
+      "nonLsb2Projects": 80,
+      "totalInstances": 142,
       "categories": {
         "LSB_LE_2": 0,
-        "MISMATCH": 63,
+        "MISMATCH": 80,
         "DIMENSION_MISMATCH": 0,
         "EVAL_ERROR": 0
       },
@@ -836,64 +592,6 @@
         "Art Deco_121092.pxc",
         "Aurora_121092.pxc",
         "Barbed Wire_122002.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_Composite",
-      "affectedProjects": 19,
-      "deterministicAffectedProjects": 2,
-      "nonLsb2Projects": 19,
-      "totalInstances": 25,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 19,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Armor_121092.pxc",
-        "Beer_121092.pxc",
-        "Black Hole_121092.pxc",
-        "Bridge_121092.pxc",
-        "Cyber Streetview_121092.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_Bloom",
-      "affectedProjects": 16,
-      "deterministicAffectedProjects": 2,
-      "nonLsb2Projects": 16,
-      "totalInstances": 20,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 16,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Black Hole_121092.pxc",
-        "Disco_121092.pxc",
-        "Dominoes_121092.pxc",
-        "Fire Wand_121092.pxc",
-        "Galaxy_121092.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_3D_Camera_Set",
-      "affectedProjects": 3,
-      "deterministicAffectedProjects": 2,
-      "nonLsb2Projects": 3,
-      "totalInstances": 3,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 3,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Dominoes_121092.pxc",
-        "Grass Block_121092.pxc",
-        "Tower Badge_121092.pxc"
       ]
     },
     {
@@ -917,14 +615,14 @@
       ]
     },
     {
-      "nodeType": "Node_Gradient",
-      "affectedProjects": 66,
+      "nodeType": "Node_Outline",
+      "affectedProjects": 62,
       "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 66,
-      "totalInstances": 142,
+      "nonLsb2Projects": 62,
+      "totalInstances": 217,
       "categories": {
         "LSB_LE_2": 0,
-        "MISMATCH": 66,
+        "MISMATCH": 62,
         "DIMENSION_MISMATCH": 0,
         "EVAL_ERROR": 0
       },
@@ -933,27 +631,7 @@
         "Armor_121092.pxc",
         "Art Deco_121092.pxc",
         "Aurora_121092.pxc",
-        "Barrel_121092.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_Vignette",
-      "affectedProjects": 54,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 54,
-      "totalInstances": 60,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 54,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Aqua Shots_121092.pxc",
-        "Armor_121092.pxc",
-        "Barbed Wire_122002.pxc",
-        "Barrel_121092.pxc",
-        "Beer_121092.pxc"
+        "Barbed Wire_122002.pxc"
       ]
     },
     {
@@ -974,46 +652,6 @@
         "Aurora_121092.pxc",
         "Barrel_121092.pxc",
         "Beer_121092.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_Shadow",
-      "affectedProjects": 42,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 42,
-      "totalInstances": 72,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 42,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Aqua Shots_121092.pxc",
-        "Armor_121092.pxc",
-        "Barbed Wire_122002.pxc",
-        "Barrel_121092.pxc",
-        "Beer_121092.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_Transform",
-      "affectedProjects": 41,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 41,
-      "totalInstances": 84,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 41,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Aqua Shots_121092.pxc",
-        "Art Deco_121092.pxc",
-        "Barrel_121092.pxc",
-        "Beer_121092.pxc",
-        "Black Hole_121092.pxc"
       ]
     },
     {
@@ -1057,26 +695,6 @@
       ]
     },
     {
-      "nodeType": "Node_Line",
-      "affectedProjects": 32,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 32,
-      "totalInstances": 69,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 32,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Armor_121092.pxc",
-        "Barbed Wire_122002.pxc",
-        "Beer_121092.pxc",
-        "Bridge_121092.pxc",
-        "Dominoes_121092.pxc"
-      ]
-    },
-    {
       "nodeType": "Node_Level",
       "affectedProjects": 30,
       "deterministicAffectedProjects": 1,
@@ -1114,26 +732,6 @@
         "Bridge_121092.pxc",
         "Chess Pieces_121092.pxc",
         "Curved Bamboo_121092.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_Solid",
-      "affectedProjects": 21,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 21,
-      "totalInstances": 32,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 21,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Armor_121092.pxc",
-        "Black Hole_121092.pxc",
-        "Brick Arc_121092.pxc",
-        "Chess Pieces_121092.pxc",
-        "Circuit_121092.pxc"
       ]
     },
     {
@@ -1177,11 +775,31 @@
       ]
     },
     {
-      "nodeType": "Node_Checker",
+      "nodeType": "Node_Composite",
+      "affectedProjects": 18,
+      "deterministicAffectedProjects": 1,
+      "nonLsb2Projects": 18,
+      "totalInstances": 24,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 18,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Armor_121092.pxc",
+        "Beer_121092.pxc",
+        "Black Hole_121092.pxc",
+        "Bridge_121092.pxc",
+        "Cyber Streetview_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_Bloom",
       "affectedProjects": 15,
       "deterministicAffectedProjects": 1,
       "nonLsb2Projects": 15,
-      "totalInstances": 15,
+      "totalInstances": 19,
       "categories": {
         "LSB_LE_2": 0,
         "MISMATCH": 15,
@@ -1189,11 +807,11 @@
         "EVAL_ERROR": 0
       },
       "sampleProjects": [
-        "Chess Pieces_121092.pxc",
-        "Dominoes_121092.pxc",
+        "Black Hole_121092.pxc",
+        "Disco_121092.pxc",
         "Fire Wand_121092.pxc",
-        "Flower Frame_121092.pxc",
-        "Fruit Randomizer_121092.pxc"
+        "Galaxy_121092.pxc",
+        "Ice Mage_121092.pxc"
       ]
     },
     {
@@ -1257,26 +875,6 @@
       ]
     },
     {
-      "nodeType": "Node_Export",
-      "affectedProjects": 9,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 9,
-      "totalInstances": 9,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 9,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Chess Pieces_121092.pxc",
-        "Dominoes_121092.pxc",
-        "Flower Frame_121092.pxc",
-        "Ice Mage_121092.pxc",
-        "Mountain Wave_121092.pxc"
-      ]
-    },
-    {
       "nodeType": "Node_Alpha_Grey",
       "affectedProjects": 7,
       "deterministicAffectedProjects": 1,
@@ -1337,26 +935,6 @@
       ]
     },
     {
-      "nodeType": "Node_FXAA",
-      "affectedProjects": 5,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 5,
-      "totalInstances": 6,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 5,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Art Deco_121092.pxc",
-        "Black Hole_121092.pxc",
-        "Dominoes_121092.pxc",
-        "Nixie_121092.pxc",
-        "Salmon_121092.pxc"
-      ]
-    },
-    {
       "nodeType": "Node_Atlas",
       "affectedProjects": 4,
       "deterministicAffectedProjects": 1,
@@ -1394,7 +972,7 @@
       ]
     },
     {
-      "nodeType": "Node_3D_Mesh_Cube",
+      "nodeType": "Node_3D_Camera_Set",
       "affectedProjects": 2,
       "deterministicAffectedProjects": 1,
       "nonLsb2Projects": 2,
@@ -1406,8 +984,8 @@
         "EVAL_ERROR": 0
       },
       "sampleProjects": [
-        "Dominoes_121092.pxc",
-        "Grass Block_121092.pxc"
+        "Grass Block_121092.pxc",
+        "Tower Badge_121092.pxc"
       ]
     },
     {
@@ -1428,38 +1006,6 @@
       ]
     },
     {
-      "nodeType": "Node_3D_Affector",
-      "affectedProjects": 1,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 1,
-      "totalInstances": 1,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 1,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Dominoes_121092.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_3D_Light_Directional",
-      "affectedProjects": 1,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 1,
-      "totalInstances": 1,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 1,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Dominoes_121092.pxc"
-      ]
-    },
-    {
       "nodeType": "Node_3D_Mesh_Extrude",
       "affectedProjects": 1,
       "deterministicAffectedProjects": 1,
@@ -1476,54 +1022,6 @@
       ]
     },
     {
-      "nodeType": "Node_3D_Repeat",
-      "affectedProjects": 1,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 1,
-      "totalInstances": 1,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 1,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Dominoes_121092.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_3D_Scene",
-      "affectedProjects": 1,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 1,
-      "totalInstances": 1,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 1,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Dominoes_121092.pxc"
-      ]
-    },
-    {
-      "nodeType": "Node_3D_Transform",
-      "affectedProjects": 1,
-      "deterministicAffectedProjects": 1,
-      "nonLsb2Projects": 1,
-      "totalInstances": 1,
-      "categories": {
-        "LSB_LE_2": 0,
-        "MISMATCH": 1,
-        "DIMENSION_MISMATCH": 0,
-        "EVAL_ERROR": 0
-      },
-      "sampleProjects": [
-        "Dominoes_121092.pxc"
-      ]
-    },
-    {
       "nodeType": "Node_Blur_Bokeh",
       "affectedProjects": 1,
       "deterministicAffectedProjects": 1,
@@ -1537,6 +1035,106 @@
       },
       "sampleProjects": [
         "Tower Badge_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_Gradient",
+      "affectedProjects": 65,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 65,
+      "totalInstances": 141,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 65,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Aqua Shots_121092.pxc",
+        "Armor_121092.pxc",
+        "Art Deco_121092.pxc",
+        "Aurora_121092.pxc",
+        "Barrel_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_Vignette",
+      "affectedProjects": 53,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 53,
+      "totalInstances": 58,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 53,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Aqua Shots_121092.pxc",
+        "Armor_121092.pxc",
+        "Barbed Wire_122002.pxc",
+        "Barrel_121092.pxc",
+        "Beer_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_Shadow",
+      "affectedProjects": 41,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 41,
+      "totalInstances": 71,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 41,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Aqua Shots_121092.pxc",
+        "Armor_121092.pxc",
+        "Barbed Wire_122002.pxc",
+        "Barrel_121092.pxc",
+        "Beer_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_Transform",
+      "affectedProjects": 40,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 40,
+      "totalInstances": 83,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 40,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Aqua Shots_121092.pxc",
+        "Art Deco_121092.pxc",
+        "Barrel_121092.pxc",
+        "Beer_121092.pxc",
+        "Black Hole_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_Line",
+      "affectedProjects": 31,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 31,
+      "totalInstances": 66,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 31,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Armor_121092.pxc",
+        "Barbed Wire_122002.pxc",
+        "Beer_121092.pxc",
+        "Bridge_121092.pxc",
+        "Door_121092.pxc"
       ]
     },
     {
@@ -1597,6 +1195,26 @@
         "Black Hole_121092.pxc",
         "Broken Vase_121092.pxc",
         "Cliff Face_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_Solid",
+      "affectedProjects": 20,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 20,
+      "totalInstances": 31,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 20,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Armor_121092.pxc",
+        "Black Hole_121092.pxc",
+        "Brick Arc_121092.pxc",
+        "Chess Pieces_121092.pxc",
+        "Circuit_121092.pxc"
       ]
     },
     {
@@ -1857,6 +1475,26 @@
         "Brick Arc_121092.pxc",
         "Coral Reef_121092.pxc",
         "Fire Wand_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_Checker",
+      "affectedProjects": 14,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 14,
+      "totalInstances": 14,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 14,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Chess Pieces_121092.pxc",
+        "Fire Wand_121092.pxc",
+        "Flower Frame_121092.pxc",
+        "Fruit Randomizer_121092.pxc",
+        "Grass Block_121092.pxc"
       ]
     },
     {
@@ -2237,6 +1875,26 @@
         "Black Hole_121092.pxc",
         "Dungeon Floor_121092.pxc",
         "Fire Tornado_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_Export",
+      "affectedProjects": 8,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 8,
+      "totalInstances": 8,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 8,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Chess Pieces_121092.pxc",
+        "Flower Frame_121092.pxc",
+        "Ice Mage_121092.pxc",
+        "Mountain Wave_121092.pxc",
+        "Salmon_121092.pxc"
       ]
     },
     {
@@ -2654,6 +2312,25 @@
         "Fire Tornado_121092.pxc",
         "Gas Station_121092.pxc",
         "Icicle_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_FXAA",
+      "affectedProjects": 4,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 4,
+      "totalInstances": 5,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 4,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Art Deco_121092.pxc",
+        "Black Hole_121092.pxc",
+        "Nixie_121092.pxc",
+        "Salmon_121092.pxc"
       ]
     },
     {
@@ -3806,6 +3483,22 @@
       },
       "sampleProjects": [
         "Scenic Forest_121092.pxc"
+      ]
+    },
+    {
+      "nodeType": "Node_3D_Mesh_Cube",
+      "affectedProjects": 1,
+      "deterministicAffectedProjects": 0,
+      "nonLsb2Projects": 1,
+      "totalInstances": 1,
+      "categories": {
+        "LSB_LE_2": 0,
+        "MISMATCH": 1,
+        "DIMENSION_MISMATCH": 0,
+        "EVAL_ERROR": 0
+      },
+      "sampleProjects": [
+        "Grass Block_121092.pxc"
       ]
     },
     {
@@ -5072,9 +4765,9 @@
         "Node_Vignette"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 140,
+      "evalTimeMs": 149,
       "error": null,
-      "evalMs": 160.03
+      "evalMs": 166.94
     },
     {
       "name": "Amphitheatre_121092.pxc",
@@ -5161,9 +4854,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 153,
+      "evalTimeMs": 171,
       "error": null,
-      "evalMs": 174.75
+      "evalMs": 191.59
     },
     {
       "name": "Aqua Shots_121092.pxc",
@@ -5257,9 +4950,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 627,
+      "evalTimeMs": 608,
       "error": null,
-      "evalMs": 5859.14
+      "evalMs": 5656.32
     },
     {
       "name": "Armor_121092.pxc",
@@ -5288,7 +4981,7 @@
       ],
       "matchedFrame": 0,
       "warmLoop": false,
-      "sweptFrames": 9,
+      "sweptFrames": 10,
       "totalFrames": 30,
       "frame0Rmse": 38.8052,
       "metrics": {
@@ -5354,9 +5047,9 @@
         "Node_Path_Trim"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 732,
+      "evalTimeMs": 688,
       "error": null,
-      "evalMs": 5513.4
+      "evalMs": 5532.36
     },
     {
       "name": "Art Deco_121092.pxc",
@@ -5438,9 +5131,9 @@
         "Node_Pin"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 2252,
+      "evalTimeMs": 2191,
       "error": null,
-      "evalMs": 2272.9
+      "evalMs": 2212.87
     },
     {
       "name": "Aurora_121092.pxc",
@@ -5536,9 +5229,9 @@
         "Node_Path_Fill"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 13059,
+      "evalTimeMs": 13049,
       "error": null,
-      "evalMs": 13105.97
+      "evalMs": 13105.13
     },
     {
       "name": "Baked Bread_121092.pxc",
@@ -5624,9 +5317,9 @@
         "Node_Vignette"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 118,
+      "evalTimeMs": 116,
       "error": null,
-      "evalMs": 141.13
+      "evalMs": 142.58
     },
     {
       "name": "Barbed Wire_122002.pxc",
@@ -5688,9 +5381,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 73,
+      "evalTimeMs": 81,
       "error": null,
-      "evalMs": 588.1
+      "evalMs": 615.17
     },
     {
       "name": "Barrel_121092.pxc",
@@ -5776,9 +5469,9 @@
         "Node_Noise_Scratch"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 217,
+      "evalTimeMs": 218,
       "error": null,
-      "evalMs": 1197.73
+      "evalMs": 1267.65
     },
     {
       "name": "Battery_121092.pxc",
@@ -5873,9 +5566,9 @@
         "Node_Cache"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 163,
+      "evalTimeMs": 170,
       "error": null,
-      "evalMs": 206.5
+      "evalMs": 210.8
     },
     {
       "name": "Beer_121092.pxc",
@@ -5969,9 +5662,9 @@
         "Node_Erode"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 200,
+      "evalTimeMs": 210,
       "error": null,
-      "evalMs": 1755.8
+      "evalMs": 1792.4
     },
     {
       "name": "Bicycle_121092.pxc",
@@ -6054,9 +5747,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 57,
+      "evalTimeMs": 68,
       "error": null,
-      "evalMs": 88.41
+      "evalMs": 98.9
     },
     {
       "name": "Black Hole_121092.pxc",
@@ -6158,9 +5851,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 199,
+      "evalTimeMs": 221,
       "error": null,
-      "evalMs": 871.67
+      "evalMs": 989.13
     },
     {
       "name": "Brick Arc_121092.pxc",
@@ -6232,9 +5925,9 @@
         "Node_Cache"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 134,
+      "evalTimeMs": 139,
       "error": null,
-      "evalMs": 1877.81
+      "evalMs": 2068.57
     },
     {
       "name": "Bridge_121092.pxc",
@@ -6317,9 +6010,9 @@
         "Node_Mirror"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 262,
+      "evalTimeMs": 271,
       "error": null,
-      "evalMs": 1397.78
+      "evalMs": 1468.92
     },
     {
       "name": "Broken Vase_121092.pxc",
@@ -6412,9 +6105,9 @@
         "Node_Blur"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 207,
+      "evalTimeMs": 208,
       "error": null,
-      "evalMs": 1582.48
+      "evalMs": 1640.99
     },
     {
       "name": "Butter_121092.pxc",
@@ -6482,9 +6175,9 @@
         "Node_Cache"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 167,
+      "evalTimeMs": 185,
       "error": null,
-      "evalMs": 450.64
+      "evalMs": 472.33
     },
     {
       "name": "Camera_121092.pxc",
@@ -6561,9 +6254,9 @@
         "Node_Gradient"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 142,
+      "evalTimeMs": 148,
       "error": null,
-      "evalMs": 165.58
+      "evalMs": 175.32
     },
     {
       "name": "Cassettes_121092.pxc",
@@ -6648,9 +6341,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 230,
+      "evalTimeMs": 263,
       "error": null,
-      "evalMs": 748.46
+      "evalMs": 816.06
     },
     {
       "name": "Castle grey 1_121092.pxc",
@@ -6730,9 +6423,9 @@
         "Node_Repeat"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 121,
+      "evalTimeMs": 118,
       "error": null,
-      "evalMs": 137.71
+      "evalMs": 138.97
     },
     {
       "name": "Chess Pieces_121092.pxc",
@@ -6817,9 +6510,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 130,
+      "evalTimeMs": 134,
       "error": null,
-      "evalMs": 648.72
+      "evalMs": 667.56
     },
     {
       "name": "Circuit_121092.pxc",
@@ -6895,9 +6588,9 @@
         "Node_Shadow"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 20,
+      "evalTimeMs": 19,
       "error": null,
-      "evalMs": 262.6
+      "evalMs": 267.22
     },
     {
       "name": "Cliff Face_121092.pxc",
@@ -6995,7 +6688,7 @@
       "diagnosticsCount": 0,
       "evalTimeMs": 284,
       "error": null,
-      "evalMs": 522.55
+      "evalMs": 563.32
     },
     {
       "name": "Cobweb_121092.pxc",
@@ -7058,9 +6751,9 @@
         "Node_Posterize"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 33,
+      "evalTimeMs": 31,
       "error": null,
-      "evalMs": 282.34
+      "evalMs": 284.96
     },
     {
       "name": "Coffee Stain_121092.pxc",
@@ -7149,9 +6842,9 @@
         "Node_Scatter"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 319,
+      "evalTimeMs": 325,
       "error": null,
-      "evalMs": 1153.77
+      "evalMs": 1205.73
     },
     {
       "name": "Conveyor Belt_121092.pxc",
@@ -7233,9 +6926,9 @@
         "Node_Color_adjust"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 164,
+      "evalTimeMs": 167,
       "error": null,
-      "evalMs": 265.37
+      "evalMs": 284.76
     },
     {
       "name": "Coral Reef_121092.pxc",
@@ -7320,9 +7013,9 @@
         "Node_Iterate_Inline_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 317,
+      "evalTimeMs": 335,
       "error": null,
-      "evalMs": 348.77
+      "evalMs": 368.42
     },
     {
       "name": "Crochet Flame_121092.pxc",
@@ -7383,9 +7076,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 66,
+      "evalTimeMs": 67,
       "error": null,
-      "evalMs": 903.13
+      "evalMs": 926.51
     },
     {
       "name": "Curtain_121092.pxc",
@@ -7465,9 +7158,9 @@
         "Node_Line"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 58,
+      "evalTimeMs": 59,
       "error": null,
-      "evalMs": 74.07
+      "evalMs": 75.37
     },
     {
       "name": "Curved Bamboo_121092.pxc",
@@ -7558,9 +7251,9 @@
         "Node_Shadow"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 118,
+      "evalTimeMs": 115,
       "error": null,
-      "evalMs": 2402.24
+      "evalMs": 2417.28
     },
     {
       "name": "Cyber Streetview_121092.pxc",
@@ -7646,9 +7339,9 @@
         "Node_Color_Remove"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 2511,
+      "evalTimeMs": 2518,
       "error": null,
-      "evalMs": 2526.77
+      "evalMs": 2529.14
     },
     {
       "name": "Disco_121092.pxc",
@@ -7730,19 +7423,19 @@
         "Node_Transform"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 142,
+      "evalTimeMs": 150,
       "error": null,
-      "evalMs": 825.32
+      "evalMs": 848.95
     },
     {
       "name": "Dominoes_121092.pxc",
       "title": "Imported Project",
       "category": "MISMATCH",
-      "oracleBCategory": "MISMATCH",
+      "oracleBCategory": "EXACT",
       "hasRandom": false,
       "randomSources": [],
-      "bestMatchRatio": 0.916077,
-      "strictGateStatus": "FAIL_DETERMINISTIC_MISMATCH",
+      "bestMatchRatio": 1,
+      "strictGateStatus": "PASS_DETERMINISTIC_EXACT",
       "containerFormat": "pxcx",
       "expectedDim": [
         128,
@@ -7756,241 +7449,24 @@
         128,
         128
       ],
-      "matchedFrame": 38,
+      "matchedFrame": 0,
       "warmLoop": false,
-      "sweptFrames": 60,
+      "sweptFrames": 1,
       "totalFrames": 60,
-      "frame0Rmse": 60.0126,
+      "frame0Rmse": 59.7827,
       "metrics": {
         "dimensionMatch": true,
         "exact": false,
         "lsbLe2": false,
-        "maxChannelDelta": 227,
-        "mismatchPixelCount": 1803,
+        "maxChannelDelta": 233,
+        "mismatchPixelCount": 8402,
         "totalPixels": 16384,
-        "mismatchRatio": 0.11004638671875,
-        "rmse": 5.599282027949264
+        "mismatchRatio": 0.5128173828125,
+        "rmse": 59.78272975719392
       },
-      "diffSummary": {
-        "frameMismatches": [
-          8460,
-          8460,
-          8400,
-          8254,
-          7971,
-          7271,
-          4706,
-          4245,
-          4122,
-          4050,
-          3925,
-          3925,
-          3925,
-          4019,
-          4202,
-          4515,
-          5134,
-          7264,
-          7179,
-          7101,
-          7112,
-          7130,
-          7092,
-          7134,
-          7141,
-          7125,
-          7114,
-          7084,
-          6999,
-          6916,
-          6898,
-          6917,
-          6838,
-          6630,
-          5980,
-          5114,
-          3806,
-          3569,
-          1803,
-          3023,
-          3513,
-          3567,
-          3580,
-          3596,
-          3699,
-          4114,
-          4824,
-          5439,
-          5954,
-          5917,
-          5564,
-          4732,
-          4145,
-          4145,
-          4145,
-          4145,
-          4145,
-          4145,
-          4145,
-          4145
-        ],
-        "bbox": [
-          0,
-          4,
-          125,
-          123
-        ],
-        "topColorPairs": [
-          {
-            "pair": "0xffffff67->0xffffff66",
-            "count": 93
-          },
-          {
-            "pair": "0xffffff66->0xffffff65",
-            "count": 58
-          },
-          {
-            "pair": "0xff264e70->0xff254e70",
-            "count": 53
-          },
-          {
-            "pair": "0xff264e70->0xff254d70",
-            "count": 48
-          },
-          {
-            "pair": "0xff264e71->0xff264e70",
-            "count": 45
-          },
-          {
-            "pair": "0xffffff68->0xffffff67",
-            "count": 41
-          },
-          {
-            "pair": "0xff274f71->0xff264e70",
-            "count": 29
-          },
-          {
-            "pair": "0xff176f7b->0xff176f7a",
-            "count": 24
-          },
-          {
-            "pair": "0xff285071->0xff274f71",
-            "count": 24
-          },
-          {
-            "pair": "0xffb3da43->0xffb3da42",
-            "count": 24
-          },
-          {
-            "pair": "0xff176f7a->0xff166f7a",
-            "count": 22
-          },
-          {
-            "pair": "0xffffff64->0xffffff63",
-            "count": 22
-          }
-        ],
-        "samplePixels": [
-          [
-            11,
-            4,
-            "0xff252446",
-            "0xff201533"
-          ],
-          [
-            28,
-            4,
-            "0xff254d70",
-            "0xff252446"
-          ],
-          [
-            99,
-            4,
-            "0xff254d70",
-            "0xff252446"
-          ],
-          [
-            116,
-            4,
-            "0xff252446",
-            "0xff201533"
-          ],
-          [
-            15,
-            7,
-            "0xff254d70",
-            "0xff252446"
-          ],
-          [
-            112,
-            7,
-            "0xff254d70",
-            "0xff252446"
-          ],
-          [
-            2,
-            22,
-            "0xff252446",
-            "0xff201533"
-          ],
-          [
-            125,
-            22,
-            "0xff252446",
-            "0xff201533"
-          ],
-          [
-            54,
-            40,
-            "0xff264e70",
-            "0xff254d70"
-          ],
-          [
-            55,
-            40,
-            "0xff264e70",
-            "0xff254d70"
-          ],
-          [
-            56,
-            40,
-            "0xff264e70",
-            "0xff254d70"
-          ],
-          [
-            57,
-            40,
-            "0xff264e70",
-            "0xff254d70"
-          ],
-          [
-            58,
-            40,
-            "0xff264e70",
-            "0xff254d70"
-          ],
-          [
-            59,
-            40,
-            "0xff264e70",
-            "0xff254d70"
-          ],
-          [
-            60,
-            40,
-            "0xff176f7a",
-            "0xff166e7a"
-          ],
-          [
-            61,
-            40,
-            "0xff176f7a",
-            "0xff166e7a"
-          ]
-        ]
-      },
+      "diffSummary": null,
       "oracleB": {
-        "category": "MISMATCH",
+        "category": "EXACT",
         "expectedDim": [
           128,
           128
@@ -7999,16 +7475,16 @@
           128,
           128
         ],
-        "matchRatio": 0.916077,
+        "matchRatio": 1,
         "metrics": {
           "dimensionMatch": true,
-          "exact": false,
-          "lsbLe2": false,
-          "maxChannelDelta": 156,
-          "mismatchPixelCount": 1375,
+          "exact": true,
+          "lsbLe2": true,
+          "maxChannelDelta": 0,
+          "mismatchPixelCount": 0,
           "totalPixels": 16384,
-          "mismatchRatio": 0.08392333984375,
-          "rmse": 2.855458062565499
+          "mismatchRatio": 0,
+          "rmse": 0
         }
       },
       "nodeCount": 28,
@@ -8036,9 +7512,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 319,
+      "evalTimeMs": 295,
       "error": null,
-      "evalMs": 6964.64
+      "evalMs": 314.9
     },
     {
       "name": "Door_121092.pxc",
@@ -8125,9 +7601,9 @@
         "Node_Tunnel_Out"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 142,
+      "evalTimeMs": 145,
       "error": null,
-      "evalMs": 387.89
+      "evalMs": 391.47
     },
     {
       "name": "Dungeon Floor_121092.pxc",
@@ -8159,7 +7635,7 @@
       ],
       "matchedFrame": 4,
       "warmLoop": false,
-      "sweptFrames": 39,
+      "sweptFrames": 41,
       "totalFrames": 45,
       "frame0Rmse": 32.8524,
       "metrics": {
@@ -8209,9 +7685,9 @@
         "Node_Canvas_S"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 1302,
+      "evalTimeMs": 1241,
       "error": null,
-      "evalMs": 12090.49
+      "evalMs": 12218.63
     },
     {
       "name": "Eifel_121092.pxc",
@@ -8306,9 +7782,9 @@
         "Node_Blend"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 277,
+      "evalTimeMs": 265,
       "error": null,
-      "evalMs": 612.78
+      "evalMs": 656.07
     },
     {
       "name": "Facet_121092.pxc",
@@ -8387,9 +7863,9 @@
         "Node_De_Stray"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 130,
+      "evalTimeMs": 131,
       "error": null,
-      "evalMs": 1045.83
+      "evalMs": 1042.82
     },
     {
       "name": "Ferriswheel_121092.pxc",
@@ -8469,9 +7945,9 @@
         "Node_Path_Offset"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 66,
+      "evalTimeMs": 71,
       "error": null,
-      "evalMs": 81.85
+      "evalMs": 87
     },
     {
       "name": "Film Reel_121092.pxc",
@@ -8537,9 +8013,9 @@
         "Node_Shadow"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 85,
+      "evalTimeMs": 91,
       "error": null,
-      "evalMs": 821.89
+      "evalMs": 824.75
     },
     {
       "name": "Fire & Smoke_121092.pxc",
@@ -8639,9 +8115,9 @@
         "Node_Color_adjust"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 122,
+      "evalTimeMs": 107,
       "error": null,
-      "evalMs": 135.79
+      "evalMs": 121.38
     },
     {
       "name": "Fire Tornado_121092.pxc",
@@ -8732,9 +8208,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 130,
+      "evalTimeMs": 167,
       "error": null,
-      "evalMs": 392.71
+      "evalMs": 444.84
     },
     {
       "name": "Fire Wand_121092.pxc",
@@ -8824,9 +8300,9 @@
         "Node_Transform"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 61,
+      "evalTimeMs": 91,
       "error": null,
-      "evalMs": 589.97
+      "evalMs": 645.83
     },
     {
       "name": "Flame Sword Trail_121092.pxc",
@@ -8910,9 +8386,9 @@
         "Node_Path_Map"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 73,
+      "evalTimeMs": 93,
       "error": null,
-      "evalMs": 1184.84
+      "evalMs": 1211.79
     },
     {
       "name": "Flower Bloom_121092.pxc",
@@ -9001,9 +8477,9 @@
         "Node_Pin"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 64,
+      "evalTimeMs": 63,
       "error": null,
-      "evalMs": 77.62
+      "evalMs": 82.22
     },
     {
       "name": "Flower Frame_121092.pxc",
@@ -9090,9 +8566,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 90,
+      "evalTimeMs": 97,
       "error": null,
-      "evalMs": 1018.56
+      "evalMs": 1021.84
     },
     {
       "name": "Forest Night_121092.pxc",
@@ -9182,7 +8658,7 @@
       "diagnosticsCount": 0,
       "evalTimeMs": 99,
       "error": null,
-      "evalMs": 2469.28
+      "evalMs": 2315.52
     },
     {
       "name": "Fountain_121092.pxc",
@@ -9251,9 +8727,9 @@
         "Node_Dither"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 63,
+      "evalTimeMs": 59,
       "error": null,
-      "evalMs": 637.45
+      "evalMs": 662.14
     },
     {
       "name": "Fruit Bowl_121092.pxc",
@@ -9342,9 +8818,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 90,
+      "evalTimeMs": 84,
       "error": null,
-      "evalMs": 122.09
+      "evalMs": 116.23
     },
     {
       "name": "Fruit Randomizer_121092.pxc",
@@ -9435,7 +8911,7 @@
       "diagnosticsCount": 0,
       "evalTimeMs": 19,
       "error": null,
-      "evalMs": 244.48
+      "evalMs": 269.95
     },
     {
       "name": "Fur Bush_121092.pxc",
@@ -9521,9 +8997,9 @@
         "Node_Outline"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 1133,
+      "evalTimeMs": 1154,
       "error": null,
-      "evalMs": 1147.99
+      "evalMs": 1168.91
     },
     {
       "name": "Galaxy_121092.pxc",
@@ -9610,9 +9086,9 @@
         "Node_Curve"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 331,
+      "evalTimeMs": 319,
       "error": null,
-      "evalMs": 4812.28
+      "evalMs": 4575.42
     },
     {
       "name": "Gas Station_121092.pxc",
@@ -9696,9 +9172,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 138,
+      "evalTimeMs": 155,
       "error": null,
-      "evalMs": 2117.66
+      "evalMs": 2117.87
     },
     {
       "name": "Glass Block Refraction_121092.pxc",
@@ -9798,9 +9274,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 141,
+      "evalTimeMs": 127,
       "error": null,
-      "evalMs": 1091.01
+      "evalMs": 1097.97
     },
     {
       "name": "Grass Block_121092.pxc",
@@ -9902,9 +9378,9 @@
         "Node_Tunnel_Out"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 63,
+      "evalTimeMs": 61,
       "error": null,
-      "evalMs": 673.59
+      "evalMs": 701.35
     },
     {
       "name": "Half Hearted_121092.pxc",
@@ -9989,7 +9465,7 @@
       "diagnosticsCount": 0,
       "evalTimeMs": 18,
       "error": null,
-      "evalMs": 532.24
+      "evalMs": 543.56
     },
     {
       "name": "Healing FX_121092.pxc",
@@ -10076,9 +9552,9 @@
         "Node_Math"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 40,
+      "evalTimeMs": 35,
       "error": null,
-      "evalMs": 59.46
+      "evalMs": 56.11
     },
     {
       "name": "Ice Mage_121092.pxc",
@@ -10178,9 +9654,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 197,
+      "evalTimeMs": 179,
       "error": null,
-      "evalMs": 1729.23
+      "evalMs": 1609.24
     },
     {
       "name": "Ice_121092.pxc",
@@ -10266,9 +9742,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 313,
+      "evalTimeMs": 307,
       "error": null,
-      "evalMs": 337.05
+      "evalMs": 325.02
     },
     {
       "name": "Icicle_121092.pxc",
@@ -10361,9 +9837,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 169,
+      "evalTimeMs": 167,
       "error": null,
-      "evalMs": 2312.18
+      "evalMs": 2483.59
     },
     {
       "name": "Iso Tower_121092.pxc",
@@ -10452,9 +9928,9 @@
         "Node_Shadow"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 74,
+      "evalTimeMs": 123,
       "error": null,
-      "evalMs": 103.38
+      "evalMs": 160.6
     },
     {
       "name": "IsoCubes_121092.pxc",
@@ -10531,9 +10007,9 @@
         "Node_Blend"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 90,
+      "evalTimeMs": 105,
       "error": null,
-      "evalMs": 104.45
+      "evalMs": 121.38
     },
     {
       "name": "Jellyfish_121092.pxc",
@@ -10608,9 +10084,9 @@
         "Node_UV_Cartesian"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 130,
+      "evalTimeMs": 150,
       "error": null,
-      "evalMs": 1984.59
+      "evalMs": 2125.12
     },
     {
       "name": "Lava Bubble_121092.pxc",
@@ -10701,9 +10177,9 @@
         "Node_Tunnel_Out"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 142,
+      "evalTimeMs": 195,
       "error": null,
-      "evalMs": 1636.14
+      "evalMs": 1603.4
     },
     {
       "name": "Lava Floor_121092.pxc",
@@ -10772,9 +10248,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 96,
+      "evalTimeMs": 171,
       "error": null,
-      "evalMs": 1220.1
+      "evalMs": 1465.99
     },
     {
       "name": "Lava Flow_121092.pxc",
@@ -10852,9 +10328,9 @@
         "Node_Stack"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 263,
+      "evalTimeMs": 287,
       "error": null,
-      "evalMs": 3422.09
+      "evalMs": 3717.54
     },
     {
       "name": "Layered Hills_121092.pxc",
@@ -10947,9 +10423,9 @@
         "Node_Vignette"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 276,
+      "evalTimeMs": 295,
       "error": null,
-      "evalMs": 2812.62
+      "evalMs": 2831.44
     },
     {
       "name": "Lillypads_121092.pxc",
@@ -11035,9 +10511,9 @@
         "Node_Curve"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 89,
+      "evalTimeMs": 90,
       "error": null,
-      "evalMs": 808.1
+      "evalMs": 852.12
     },
     {
       "name": "MPM Spaghetti_122002.pxc",
@@ -11104,7 +10580,7 @@
       "diagnosticsCount": 0,
       "evalTimeMs": 142,
       "error": null,
-      "evalMs": 1705.23
+      "evalMs": 1702.39
     },
     {
       "name": "Melting Icecream_121092.pxc",
@@ -11190,9 +10666,9 @@
         "Node_Displace"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 225,
+      "evalTimeMs": 236,
       "error": null,
-      "evalMs": 3007.88
+      "evalMs": 2952.93
     },
     {
       "name": "Moon Watching_121092.pxc",
@@ -11279,9 +10755,9 @@
         "Node_Path_Fill"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 215,
+      "evalTimeMs": 194,
       "error": null,
-      "evalMs": 2638.48
+      "evalMs": 2732.71
     },
     {
       "name": "Mountain Wave_121092.pxc",
@@ -11361,9 +10837,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 368,
+      "evalTimeMs": 381,
       "error": null,
-      "evalMs": 4849.88
+      "evalMs": 4618.31
     },
     {
       "name": "Mushroom Cloud_121092.pxc",
@@ -11436,9 +10912,9 @@
         "Node_Blend"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 29,
+      "evalTimeMs": 30,
       "error": null,
-      "evalMs": 44
+      "evalMs": 45.76
     },
     {
       "name": "Nixie_121092.pxc",
@@ -11512,9 +10988,9 @@
         "Node_Vignette"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 138,
+      "evalTimeMs": 139,
       "error": null,
-      "evalMs": 1040.51
+      "evalMs": 1034.54
     },
     {
       "name": "Old TV_121092.pxc",
@@ -11607,9 +11083,9 @@
         "Node_Color_Select"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 200,
+      "evalTimeMs": 182,
       "error": null,
-      "evalMs": 2219.37
+      "evalMs": 2181.12
     },
     {
       "name": "Ornate Trim_121092.pxc",
@@ -11694,7 +11170,7 @@
       "diagnosticsCount": 0,
       "evalTimeMs": 115,
       "error": null,
-      "evalMs": 137.28
+      "evalMs": 139.77
     },
     {
       "name": "Parachute_122002.pxc",
@@ -11762,9 +11238,9 @@
         "Node_Vignette"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 216,
+      "evalTimeMs": 212,
       "error": null,
-      "evalMs": 1094.1
+      "evalMs": 1111.58
     },
     {
       "name": "Plasma Ball_121092.pxc",
@@ -11794,7 +11270,7 @@
       ],
       "matchedFrame": 4,
       "warmLoop": true,
-      "sweptFrames": 37,
+      "sweptFrames": 39,
       "totalFrames": 30,
       "frame0Rmse": 59.987,
       "metrics": {
@@ -11863,9 +11339,9 @@
         "Node_Grey_Alpha"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 306,
+      "evalTimeMs": 294,
       "error": null,
-      "evalMs": 5507.1
+      "evalMs": 5616.67
     },
     {
       "name": "Portal Cream_121092.pxc",
@@ -11925,9 +11401,9 @@
         "Node_Particle"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 97,
+      "evalTimeMs": 91,
       "error": null,
-      "evalMs": 1081.5
+      "evalMs": 1092.15
     },
     {
       "name": "Potions_121092.pxc",
@@ -12002,9 +11478,9 @@
         "Node_Shape"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 27,
+      "evalTimeMs": 24,
       "error": null,
-      "evalMs": 111.83
+      "evalMs": 104.05
     },
     {
       "name": "Rags_121092.pxc",
@@ -12097,9 +11573,9 @@
         "Node_Composite"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 117,
+      "evalTimeMs": 107,
       "error": null,
-      "evalMs": 2038.84
+      "evalMs": 2006.65
     },
     {
       "name": "Rainbow Icon_121092.pxc",
@@ -12167,9 +11643,9 @@
         "Node_PB_FX_Shine"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 277,
+      "evalTimeMs": 275,
       "error": null,
-      "evalMs": 4478.03
+      "evalMs": 4437.93
     },
     {
       "name": "Red Castle_121092.pxc",
@@ -12266,9 +11742,9 @@
         "Node_Delay"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 243,
+      "evalTimeMs": 235,
       "error": null,
-      "evalMs": 2939.71
+      "evalMs": 2944.02
     },
     {
       "name": "Red Sphere thing_121092.pxc",
@@ -12350,9 +11826,9 @@
         "Node_Vector2"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 255,
+      "evalTimeMs": 263,
       "error": null,
-      "evalMs": 4234.28
+      "evalMs": 4136.06
     },
     {
       "name": "Roadway_121092.pxc",
@@ -12433,9 +11909,9 @@
         "Node_Threshold"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 113,
+      "evalTimeMs": 104,
       "error": null,
-      "evalMs": 145.44
+      "evalMs": 134.39
     },
     {
       "name": "Rocket Thrust_121092.pxc",
@@ -12526,9 +12002,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 126,
+      "evalTimeMs": 130,
       "error": null,
-      "evalMs": 1742.8
+      "evalMs": 1421.13
     },
     {
       "name": "Roller_121092.pxc",
@@ -12614,9 +12090,9 @@
         "Node_Vignette"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 116,
+      "evalTimeMs": 94,
       "error": null,
-      "evalMs": 154.4
+      "evalMs": 131.93
     },
     {
       "name": "Rusted Iron_121092.pxc",
@@ -12699,7 +12175,7 @@
       "diagnosticsCount": 0,
       "evalTimeMs": 43,
       "error": null,
-      "evalMs": 328.28
+      "evalMs": 332.69
     },
     {
       "name": "Salmon_121092.pxc",
@@ -12797,9 +12273,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 252,
+      "evalTimeMs": 238,
       "error": null,
-      "evalMs": 5570.12
+      "evalMs": 5571.19
     },
     {
       "name": "Scenic Forest_121092.pxc",
@@ -12898,9 +12374,9 @@
         "Node_Particle"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 258,
+      "evalTimeMs": 277,
       "error": null,
-      "evalMs": 3199.67
+      "evalMs": 3437.33
     },
     {
       "name": "Shield_121092.pxc",
@@ -12977,9 +12453,9 @@
         "Node_Dither"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 57,
+      "evalTimeMs": 62,
       "error": null,
-      "evalMs": 71.22
+      "evalMs": 76
     },
     {
       "name": "Skirt_121092.pxc",
@@ -13059,9 +12535,9 @@
         "Node_Posterize"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 37,
+      "evalTimeMs": 42,
       "error": null,
-      "evalMs": 56.33
+      "evalMs": 61.84
     },
     {
       "name": "Slash_121092.pxc",
@@ -13150,9 +12626,9 @@
         "Node_Checker"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 148,
+      "evalTimeMs": 168,
       "error": null,
-      "evalMs": 2583.07
+      "evalMs": 2653.11
     },
     {
       "name": "Slicing Toast_121092.pxc",
@@ -13238,9 +12714,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 100,
+      "evalTimeMs": 116,
       "error": null,
-      "evalMs": 123.77
+      "evalMs": 141.35
     },
     {
       "name": "SnowFlake_121092.pxc",
@@ -13317,9 +12793,9 @@
         "Node_MK_Flake"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 155,
+      "evalTimeMs": 196,
       "error": null,
-      "evalMs": 168.96
+      "evalMs": 207.49
     },
     {
       "name": "Spark Bolt_121092.pxc",
@@ -13413,9 +12889,9 @@
         "Node_Project_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 118,
+      "evalTimeMs": 126,
       "error": null,
-      "evalMs": 1741.18
+      "evalMs": 1860.26
     },
     {
       "name": "Spiral Portal_121092.pxc",
@@ -13509,9 +12985,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 51,
+      "evalTimeMs": 52,
       "error": null,
-      "evalMs": 67.8
+      "evalMs": 70.02
     },
     {
       "name": "Spiral Sunset_121092.pxc",
@@ -13605,9 +13081,9 @@
         "Node_Threshold"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 86,
+      "evalTimeMs": 84,
       "error": null,
-      "evalMs": 834.67
+      "evalMs": 870.44
     },
     {
       "name": "Stacked Tower_121092.pxc",
@@ -13696,9 +13172,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 57,
+      "evalTimeMs": 73,
       "error": null,
-      "evalMs": 1055.14
+      "evalMs": 1144.76
     },
     {
       "name": "Stone Wall_121092.pxc",
@@ -13786,9 +13262,9 @@
         "Node_Shape"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 336,
+      "evalTimeMs": 330,
       "error": null,
-      "evalMs": 359.15
+      "evalMs": 348.03
     },
     {
       "name": "Sunny Side_121092.pxc",
@@ -13878,9 +13354,9 @@
         "Node_Edge_Detect"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 297,
+      "evalTimeMs": 333,
       "error": null,
-      "evalMs": 5545.78
+      "evalMs": 5611.22
     },
     {
       "name": "Sword Gen_121092.pxc",
@@ -13968,9 +13444,9 @@
         "Node_Delay"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 36,
+      "evalTimeMs": 32,
       "error": null,
-      "evalMs": 336.02
+      "evalMs": 361.54
     },
     {
       "name": "Toaster_121092.pxc",
@@ -14061,9 +13537,9 @@
         "Node_Solid"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 151,
+      "evalTimeMs": 169,
       "error": null,
-      "evalMs": 175.77
+      "evalMs": 197.69
     },
     {
       "name": "Top-Down Shooter_121092.pxc",
@@ -14139,9 +13615,9 @@
         "Node_Cache_Array"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 146,
+      "evalTimeMs": 163,
       "error": null,
-      "evalMs": 1496.1
+      "evalMs": 1520.89
     },
     {
       "name": "Tower Badge_121092.pxc",
@@ -14419,9 +13895,9 @@
         "Node_Gradient_Out"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 461,
+      "evalTimeMs": 535,
       "error": null,
-      "evalMs": 10106.56
+      "evalMs": 10020.25
     },
     {
       "name": "Tram_121092.pxc",
@@ -14521,9 +13997,9 @@
         "Node_Export"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 151,
+      "evalTimeMs": 153,
       "error": null,
-      "evalMs": 1246.1
+      "evalMs": 1195.73
     },
     {
       "name": "Typewriter_121092.pxc",
@@ -14599,9 +14075,9 @@
         "Node_Tunnel_Out"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 277,
+      "evalTimeMs": 284,
       "error": null,
-      "evalMs": 3150.59
+      "evalMs": 3111.08
     },
     {
       "name": "Vertical Buildings_121092.pxc",
@@ -14697,9 +14173,9 @@
         "Node_Iterate_Inline_Output"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 220,
+      "evalTimeMs": 217,
       "error": null,
-      "evalMs": 2709.86
+      "evalMs": 2705.46
     },
     {
       "name": "Vinyl_121092.pxc",
@@ -14789,9 +14265,9 @@
         "Node_Grid"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 148,
+      "evalTimeMs": 163,
       "error": null,
-      "evalMs": 1034.64
+      "evalMs": 1044.04
     },
     {
       "name": "Watermil_121092.pxc",
@@ -14882,9 +14358,9 @@
         "Node_Vignette"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 140,
+      "evalTimeMs": 147,
       "error": null,
-      "evalMs": 1578.4
+      "evalMs": 1508.49
     },
     {
       "name": "Windmill_121092.pxc",
@@ -14967,9 +14443,9 @@
         "Node_Vignette"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 28,
+      "evalTimeMs": 21,
       "error": null,
-      "evalMs": 163.38
+      "evalMs": 168.29
     },
     {
       "name": "Wooden Ship_121092.pxc",
@@ -15064,9 +14540,9 @@
         "Node_MK_Cable"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 153,
+      "evalTimeMs": 143,
       "error": null,
-      "evalMs": 2040.8
+      "evalMs": 1933.44
     },
     {
       "name": "Wooden Wand_121092.pxc",
@@ -15149,9 +14625,9 @@
         "Node_De_Stray"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 82,
+      "evalTimeMs": 42,
       "error": null,
-      "evalMs": 554.74
+      "evalMs": 483.21
     },
     {
       "name": "Zen Garden_121092.pxc",
@@ -15243,9 +14719,9 @@
         "Node_De_Stray"
       ],
       "diagnosticsCount": 0,
-      "evalTimeMs": 214,
+      "evalTimeMs": 210,
       "error": null,
-      "evalMs": 243.04
+      "evalMs": 238.65
     }
   ]
 }
