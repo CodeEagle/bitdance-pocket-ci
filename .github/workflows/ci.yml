@@ -90,8 +90,8 @@ jobs:
                 --max-vrs-gt40 7
                 --max-vrs-mean-rmse 19.5
                 --min-vrs-mean-ssim 0.84
-                --max-vrs-all-mean-rmse 12.395
-                --min-vrs-all-mean-ssim 0.90091
+                --max-vrs-all-mean-rmse 12.378
+                --min-vrs-all-mean-ssim 0.90098
                 --summary-out "$GITHUB_STEP_SUMMARY"
               )
               if [[ -f "build/visual-regression/visual-regression-summary.json" ]]; then
