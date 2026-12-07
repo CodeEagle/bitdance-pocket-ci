@@ -88,10 +88,10 @@ jobs:
                 --min-det-pass 20
                 --min-combined-exact 32
                 --max-vrs-gt40 7
-                --max-vrs-mean-rmse 17.2
+                --max-vrs-mean-rmse 17.12
                 --min-vrs-mean-ssim 0.864
-                --max-vrs-all-mean-rmse 12.268
-                --min-vrs-all-mean-ssim 0.90295
+                --max-vrs-all-mean-rmse 12.26
+                --min-vrs-all-mean-ssim 0.90304
                 --summary-out "$GITHUB_STEP_SUMMARY"
               )
               if [[ -f "build/visual-regression/visual-regression-summary.json" ]]; then
