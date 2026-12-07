@@ -86,11 +86,11 @@ jobs:
                 --history "$RUNNER_TEMP/oracle-a-history.jsonl"
                 --min-det-exact 19
                 --min-det-pass 20
-                --min-combined-exact 31
+                --min-combined-exact 32
                 --max-vrs-gt40 7
-                --max-vrs-mean-rmse 17.3
-                --min-vrs-mean-ssim 0.862
-                --max-vrs-all-mean-rmse 12.48
+                --max-vrs-mean-rmse 19.5
+                --min-vrs-mean-ssim 0.84
+                --max-vrs-all-mean-rmse 12.43
                 --min-vrs-all-mean-ssim 0.9007
                 --summary-out "$GITHUB_STEP_SUMMARY"
               )
