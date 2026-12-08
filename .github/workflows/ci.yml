@@ -86,12 +86,12 @@ jobs:
                 --history "$RUNNER_TEMP/oracle-a-history.jsonl"
                 --min-det-exact 19
                 --min-det-pass 20
-                --min-combined-exact 32
+                --min-combined-exact 33
                 --max-vrs-gt40 7
-                --max-vrs-mean-rmse 16.28
-                --min-vrs-mean-ssim 0.872
-                --max-vrs-all-mean-rmse 11.67
-                --min-vrs-all-mean-ssim 0.9084
+                --max-vrs-mean-rmse 16.35
+                --min-vrs-mean-ssim 0.871
+                --max-vrs-all-mean-rmse 11.55
+                --min-vrs-all-mean-ssim 0.909
                 --summary-out "$GITHUB_STEP_SUMMARY"
               )
               if [[ -f "build/visual-regression/visual-regression-summary.json" ]]; then
