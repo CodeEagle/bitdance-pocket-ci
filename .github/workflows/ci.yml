@@ -74,6 +74,8 @@ jobs:
                 --max-images 113
               if [[ -f "build/visual-regression/visual-regression-summary.json" ]]; then
                 cp build/visual-regression/visual-regression-summary.json "$RUNNER_TEMP/visual-regression-summary.json"
+                rm -rf "$RUNNER_TEMP/visual-regression"
+                cp -R build/visual-regression "$RUNNER_TEMP/visual-regression"
               fi
               if [[ -f "build/visual-regression/visual-regression-summary.md" ]]; then
                 cat build/visual-regression/visual-regression-summary.md >> "$GITHUB_STEP_SUMMARY"
@@ -133,13 +135,19 @@ jobs:
             export RUN_ID="${{ github.run_id }}"
             export VRS_SUMMARY_PATH="$RUNNER_TEMP/visual-regression-summary.json"
             cd ci-runner
-            if git fetch origin oracle-a >/dev/null 2>&1; then
-              git checkout -B oracle-a FETCH_HEAD
-            else
-              git checkout --orphan oracle-a
-              git rm -rf . >/dev/null 2>&1 || true
+            OLD_HIST=""
+            if git fetch origin oracle-a --depth=1 >/dev/null 2>&1; then
+              OLD_HIST="$(git show FETCH_HEAD:history.jsonl 2>/dev/null || true)"
+            fi
+            git checkout --orphan oracle-a
+            git rm -rf . >/dev/null 2>&1 || true
+            if [[ -n "$OLD_HIST" ]]; then
+              printf '%s\n' "$OLD_HIST" > history.jsonl
             fi
             cp "$RUNNER_TEMP/oracle-a.json" latest.json
+            if [[ -d "$RUNNER_TEMP/visual-regression" ]]; then
+              cp -R "$RUNNER_TEMP/visual-regression" ./visual-regression
+            fi
             node --input-type=module - <<'EOF'
           import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -173,6 +181,9 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add latest.json history.jsonl
+            if [[ -d visual-regression ]]; then
+              git add visual-regression
+            fi
             git commit -m "ci: showcase oracle-a report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
             git push origin HEAD:refs/heads/oracle-a --force >/dev/null 2>&1 || true
           fi
