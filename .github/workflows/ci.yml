@@ -700,6 +700,28 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x android/gradlew
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'EOF_MIRROR'
+          def mirrorUri = java.net.URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+          def rewriteRepo = { repo ->
+              if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                  def raw = repo.url?.toString() ?: ""
+                  if (raw.startsWith("https://repo.maven.apache.org/maven2") || raw.startsWith("https://repo1.maven.org/maven2")) {
+                      repo.setUrl(mirrorUri)
+                  }
+              }
+          }
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.all(rewriteRepo)
+              if (settings.hasProperty("dependencyResolutionManagement")) {
+                  settings.dependencyResolutionManagement.repositories.all(rewriteRepo)
+              }
+          }
+          allprojects { project ->
+              project.buildscript.repositories.all(rewriteRepo)
+              project.repositories.all(rewriteRepo)
+          }
+          EOF_MIRROR
           cat > pubspec_overrides.yaml <<EOF_OVR
           dependency_overrides:
             pocket_flutter:
@@ -780,6 +802,7 @@ jobs:
               if build_android_apk; then
                 return 0
               fi
+              (cd android && ./gradlew --stop) >/dev/null 2>&1 || true
               sleep $((attempt * 15))
             done
             return 1
