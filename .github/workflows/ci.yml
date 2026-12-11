@@ -100,11 +100,11 @@ jobs:
                 --min-det-exact 19
                 --min-det-pass 20
                 --min-combined-exact 33
-                --max-vrs-gt40 6
-                --max-vrs-mean-rmse 15.81
-                --min-vrs-mean-ssim 0.8744
-                --max-vrs-all-mean-rmse 11.20
-                --min-vrs-all-mean-ssim 0.9110
+                --max-vrs-gt40 5
+                --max-vrs-mean-rmse 15.79
+                --min-vrs-mean-ssim 0.8746
+                --max-vrs-all-mean-rmse 11.19
+                --min-vrs-all-mean-ssim 0.9112
                 --summary-out "$GITHUB_STEP_SUMMARY"
               )
               if [[ -f "build/visual-regression/visual-regression-summary.json" ]]; then
@@ -316,6 +316,10 @@ jobs:
               return 0
             fi
             echo "Falling back to latest stable Pocket Release SDK..."
+            rm -rf "$POCKET_SDK_ROOT"
+            if node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start; then
+              return 0
+            fi
             rm -rf "$POCKET_SDK_ROOT"
             env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start
           }
