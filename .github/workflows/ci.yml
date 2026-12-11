@@ -55,20 +55,31 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD > "$RUNNER_TEMP/oracle-a-source-sha.txt"
-          npm test
+          run_conf_step() {
+            if ! "$@" > "$RUNNER_TEMP/conf_step.log" 2>&1; then
+              cat "$RUNNER_TEMP/conf_step.log"
+              {
+                echo "FAILED COMMAND: $*"
+                tail -n 120 "$RUNNER_TEMP/conf_step.log"
+              } > "$RUNNER_TEMP/conformance-failure.txt"
+              exit 1
+            fi
+            cat "$RUNNER_TEMP/conf_step.log"
+          }
+          run_conf_step npm test
           shopt -s nullglob
           for extra_test in tests/test_*.mjs; do
             echo "=== Running ${extra_test} ==="
-            node --experimental-strip-types "$extra_test"
+            run_conf_step node --experimental-strip-types "$extra_test"
           done
           mkdir -p build
           if [[ -f "tests/run_showcase_oracle_a.mjs" ]]; then
             echo "=== Running 113 Showcase Oracle A Baseline ==="
-            node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
+            run_conf_step node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
             cp build/showcase-oracle-a-report.json "$RUNNER_TEMP/oracle-a.json"
             if [[ -f "tests/generate_visual_regression.mjs" ]]; then
               echo "=== Generating Showcase Visual Regression Triptychs ==="
-              node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_visual_regression.mjs \
+              run_conf_step node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_visual_regression.mjs \
                 --report build/showcase-oracle-a-report.json \
                 --out-dir build/visual-regression \
                 --max-images 113
@@ -99,7 +110,7 @@ jobs:
               if [[ -f "build/visual-regression/visual-regression-summary.json" ]]; then
                 RATCHET_ARGS+=(--visual-regression build/visual-regression/visual-regression-summary.json)
               fi
-              node scripts/check_ci_ratchet.mjs "${RATCHET_ARGS[@]}"
+              run_conf_step node scripts/check_ci_ratchet.mjs "${RATCHET_ARGS[@]}"
             fi
           fi
 
@@ -125,7 +136,7 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           set -euo pipefail
-          rm -rf -- private-src
+          rm -rf -- private-src "$RUNNER_TEMP/conf_step.log"
           if [[ -f "$RUNNER_TEMP/oracle-a.json" ]]; then
             SOURCE_SHA=""
             if [[ -f "$RUNNER_TEMP/oracle-a-source-sha.txt" ]]; then
@@ -185,6 +196,20 @@ jobs:
               git add visual-regression
             fi
             git commit -m "ci: showcase oracle-a report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
+            git push origin HEAD:refs/heads/oracle-a --force >/dev/null 2>&1 || true
+          elif [[ -f "$RUNNER_TEMP/conformance-failure.txt" ]]; then
+            cd ci-runner
+            if git fetch origin oracle-a --depth=1 >/dev/null 2>&1; then
+              git checkout -B oracle-a FETCH_HEAD
+            else
+              git checkout --orphan oracle-a
+              git rm -rf . >/dev/null 2>&1 || true
+            fi
+            cp "$RUNNER_TEMP/conformance-failure.txt" conformance-failure.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add conformance-failure.txt
+            git commit -m "ci: conformance failure diagnostics for run ${{ github.run_id }}" >/dev/null 2>&1 || true
             git push origin HEAD:refs/heads/oracle-a --force >/dev/null 2>&1 || true
           fi
 
