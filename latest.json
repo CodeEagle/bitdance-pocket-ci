@@ -1,7 +1,32 @@
 {
-  "status": "failed",
-  "stage": "check",
-  "source_sha": "909c8b9150e0b7e880455ace2c1318f2b3aff1ac",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/50317989590",
-  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-fx-ground.ts:613:7 - error TS2322: Type '\"M10_Normal_Light_Heightmap\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-fx-ground.ts:692:7 - error TS2322: Type '\"M07_Compose_Blend_Canvas\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-path-armature.ts:252:7 - error TS2322: Type '\"M07_Compose_Blend_Canvas\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-path-armature.ts:729:22 - error TS2304: Cannot find name 'readText'.\ncheck_project: failed (4 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "eea4e9b67d2a6a973c824d0ff310f3a4e5e7b2b4",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/50347331186",
+  "sdk_version": "0.1.49",
+  "open_sdk_version": "0.1.49",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 2770183,
+    "app_pak_bytes": 32864,
+    "pocketjs_wasm_bytes": 2870008,
+    "macos_zip_bytes": 11214539,
+    "macos_dmg_bytes": 12433899,
+    "ios_zip_bytes": 9526718
+  }
 }
