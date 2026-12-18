@@ -2,7 +2,7 @@ name: BitDance Pocket Build, Native Clients & Conformance CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'ci/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -24,10 +24,26 @@ jobs:
         with:
           path: ci-runner
 
+      - name: Resolve Target Branch
+        id: target_ref
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
+            SUFFIX="${GITHUB_REF_NAME#ci/}"
+            echo "branch=${SUFFIX}" >> "$GITHUB_OUTPUT"
+            echo "oracle_branch=oracle-a-${SUFFIX}" >> "$GITHUB_OUTPUT"
+            echo "status_branch=ci-status-${SUFFIX}" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=main" >> "$GITHUB_OUTPUT"
+            echo "oracle_branch=oracle-a" >> "$GITHUB_OUTPUT"
+            echo "status_branch=ci-status" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout Private Source Repo
         uses: actions/checkout@v4
         with:
           repository: CodeEagle/bitdance-pocket
+          ref: ${{ steps.target_ref.outputs.branch }}
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: private-src
           persist-credentials: false
@@ -43,10 +59,14 @@ jobs:
 
       - name: Fetch Prior Oracle A History
         working-directory: ci-runner
+        env:
+          ORACLE_BRANCH: ${{ steps.target_ref.outputs.oracle_branch }}
         run: |
           set -euo pipefail
           : > "$RUNNER_TEMP/oracle-a-history.jsonl"
-          if git fetch origin oracle-a --depth=1 >/dev/null 2>&1; then
+          if git fetch origin "$ORACLE_BRANCH" --depth=1 >/dev/null 2>&1; then
+            git show FETCH_HEAD:history.jsonl > "$RUNNER_TEMP/oracle-a-history.jsonl" 2>/dev/null || true
+          elif [[ "$ORACLE_BRANCH" != "oracle-a" ]] && git fetch origin oracle-a --depth=1 >/dev/null 2>&1; then
             git show FETCH_HEAD:history.jsonl > "$RUNNER_TEMP/oracle-a-history.jsonl" 2>/dev/null || true
           fi
 
@@ -156,6 +176,8 @@ jobs:
       - name: Wipe Private Checkout & Publish Showcase Oracle A Branch
         if: always()
         working-directory: ${{ github.workspace }}
+        env:
+          ORACLE_BRANCH: ${{ steps.target_ref.outputs.oracle_branch }}
         run: |
           set -euo pipefail
           rm -rf -- private-src "$RUNNER_TEMP/conf_step.log"
@@ -169,10 +191,10 @@ jobs:
             export VRS_SUMMARY_PATH="$RUNNER_TEMP/visual-regression-summary.json"
             cd ci-runner
             OLD_HIST=""
-            if git fetch origin oracle-a --depth=1 >/dev/null 2>&1; then
+            if git fetch origin "$ORACLE_BRANCH" --depth=1 >/dev/null 2>&1; then
               OLD_HIST="$(git show FETCH_HEAD:history.jsonl 2>/dev/null || true)"
             fi
-            git checkout --orphan oracle-a
+            git checkout --orphan "$ORACLE_BRANCH"
             git rm -rf . >/dev/null 2>&1 || true
             if [[ -n "$OLD_HIST" ]]; then
               printf '%s\n' "$OLD_HIST" > history.jsonl
@@ -229,14 +251,14 @@ jobs:
             if [[ -d visual-regression-new50 ]]; then
               git add visual-regression-new50
             fi
-            git commit -m "ci: showcase oracle-a report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
-            git push origin HEAD:refs/heads/oracle-a --force >/dev/null 2>&1 || true
+            git commit -m "ci: showcase ${ORACLE_BRANCH} report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
+            git push origin "HEAD:refs/heads/${ORACLE_BRANCH}" --force >/dev/null 2>&1 || true
           elif [[ -f "$RUNNER_TEMP/conformance-failure.txt" ]]; then
             cd ci-runner
-            if git fetch origin oracle-a --depth=1 >/dev/null 2>&1; then
-              git checkout -B oracle-a FETCH_HEAD
+            if git fetch origin "$ORACLE_BRANCH" --depth=1 >/dev/null 2>&1; then
+              git checkout -B "$ORACLE_BRANCH" FETCH_HEAD
             else
-              git checkout --orphan oracle-a
+              git checkout --orphan "$ORACLE_BRANCH"
               git rm -rf . >/dev/null 2>&1 || true
             fi
             cp "$RUNNER_TEMP/conformance-failure.txt" conformance-failure.txt
@@ -244,7 +266,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add conformance-failure.txt
             git commit -m "ci: conformance failure diagnostics for run ${{ github.run_id }}" >/dev/null 2>&1 || true
-            git push origin HEAD:refs/heads/oracle-a --force >/dev/null 2>&1 || true
+            git push origin "HEAD:refs/heads/${ORACLE_BRANCH}" --force >/dev/null 2>&1 || true
           fi
 
   pocket-build-macos:
@@ -262,6 +284,21 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: ci-runner
+
+      - name: Resolve Target Branch
+        id: target_ref
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
+            SUFFIX="${GITHUB_REF_NAME#ci/}"
+            echo "branch=${SUFFIX}" >> "$GITHUB_OUTPUT"
+            echo "oracle_branch=oracle-a-${SUFFIX}" >> "$GITHUB_OUTPUT"
+            echo "status_branch=ci-status-${SUFFIX}" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=main" >> "$GITHUB_OUTPUT"
+            echo "oracle_branch=oracle-a" >> "$GITHUB_OUTPUT"
+            echo "status_branch=ci-status" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Checkout PocketFlutter/pocket-releases Installer
         uses: actions/checkout@v4
@@ -283,6 +320,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CodeEagle/bitdance-pocket
+          ref: ${{ steps.target_ref.outputs.branch }}
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: private-src
           persist-credentials: false
@@ -406,7 +444,7 @@ jobs:
           rm -f flutter/pubspec.lock
           run_gate "flutter:pub-get-macos" bash -lc "cd flutter && flutter pub get"
           run_gate "flutter:analyze" bash -lc "cd flutter && flutter analyze --no-fatal-infos"
-          run_gate "flutter:build-macos" bash -lc "cd flutter && flutter build macos --release --build-name=1.21.9 --build-number=210"
+          run_gate "flutter:build-macos" bash -lc "cd flutter && flutter build macos --release --build-name=1.22.0 --build-number=40"
 
           DIST_OUT="$RUNNER_TEMP/native-dist"
           export DIST_OUT
@@ -519,7 +557,7 @@ jobs:
           '
           rm -f flutter/pubspec.lock
           run_gate "flutter:pub-get-ios" bash -lc "cd flutter && flutter pub get"
-          run_gate "flutter:build-ios" bash -lc "cd flutter && flutter build ios --release --no-codesign --tree-shake-icons --build-name=1.21.9 --build-number=210"
+          run_gate "flutter:build-ios" bash -lc "cd flutter && flutter build ios --release --no-codesign --tree-shake-icons --build-name=1.22.0 --build-number=40"
 
           package_ios_and_web() {
             local ios_app="flutter/build/ios/iphoneos/Runner.app"
@@ -621,16 +659,18 @@ jobs:
       - name: Wipe Private Checkout Before Uploading Public Artifacts
         if: always()
         working-directory: ${{ github.workspace }}
+        env:
+          STATUS_BRANCH: ${{ steps.target_ref.outputs.status_branch }}
         run: |
           set -euo pipefail
           rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/step.log" "$RUNNER_TEMP/macos-stage" "$RUNNER_TEMP/dmg-stage"
           if [[ -f "$RUNNER_TEMP/ci-report.json" ]]; then
             export RUN_ID="${{ github.run_id }}"
             cd ci-runner
-            if git fetch origin ci-status >/dev/null 2>&1; then
-              git checkout -B ci-status FETCH_HEAD
+            if git fetch origin "$STATUS_BRANCH" >/dev/null 2>&1; then
+              git checkout -B "$STATUS_BRANCH" FETCH_HEAD
             else
-              git checkout --orphan ci-status
+              git checkout --orphan "$STATUS_BRANCH"
               git rm -rf . >/dev/null 2>&1 || true
             fi
             cp "$RUNNER_TEMP/ci-report.json" latest.json
@@ -658,8 +698,8 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add latest.json history.jsonl
-            git commit -m "ci: report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
-            git push origin HEAD:refs/heads/ci-status --force >/dev/null 2>&1 || true
+            git commit -m "ci: ${STATUS_BRANCH} report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
+            git push origin "HEAD:refs/heads/${STATUS_BRANCH}" --force >/dev/null 2>&1 || true
           fi
 
       - name: Upload Compiled Guest Assets for Android Host Job
@@ -690,6 +730,21 @@ jobs:
         with:
           path: ci-runner
 
+      - name: Resolve Target Branch
+        id: target_ref
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
+            SUFFIX="${GITHUB_REF_NAME#ci/}"
+            echo "branch=${SUFFIX}" >> "$GITHUB_OUTPUT"
+            echo "oracle_branch=oracle-a-${SUFFIX}" >> "$GITHUB_OUTPUT"
+            echo "status_branch=ci-status-${SUFFIX}" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=main" >> "$GITHUB_OUTPUT"
+            echo "oracle_branch=oracle-a" >> "$GITHUB_OUTPUT"
+            echo "status_branch=ci-status" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout PocketFlutter/pocket-open-sdk
         uses: actions/checkout@v4
         with:
@@ -702,6 +757,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CodeEagle/bitdance-pocket
+          ref: ${{ steps.target_ref.outputs.branch }}
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: private-src
           persist-credentials: false
@@ -824,8 +880,8 @@ jobs:
               --split-per-abi \
               --target-platform android-arm64 \
               --tree-shake-icons \
-              --build-name=1.21.9 \
-              --build-number=210 \
+              --build-name=1.22.0 \
+              --build-number=40 \
               --split-debug-info="$RUNNER_TEMP/android-symbols"
           }
           retry_apk_with_backoff() {
@@ -869,6 +925,8 @@ jobs:
       - name: Wipe Private Checkout Before Uploading APK
         if: always()
         working-directory: ${{ github.workspace }}
+        env:
+          STATUS_BRANCH: ${{ steps.target_ref.outputs.status_branch }}
         run: |
           rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/android-symbols" "$RUNNER_TEMP/android.log"
           if [[ -f "$RUNNER_TEMP/android-ci-report.json" ]]; then
@@ -880,7 +938,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add latest.json
             git commit -m "ci: android failure report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
-            git push origin HEAD:refs/heads/ci-status --force >/dev/null 2>&1 || true
+            git push origin "HEAD:refs/heads/${STATUS_BRANCH}" --force >/dev/null 2>&1 || true
           fi
 
       - name: Upload Native Android arm64 APK
@@ -892,7 +950,7 @@ jobs:
 
   publish-native-release:
     name: Publish Binary Native Client Release (macOS + Android + iOS + Web)
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref_name == 'main'
     needs: [conformance-ubuntu, pocket-build-macos, native-android-ubuntu]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -918,9 +976,9 @@ jobs:
           ABI: ${{ needs.pocket-build-macos.outputs.bytecode_abi }}
         run: |
           set -euo pipefail
-          TAG="v1.21.9-latest"
+          TAG="v1.22.0-latest"
           cat > release-notes.md <<EOF_NOTES
-          ## Pixel Composer Pocket — Native Desktop & Mobile Clients (\`v1.21.9.210\`)
+          ## Pixel Composer Pocket — Native Desktop & Mobile Clients (\`v1.22.0.40\`)
 
           Standalone cross-platform native clients built from \`CodeEagle/bitdance-pocket@${SOURCE_SHA:0:12}\` on \`PocketFlutter/pocket-open-sdk\` (\`sdk-v${SDK_VER}\`, ABI \`${ABI}\`).
 
@@ -940,13 +998,13 @@ jobs:
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --clobber --repo "$REPO"
             gh release edit "$TAG" \
-              --title "Pixel Composer Pocket v1.21.9.210 — Native Clients (macOS · Android · iOS · Web)" \
+              --title "Pixel Composer Pocket v1.22.0.40 — Native Clients (macOS · Android · iOS · Web)" \
               --notes-file release-notes.md \
               --latest \
               --repo "$REPO"
           else
             gh release create "$TAG" release-assets/* \
-              --title "Pixel Composer Pocket v1.21.9.210 — Native Clients (macOS · Android · iOS · Web)" \
+              --title "Pixel Composer Pocket v1.22.0.40 — Native Clients (macOS · Android · iOS · Web)" \
               --notes-file release-notes.md \
               --latest \
               --repo "$REPO"
