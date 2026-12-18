@@ -1,7 +1,7 @@
 {
   "status": "failed",
   "stage": "check",
-  "source_sha": "5d4730ce0e9ff36b2f8274c22191aca0c36d26c0",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/50317239925",
-  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-fx-ground.ts:614:7 - error TS2322: Type '\"M10_Normal_Light_Heightmap\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-fx-ground.ts:693:7 - error TS2322: Type '\"M07_Compose_Blend_Canvas\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-path-armature.ts:21:3 - error TS2305: Module '\"../../domain/value-types.ts\"' has no exported member 'readText'.\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-path-armature.ts:253:7 - error TS2322: Type '\"M07_Compose_Blend_Canvas\"' is not assignable to type 'NodeModuleId'.\ncheck_project: failed (4 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+  "source_sha": "909c8b9150e0b7e880455ace2c1318f2b3aff1ac",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/50317989590",
+  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-fx-ground.ts:613:7 - error TS2322: Type '\"M10_Normal_Light_Heightmap\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-fx-ground.ts:692:7 - error TS2322: Type '\"M07_Compose_Blend_Canvas\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-path-armature.ts:252:7 - error TS2322: Type '\"M07_Compose_Blend_Canvas\"' is not assignable to type 'NodeModuleId'.\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-path-armature.ts:729:22 - error TS2304: Cannot find name 'readText'.\ncheck_project: failed (4 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
 }
