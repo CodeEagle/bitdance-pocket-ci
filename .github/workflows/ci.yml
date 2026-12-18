@@ -112,6 +112,28 @@ jobs:
               fi
               run_conf_step node scripts/check_ci_ratchet.mjs "${RATCHET_ARGS[@]}"
             fi
+            if [[ -f "fixtures/showcase-new50.pack" ]]; then
+              echo "=== Running Wave 49 New 50 Showcases Oracle A ==="
+              run_conf_step node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs \
+                --pack fixtures/showcase-new50.pack \
+                --ref-pack build/__empty_ref.pack \
+                --json-out build/showcase-new50-oracle-a-report.json
+              cp build/showcase-new50-oracle-a-report.json "$RUNNER_TEMP/oracle-a-new50.json"
+              if [[ -f "tests/generate_visual_regression.mjs" ]]; then
+                echo "=== Generating Wave 49 New 50 Visual Regression Triptychs (--all) ==="
+                run_conf_step node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_visual_regression.mjs \
+                  --all \
+                  --pack fixtures/showcase-new50.pack \
+                  --ref-pack build/__empty_ref.pack \
+                  --report build/showcase-new50-oracle-a-report.json \
+                  --out-dir build/visual-regression-new50
+                rm -rf "$RUNNER_TEMP/visual-regression-new50"
+                cp -R build/visual-regression-new50 "$RUNNER_TEMP/visual-regression-new50"
+                if [[ -f "build/visual-regression-new50/visual-regression-summary.md" ]]; then
+                  cat build/visual-regression-new50/visual-regression-summary.md >> "$GITHUB_STEP_SUMMARY"
+                fi
+              fi
+            fi
           fi
 
       - name: Upload Showcase Oracle A Report
@@ -159,6 +181,12 @@ jobs:
             if [[ -d "$RUNNER_TEMP/visual-regression" ]]; then
               cp -R "$RUNNER_TEMP/visual-regression" ./visual-regression
             fi
+            if [[ -f "$RUNNER_TEMP/oracle-a-new50.json" ]]; then
+              cp "$RUNNER_TEMP/oracle-a-new50.json" new50-latest.json
+            fi
+            if [[ -d "$RUNNER_TEMP/visual-regression-new50" ]]; then
+              cp -R "$RUNNER_TEMP/visual-regression-new50" ./visual-regression-new50
+            fi
             node --input-type=module - <<'EOF'
           import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -194,6 +222,12 @@ jobs:
             git add latest.json history.jsonl
             if [[ -d visual-regression ]]; then
               git add visual-regression
+            fi
+            if [[ -f new50-latest.json ]]; then
+              git add new50-latest.json
+            fi
+            if [[ -d visual-regression-new50 ]]; then
+              git add visual-regression-new50
             fi
             git commit -m "ci: showcase oracle-a report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
             git push origin HEAD:refs/heads/oracle-a --force >/dev/null 2>&1 || true
