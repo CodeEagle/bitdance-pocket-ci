@@ -1,7 +1,7 @@
 {
   "status": "failed",
   "stage": "check",
-  "source_sha": "80fdb5a8e70ae96d69faa83edf8c33165225e267",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/50440573762",
+  "source_sha": "ee4db9261cba1a5afb8fd82dec7bbcf1a7042868",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/50440912475",
   "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave7-fx-shape/exact-v122-unicode.ts:15:5 - error TS2322: Type '\"M01_Core_Values_Logic\"' is not assignable to type 'NodeModuleId'.\ncheck_project: failed (1 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
 }
