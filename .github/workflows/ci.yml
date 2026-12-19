@@ -153,6 +153,40 @@ jobs:
                   cat build/visual-regression-new50/visual-regression-summary.md >> "$GITHUB_STEP_SUMMARY"
                 fi
               fi
+              echo "=== Running New 50 Official v1.22 Showcases CI Ratchet Gate ==="
+              check_new50_ratchet() {
+                node --input-type=module - <<'EOF_NEW50_GATE'
+              import assert from "node:assert/strict";
+              import { readFileSync } from "node:fs";
+
+              const oracle = JSON.parse(readFileSync("build/showcase-new50-oracle-a-report.json", "utf8"));
+              const vrs = JSON.parse(readFileSync("build/visual-regression-new50/visual-regression-summary.json", "utf8"));
+              const sum = oracle.summary ?? {};
+              const vs = vrs.summary ?? {};
+              const buckets = vs.rmseBuckets ?? {};
+
+              assert.equal(sum.EVAL_ERROR, 0, `new50 EVAL_ERROR=${sum.EVAL_ERROR} !== 0`);
+              assert.equal(sum.DIMENSION_MISMATCH, 0, `new50 DIMENSION_MISMATCH=${sum.DIMENSION_MISMATCH} !== 0`);
+              assert.equal(sum.NO_PREVIEW, 0, `new50 NO_PREVIEW=${sum.NO_PREVIEW} !== 0`);
+              assert.ok(
+                typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 36.80,
+                `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 36.80`,
+              );
+              assert.ok(
+                typeof buckets.gt40 === "number" && buckets.gt40 <= 22,
+                `new50 gt40=${buckets.gt40} exceeds ratchet 22`,
+              );
+              const roadTile = (oracle.projects ?? []).find((p) => p.name === "Road-Tile_122003.pxc");
+              assert.ok(
+                roadTile && roadTile.bestMatchRatio >= 0.66,
+                `new50 Road-Tile_122003.pxc bestMatchRatio=${roadTile?.bestMatchRatio} below 0.66`,
+              );
+              console.log(
+                `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 allMeanRmse=${vs.allMeanRmse} (<=36.80) gt40=${buckets.gt40} (<=22) Road-Tile=${roadTile.bestMatchRatio}`,
+              );
+              EOF_NEW50_GATE
+              }
+              run_conf_step check_new50_ratchet
             fi
           fi
 
