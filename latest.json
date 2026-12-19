@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "stage": "check",
+  "source_sha": "9056895a6012b987497e7560d0446af856b4af91",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/50461626245",
+  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/nodes/exact-wave8-v122/exact-v122-armature-nodes.ts:68:16 - error TS18046: 'v.payload' is of type 'unknown'.\ncheck_project: failed (1 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+}
