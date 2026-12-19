@@ -156,35 +156,35 @@ jobs:
               echo "=== Running New 50 Official v1.22 Showcases CI Ratchet Gate ==="
               check_new50_ratchet() {
                 node --input-type=module - <<'EOF_NEW50_GATE'
-              import assert from "node:assert/strict";
-              import { readFileSync } from "node:fs";
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
 
-              const oracle = JSON.parse(readFileSync("build/showcase-new50-oracle-a-report.json", "utf8"));
-              const vrs = JSON.parse(readFileSync("build/visual-regression-new50/visual-regression-summary.json", "utf8"));
-              const sum = oracle.summary ?? {};
-              const vs = vrs.summary ?? {};
-              const buckets = vs.rmseBuckets ?? {};
+          const oracle = JSON.parse(readFileSync("build/showcase-new50-oracle-a-report.json", "utf8"));
+          const vrs = JSON.parse(readFileSync("build/visual-regression-new50/visual-regression-summary.json", "utf8"));
+          const sum = oracle.summary ?? {};
+          const vs = vrs.summary ?? {};
+          const buckets = vs.rmseBuckets ?? {};
 
-              assert.equal(sum.EVAL_ERROR, 0, `new50 EVAL_ERROR=${sum.EVAL_ERROR} !== 0`);
-              assert.equal(sum.DIMENSION_MISMATCH, 0, `new50 DIMENSION_MISMATCH=${sum.DIMENSION_MISMATCH} !== 0`);
-              assert.equal(sum.NO_PREVIEW, 0, `new50 NO_PREVIEW=${sum.NO_PREVIEW} !== 0`);
-              assert.ok(
-                typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 36.80,
-                `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 36.80`,
-              );
-              assert.ok(
-                typeof buckets.gt40 === "number" && buckets.gt40 <= 22,
-                `new50 gt40=${buckets.gt40} exceeds ratchet 22`,
-              );
-              const roadTile = (oracle.projects ?? []).find((p) => p.name === "Road-Tile_122003.pxc");
-              assert.ok(
-                roadTile && roadTile.bestMatchRatio >= 0.66,
-                `new50 Road-Tile_122003.pxc bestMatchRatio=${roadTile?.bestMatchRatio} below 0.66`,
-              );
-              console.log(
-                `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 allMeanRmse=${vs.allMeanRmse} (<=36.80) gt40=${buckets.gt40} (<=22) Road-Tile=${roadTile.bestMatchRatio}`,
-              );
-              EOF_NEW50_GATE
+          assert.equal(sum.EVAL_ERROR, 0, `new50 EVAL_ERROR=${sum.EVAL_ERROR} !== 0`);
+          assert.equal(sum.DIMENSION_MISMATCH, 0, `new50 DIMENSION_MISMATCH=${sum.DIMENSION_MISMATCH} !== 0`);
+          assert.equal(sum.NO_PREVIEW, 0, `new50 NO_PREVIEW=${sum.NO_PREVIEW} !== 0`);
+          assert.ok(
+            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 36.80,
+            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 36.80`,
+          );
+          assert.ok(
+            typeof buckets.gt40 === "number" && buckets.gt40 <= 22,
+            `new50 gt40=${buckets.gt40} exceeds ratchet 22`,
+          );
+          const roadTile = (oracle.projects ?? []).find((p) => p.name === "Road-Tile_122003.pxc");
+          assert.ok(
+            roadTile && roadTile.bestMatchRatio >= 0.66,
+            `new50 Road-Tile_122003.pxc bestMatchRatio=${roadTile?.bestMatchRatio} below 0.66`,
+          );
+          console.log(
+            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 allMeanRmse=${vs.allMeanRmse} (<=36.80) gt40=${buckets.gt40} (<=22) Road-Tile=${roadTile.bestMatchRatio}`,
+          );
+          EOF_NEW50_GATE
               }
               run_conf_step check_new50_ratchet
             fi
@@ -989,6 +989,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - name: Checkout Public CI Repo
+        uses: actions/checkout@v4
+        with:
+          path: ci-runner
+
       - name: Download macOS, iOS & Web Release Packages
         uses: actions/download-artifact@v4
         with:
@@ -1008,6 +1013,8 @@ jobs:
           SOURCE_SHA: ${{ needs.pocket-build-macos.outputs.source_sha }}
           SDK_VER: ${{ needs.pocket-build-macos.outputs.sdk_version }}
           ABI: ${{ needs.pocket-build-macos.outputs.bytecode_abi }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
           TAG="v1.22.0-latest"
@@ -1043,3 +1050,60 @@ jobs:
               --latest \
               --repo "$REPO"
           fi
+
+          python3 - <<'PY_REL_STATUS'
+          import hashlib, json, os
+          assets = {}
+          for fn in sorted(os.listdir("release-assets")):
+              fp = os.path.join("release-assets", fn)
+              if os.path.isfile(fp) and not fn.endswith(".sha256"):
+                  h = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+                  assets[fn] = {"bytes": os.path.getsize(fp), "sha256": h}
+          with open(os.environ["RUNNER_TEMP"] + "/release-assets.json", "w", encoding="utf-8") as f:
+              json.dump(assets, f, indent=2)
+          PY_REL_STATUS
+
+          cd ci-runner
+          if git fetch origin ci-status >/dev/null 2>&1; then
+            git checkout -B ci-status FETCH_HEAD
+          else
+            git checkout --orphan ci-status
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          python3 - <<'PY_UPD_CI'
+          import datetime, json, os
+          report = json.load(open("latest.json", encoding="utf-8")) if os.path.exists("latest.json") else {}
+          assets = json.load(open(os.environ["RUNNER_TEMP"] + "/release-assets.json", encoding="utf-8"))
+          report["status"] = "passed"
+          report["stage"] = "all_4_jobs_and_native_release_published"
+          report["all_4_jobs_green"] = True
+          report["run_id"] = os.environ.get("RUN_ID", "")
+          report["run_url"] = os.environ.get("RUN_URL", report.get("run_url", ""))
+          report["source_sha"] = os.environ.get("SOURCE_SHA", report.get("source_sha", ""))
+          report["release_tag"] = "v1.22.0-latest"
+          report["release_version"] = "1.22.0.40"
+          report["release_assets"] = assets
+          with open("latest.json", "w", encoding="utf-8") as f:
+              json.dump(report, f, indent=2)
+          lines = []
+          if os.path.exists("history.jsonl"):
+              lines = [l for l in open("history.jsonl", encoding="utf-8").read().splitlines() if l.strip()]
+          lines.append(json.dumps({
+              "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "run_id": report["run_id"],
+              "source_sha": report["source_sha"],
+              "status": "passed",
+              "stage": report["stage"],
+              "all_4_jobs_green": True,
+              "release_tag": "v1.22.0-latest",
+              "release_version": "1.22.0.40",
+              "release_assets": assets,
+          }))
+          with open("history.jsonl", "w", encoding="utf-8") as f:
+              f.write("\n".join(lines[-200:]) + "\n")
+          PY_UPD_CI
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json history.jsonl
+          git commit -m "ci: publish-native-release verified v1.22.0.40 for run ${RUN_ID}" >/dev/null 2>&1 || true
+          git push origin "HEAD:refs/heads/ci-status" --force >/dev/null 2>&1 || true
