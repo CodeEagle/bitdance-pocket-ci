@@ -164,25 +164,45 @@ jobs:
           const sum = oracle.summary ?? {};
           const vs = vrs.summary ?? {};
           const buckets = vs.rmseBuckets ?? {};
+          const minNew50DetPass = 2;
+          const detPass = oracle.acceptanceGate?.deterministic?.passCount ?? 0;
 
           assert.equal(sum.EVAL_ERROR, 0, `new50 EVAL_ERROR=${sum.EVAL_ERROR} !== 0`);
           assert.equal(sum.DIMENSION_MISMATCH, 0, `new50 DIMENSION_MISMATCH=${sum.DIMENSION_MISMATCH} !== 0`);
           assert.equal(sum.NO_PREVIEW, 0, `new50 NO_PREVIEW=${sum.NO_PREVIEW} !== 0`);
           assert.ok(
-            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 35.10,
-            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 35.10`,
+            typeof detPass === "number" && detPass >= minNew50DetPass,
+            `new50 deterministic passCount=${detPass} below minNew50DetPass ${minNew50DetPass}`,
           );
           assert.ok(
-            typeof buckets.gt40 === "number" && buckets.gt40 <= 21,
-            `new50 gt40=${buckets.gt40} exceeds ratchet 21`,
+            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 33.55,
+            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 33.55`,
           );
-          const roadTile = (oracle.projects ?? []).find((p) => p.name === "Road-Tile_122003.pxc");
           assert.ok(
-            roadTile && roadTile.bestMatchRatio >= 0.66,
-            `new50 Road-Tile_122003.pxc bestMatchRatio=${roadTile?.bestMatchRatio} below 0.66`,
+            typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.739,
+            `new50 allMeanSsim=${vs.allMeanSsim} below ratchet 0.739`,
           );
+          assert.ok(
+            typeof buckets.gt40 === "number" && buckets.gt40 <= 20,
+            `new50 gt40=${buckets.gt40} exceeds ratchet 20`,
+          );
+          const minProjectRatios = [
+            ["Chain_122002.pxc", 0.998],
+            ["Tentacles_122003.pxc", 0.997],
+            ["Ferris-Wheel-side_122003.pxc", 0.993],
+            ["Chocolate_122003.pxc", 0.985],
+            ["Ancient-Arch_122040.pxc", 0.926],
+            ["Road-Tile_122003.pxc", 0.66],
+          ];
+          for (const [projName, minRatio] of minProjectRatios) {
+            const proj = (oracle.projects ?? []).find((p) => p.name === projName);
+            assert.ok(
+              proj && proj.bestMatchRatio >= minRatio,
+              `new50 ${projName} bestMatchRatio=${proj?.bestMatchRatio} below ${minRatio}`,
+            );
+          }
           console.log(
-            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 allMeanRmse=${vs.allMeanRmse} (<=35.10) gt40=${buckets.gt40} (<=21) Road-Tile=${roadTile.bestMatchRatio}`,
+            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=33.55) allMeanSsim=${vs.allMeanSsim} (>=0.739) gt40=${buckets.gt40} (<=20)`,
           );
           EOF_NEW50_GATE
               }
