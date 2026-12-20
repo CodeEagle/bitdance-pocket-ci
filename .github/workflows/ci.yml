@@ -169,12 +169,12 @@ jobs:
           assert.equal(sum.DIMENSION_MISMATCH, 0, `new50 DIMENSION_MISMATCH=${sum.DIMENSION_MISMATCH} !== 0`);
           assert.equal(sum.NO_PREVIEW, 0, `new50 NO_PREVIEW=${sum.NO_PREVIEW} !== 0`);
           assert.ok(
-            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 36.80,
-            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 36.80`,
+            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 35.10,
+            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 35.10`,
           );
           assert.ok(
-            typeof buckets.gt40 === "number" && buckets.gt40 <= 22,
-            `new50 gt40=${buckets.gt40} exceeds ratchet 22`,
+            typeof buckets.gt40 === "number" && buckets.gt40 <= 21,
+            `new50 gt40=${buckets.gt40} exceeds ratchet 21`,
           );
           const roadTile = (oracle.projects ?? []).find((p) => p.name === "Road-Tile_122003.pxc");
           assert.ok(
@@ -182,7 +182,7 @@ jobs:
             `new50 Road-Tile_122003.pxc bestMatchRatio=${roadTile?.bestMatchRatio} below 0.66`,
           );
           console.log(
-            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 allMeanRmse=${vs.allMeanRmse} (<=36.80) gt40=${buckets.gt40} (<=22) Road-Tile=${roadTile.bestMatchRatio}`,
+            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 allMeanRmse=${vs.allMeanRmse} (<=35.10) gt40=${buckets.gt40} (<=21) Road-Tile=${roadTile.bestMatchRatio}`,
           );
           EOF_NEW50_GATE
               }
