@@ -285,6 +285,10 @@ jobs:
             if [[ -d visual-regression-new50 ]]; then
               git add visual-regression-new50
             fi
+            if [[ -f "$RUNNER_TEMP/conformance-failure.txt" ]]; then
+              cp "$RUNNER_TEMP/conformance-failure.txt" conformance-failure.txt
+              git add conformance-failure.txt
+            fi
             git commit -m "ci: showcase ${ORACLE_BRANCH} report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
             git push origin "HEAD:refs/heads/${ORACLE_BRANCH}" --force >/dev/null 2>&1 || true
           elif [[ -f "$RUNNER_TEMP/conformance-failure.txt" ]]; then
