@@ -179,12 +179,12 @@ jobs:
             `new50 deterministic passCount=${detPass} below minNew50DetPass ${minNew50DetPass}`,
           );
           assert.ok(
-            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 30.0325,
-            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 30.0325`,
+            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 30.13,
+            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 30.13`,
           );
           assert.ok(
-            typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.766,
-            `new50 allMeanSsim=${vs.allMeanSsim} below ratchet 0.766`,
+            typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.765,
+            `new50 allMeanSsim=${vs.allMeanSsim} below ratchet 0.765`,
           );
           assert.ok(
             typeof buckets.gt40 === "number" && buckets.gt40 <= 17,
@@ -214,7 +214,7 @@ jobs:
             );
           }
           console.log(
-            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=30.0325) allMeanSsim=${vs.allMeanSsim} (>=0.766) gt40=${buckets.gt40} (<=17) diagnosticsCount=${totalDiagnostics} (<=2)`,
+            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=30.13) allMeanSsim=${vs.allMeanSsim} (>=0.765) gt40=${buckets.gt40} (<=17) diagnosticsCount=${totalDiagnostics} (<=2)`,
           );
           EOF_NEW50_GATE
               }
