@@ -166,6 +166,10 @@ jobs:
           const buckets = vs.rmseBuckets ?? {};
           const minNew50DetPass = 2;
           const detPass = oracle.acceptanceGate?.deterministic?.passCount ?? 0;
+          const totalDiagnostics = (oracle.projects ?? []).reduce(
+            (acc, p) => acc + (typeof p.diagnosticsCount === "number" ? p.diagnosticsCount : 0),
+            0,
+          );
 
           assert.equal(sum.EVAL_ERROR, 0, `new50 EVAL_ERROR=${sum.EVAL_ERROR} !== 0`);
           assert.equal(sum.DIMENSION_MISMATCH, 0, `new50 DIMENSION_MISMATCH=${sum.DIMENSION_MISMATCH} !== 0`);
@@ -175,24 +179,32 @@ jobs:
             `new50 deterministic passCount=${detPass} below minNew50DetPass ${minNew50DetPass}`,
           );
           assert.ok(
-            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 33.55,
-            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 33.55`,
+            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 30.0325,
+            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 30.0325`,
           );
           assert.ok(
-            typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.739,
-            `new50 allMeanSsim=${vs.allMeanSsim} below ratchet 0.739`,
+            typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.766,
+            `new50 allMeanSsim=${vs.allMeanSsim} below ratchet 0.766`,
           );
           assert.ok(
-            typeof buckets.gt40 === "number" && buckets.gt40 <= 20,
-            `new50 gt40=${buckets.gt40} exceeds ratchet 20`,
+            typeof buckets.gt40 === "number" && buckets.gt40 <= 17,
+            `new50 gt40=${buckets.gt40} exceeds ratchet 17`,
+          );
+          assert.ok(
+            totalDiagnostics <= 2,
+            `new50 diagnosticsCount=${totalDiagnostics} exceeds ratchet 2`,
           );
           const minProjectRatios = [
             ["Chain_122002.pxc", 0.998],
+            ["Waffle_122003.pxc", 0.998],
             ["Tentacles_122003.pxc", 0.997],
             ["Ferris-Wheel-side_122003.pxc", 0.993],
             ["Chocolate_122003.pxc", 0.985],
+            ["Pyramids_122003.pxc", 0.926],
             ["Ancient-Arch_122040.pxc", 0.926],
+            ["Old-Car_122003.pxc", 0.83],
             ["Road-Tile_122003.pxc", 0.66],
+            ["Fire-Pillar_122040.pxc", 0.63],
           ];
           for (const [projName, minRatio] of minProjectRatios) {
             const proj = (oracle.projects ?? []).find((p) => p.name === projName);
@@ -202,7 +214,7 @@ jobs:
             );
           }
           console.log(
-            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=33.55) allMeanSsim=${vs.allMeanSsim} (>=0.739) gt40=${buckets.gt40} (<=20)`,
+            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=30.0325) allMeanSsim=${vs.allMeanSsim} (>=0.766) gt40=${buckets.gt40} (<=17) diagnosticsCount=${totalDiagnostics} (<=2)`,
           );
           EOF_NEW50_GATE
               }
