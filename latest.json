@@ -1,10 +1,10 @@
 {
   "status": "passed",
-  "stage": "all_4_jobs_and_native_release_published",
-  "source_sha": "f91f7748cf8ac3b692eb1aec953e8067c741e325",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/50631593989",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "75f72283a7739c60634953f955d43fa0ceb3f026",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/50836075558",
   "sdk_version": "0.1.49",
-  "open_sdk_version": "0.1.49",
+  "open_sdk_version": "0.1.50",
   "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
   "gates": [
     "install-sdk",
@@ -22,37 +22,11 @@
     "package:ios-and-web"
   ],
   "artifact_sizes": {
-    "app_qjbc_bytes": 2995275,
+    "app_qjbc_bytes": 3039383,
     "app_pak_bytes": 33264,
     "pocketjs_wasm_bytes": 2870008,
-    "macos_zip_bytes": 11348799,
-    "macos_dmg_bytes": 12574821,
-    "ios_zip_bytes": 9660970
-  },
-  "all_4_jobs_green": true,
-  "run_id": "50631593989",
-  "release_tag": "v1.22.0-latest",
-  "release_version": "1.22.0.40",
-  "release_assets": {
-    "PixelComposerPocket-android-arm64.apk": {
-      "bytes": 10496657,
-      "sha256": "4764a503f8f4cc9cae9515c331f7c01678f4b07a63fba8b7b142773b99d37486"
-    },
-    "PixelComposerPocket-ios-arm64-unsigned.app.zip": {
-      "bytes": 9660970,
-      "sha256": "f517288b0e977dc48787f203d5a0e5b69b368b2303e7840b3cbe1c01b2afea56"
-    },
-    "PixelComposerPocket-macos-arm64.dmg": {
-      "bytes": 12574821,
-      "sha256": "b6b2a137cc11f07c0511bfa1e5033d703244de9ac3d159b859327645da0b75ce"
-    },
-    "PixelComposerPocket-macos-arm64.zip": {
-      "bytes": 11348799,
-      "sha256": "20df078d3cb03b34c493f05f6498044f43ddafe73f64ec1451e6828801d8981f"
-    },
-    "PixelComposerPocket-web.tar.gz": {
-      "bytes": 2537768,
-      "sha256": "0d88154220f70140b677022ba4057b32c0e137601e9d062fb11c532d5cf0702d"
-    }
+    "macos_zip_bytes": 11366285,
+    "macos_dmg_bytes": 12594700,
+    "ios_zip_bytes": 9678461
   }
 }
