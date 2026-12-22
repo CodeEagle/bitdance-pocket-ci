@@ -1,0 +1,393 @@
+name: BitDance Studio — Store Release & TestFlight Auto-Distribute
+
+on:
+  push:
+    tags:
+      - 'v*-store'
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: 'Branch or SHA in CodeEagle/bitdance-pocket'
+        required: false
+        default: 'main'
+      build_number:
+        description: 'CFBundleVersion / Android versionCode integer'
+        required: false
+        default: '53'
+      preflight_only:
+        description: 'Force unsigned preflight + zero-secret TestFlight self-test mode'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bitdance-store-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  store-preflight-contract:
+    name: Store Assets, Metadata & TestFlight Contract Gate (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      source_ref: ${{ steps.resolve_ref.outputs.source_ref }}
+      build_number: ${{ steps.resolve_ref.outputs.build_number }}
+      app_version: ${{ steps.resolve_ref.outputs.app_version }}
+    steps:
+      - name: Resolve Release Parameters
+        id: resolve_ref
+        run: |
+          set -euo pipefail
+          SRC_REF="${{ inputs.source_ref || 'main' }}"
+          BUILD_NUM="${{ inputs.build_number || github.run_number }}"
+          APP_VER="1.22.0"
+          if [[ "${GITHUB_REF_NAME}" == v*-store ]]; then
+            APP_VER="${GITHUB_REF_NAME#v}"
+            APP_VER="${APP_VER%-store}"
+          fi
+          echo "source_ref=${SRC_REF}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUM}" >> "$GITHUB_OUTPUT"
+          echo "app_version=${APP_VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout Private Source Repo
+        uses: actions/checkout@v4
+        with:
+          repository: CodeEagle/bitdance-pocket
+          ref: ${{ steps.resolve_ref.outputs.source_ref }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private-src
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run Pocket Compliance, Icon Dry-Run & TestFlight Self-Test Gate
+        working-directory: private-src
+        run: |
+          set -euo pipefail
+          npm run check:compliance
+          python3 scripts/distribute_testflight_build.py --self-test
+          node scripts/sync_store_icons.mjs --dry-run
+          node --experimental-strip-types tests/test_w53d_store_and_testflight_contract.mjs
+
+      - name: Wipe Private Checkout
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: rm -rf -- private-src
+
+  apple-store-release-macos-ios:
+    name: Apple Store & TestFlight Build (macOS .app/.dmg/.pkg + iOS .ipa)
+    needs: [store-preflight-contract]
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      APP_BUNDLE_ID: com.codeeagle.bitdance
+      APP_VERSION: ${{ needs.store-preflight-contract.outputs.app_version }}
+      BUILD_NUMBER: ${{ needs.store-preflight-contract.outputs.build_number }}
+      FORCE_PREFLIGHT_ONLY: ${{ inputs.preflight_only || false }}
+    steps:
+      - name: Checkout PocketFlutter/pocket-releases Installer
+        uses: actions/checkout@v4
+        with:
+          repository: PocketFlutter/pocket-releases
+          path: pocket-installer
+          persist-credentials: false
+          show-progress: false
+
+      - name: Checkout PocketFlutter/pocket-open-sdk Precompiled Host SDK
+        uses: actions/checkout@v4
+        with:
+          repository: PocketFlutter/pocket-open-sdk
+          path: pocket-open-sdk
+          persist-credentials: false
+          show-progress: false
+
+      - name: Checkout Private Source Repo
+        uses: actions/checkout@v4
+        with:
+          repository: CodeEagle/bitdance-pocket
+          ref: ${{ needs.store-preflight-contract.outputs.source_ref }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private-src
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup Flutter Stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Detect Signing & App Store Connect Credentials Mode
+        id: release_mode
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ "${FORCE_PREFLIGHT_ONLY}" == "true" ]]; then
+            echo "preflight_only=true" >> "$GITHUB_OUTPUT"
+            echo "Mode: --preflight-only (explicit workflow_dispatch override)"
+          elif [[ -n "${ASC_KEY_ID}" && -n "${ASC_ISSUER_ID}" && -n "${ASC_KEY_P8_BASE64}" && -n "${APPLE_CERT_P12_BASE64}" ]]; then
+            echo "preflight_only=false" >> "$GITHUB_OUTPUT"
+            echo "Mode: SIGNED_STORE_RELEASE (TestFlight auto-distribute + IN_BETA_TESTING gate enabled)"
+          else
+            echo "preflight_only=true" >> "$GITHUB_OUTPUT"
+            echo "Mode: --preflight-only (ASC/signing secrets not configured; running unsigned archive + distribute_testflight_build.py --self-test)"
+          fi
+
+      - name: Build Guest Bundle, Apply Store Icons & Compile macOS + iOS Release Archives
+        working-directory: private-src
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          POCKET_SDK_ROOT: ${{ runner.temp }}/pocket-sdk
+          POCKET_OPEN_SDK_DIR: ${{ github.workspace }}/pocket-open-sdk
+          POCKET_INSTALLER_SCRIPT: ${{ github.workspace }}/pocket-installer/scripts/install_studio.mjs
+        run: |
+          set -euo pipefail
+          OPEN_SDK_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.POCKET_OPEN_SDK_DIR + '/manifest.json', 'utf8')).sdkVersion")"
+          rm -rf "$POCKET_SDK_ROOT"
+          node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start || \
+            env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start
+          rm -rf -- "$GITHUB_WORKSPACE/pocket-installer"
+
+          npm run check:compliance
+          npm run build:mobile
+          node scripts/sync_store_icons.mjs --apply
+
+          cat > flutter/pubspec_overrides.yaml <<EOF_OVR
+          dependency_overrides:
+            pocket_flutter:
+              path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
+          EOF_OVR
+
+          mkdir -p "$RUNNER_TEMP/guest-store-assets" "$RUNNER_TEMP/store-dist"
+          cp flutter/assets/app.qjbc \
+             flutter/assets/app.pak \
+             flutter/assets/app.bytecode.json \
+             flutter/assets/guest-manifest.json \
+             "$RUNNER_TEMP/guest-store-assets/"
+
+          # Build macOS Release .app
+          flutter config --no-enable-swift-package-manager
+          node -e '
+            const fs = require("node:fs");
+            const p = "flutter/pubspec.yaml";
+            fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/enable-swift-package-manager:\s*(?:true|false)/, "enable-swift-package-manager: false"));
+          '
+          rm -f flutter/pubspec.lock
+          (cd flutter && flutter pub get && flutter build macos --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}")
+
+          # Build iOS Release (unsigned preflight or signed IPA downstream)
+          flutter config --enable-swift-package-manager
+          node -e '
+            const fs = require("node:fs");
+            const p = "flutter/pubspec.yaml";
+            fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/enable-swift-package-manager:\s*(?:true|false)/, "enable-swift-package-manager: true"));
+          '
+          rm -f flutter/pubspec.lock
+          (cd flutter && flutter pub get && flutter build ios --release --no-codesign --tree-shake-icons --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}")
+
+      - name: Preflight-Only Packaging & Zero-Secret TestFlight Self-Test
+        if: steps.release_mode.outputs.preflight_only == 'true'
+        working-directory: private-src
+        run: |
+          set -euo pipefail
+          DIST_OUT="$RUNNER_TEMP/store-dist"
+          MAC_APP="$(find flutter/build/macos/Build/Products/Release -maxdepth 1 -name '*.app' | head -n 1)"
+          IOS_APP="flutter/build/ios/iphoneos/Runner.app"
+
+          bash scripts/notarize_and_package_macos.sh \
+            --mode both \
+            --app "$MAC_APP" \
+            --out-dir "$DIST_OUT" \
+            --version "$APP_VERSION" \
+            --dry-run
+
+          ditto -c -k --sequesterRsrc --keepParent "$MAC_APP" "$DIST_OUT/BitDanceStudio-${APP_VERSION}-macos-unsigned.app.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$IOS_APP" "$DIST_OUT/BitDanceStudio-${APP_VERSION}-ios-unsigned.app.zip"
+          (cd "$DIST_OUT" && shasum -a 256 *.zip > SHA256SUMS.txt)
+
+          # Zero-secret end-to-end Mock ASC TestFlight distribution gate self-test
+          python3 scripts/distribute_testflight_build.py --self-test
+
+      - name: Signed macOS Notarization, iOS IPA Upload & TestFlight IN_BETA_TESTING Hard Gate
+        if: steps.release_mode.outputs.preflight_only == 'false'
+        working-directory: private-src
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          MACOS_DEVELOPER_ID_APP: ${{ secrets.MACOS_DEVELOPER_ID_APP }}
+          MACOS_MAS_APP_IDENTITY: ${{ secrets.MACOS_MAS_APP_IDENTITY }}
+          MACOS_MAS_INSTALLER_IDENTITY: ${{ secrets.MACOS_MAS_INSTALLER_IDENTITY }}
+          TESTFLIGHT_INTERNAL_TESTERS: ${{ secrets.TESTFLIGHT_INTERNAL_TESTERS }}
+        run: |
+          set -euo pipefail
+          DIST_OUT="$RUNNER_TEMP/store-dist"
+          KEYCHAIN_PATH="$RUNNER_TEMP/store-signing.keychain-db"
+          KEYCHAIN_PW="bitdance-ci-$(openssl rand -hex 8)"
+          P12_PATH="$RUNNER_TEMP/apple_signing.p12"
+          P8_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+
+          printf '%s' "$APPLE_CERT_P12_BASE64" | base64 --decode > "$P12_PATH"
+          printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode > "$P8_PATH"
+          chmod 600 "$P12_PATH" "$P8_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+          security import "$P12_PATH" -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+
+          MAC_APP="$(find flutter/build/macos/Build/Products/Release -maxdepth 1 -name '*.app' | head -n 1)"
+          ASC_PRIVATE_KEY_PATH="$P8_PATH" bash scripts/notarize_and_package_macos.sh \
+            --mode both \
+            --app "$MAC_APP" \
+            --out-dir "$DIST_OUT" \
+            --version "$APP_VERSION"
+
+          # Upload signed iOS IPA via flutter build ipa + xcrun altool
+          (cd flutter && flutter build ipa --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}")
+          IPA_FILE="$(find flutter/build/ios/ipa -maxdepth 1 -name '*.ipa' | head -n 1)"
+          cp "$IPA_FILE" "$DIST_OUT/BitDanceStudio-${APP_VERSION}.ipa"
+
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          cp "$P8_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          xcrun altool --upload-app -f "$IPA_FILE" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+          # Mandatory 6-step TestFlight internal betaGroups distribution & IN_BETA_TESTING hard gate
+          # Contract markers: /betaGroups, relationships/builds, usesNonExemptEncryption, IN_BETA_TESTING
+          python3 scripts/distribute_testflight_build.py \
+            --bundle-id "$APP_BUNDLE_ID" \
+            --build-number "$BUILD_NUMBER" \
+            --allow-newer-build \
+            --whats-new "$(cat store/metadata/en-US/release_notes.txt)" \
+            --json-out "$DIST_OUT/testflight-verification.json"
+
+          rm -f "$P12_PATH" "$P8_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          security delete-keychain "$KEYCHAIN_PATH" || true
+
+      - name: Wipe Private Checkout Before Uploading Artifacts
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: rm -rf -- private-src pocket-open-sdk
+
+      - name: Upload Compiled Guest Assets for Google Play AAB Job
+        uses: actions/upload-artifact@v4
+        with:
+          name: guest-store-assets
+          path: ${{ runner.temp }}/guest-store-assets/*
+          if-no-files-found: error
+
+      - name: Upload Apple Store / Preflight Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitdance-studio-apple-store-artifacts
+          path: ${{ runner.temp }}/store-dist/*
+          if-no-files-found: error
+
+  google-play-aab-android:
+    name: Google Play Release App Bundle (.aab) (Ubuntu 24.04)
+    needs: [store-preflight-contract, apple-store-release-macos-ios]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      APP_VERSION: ${{ needs.store-preflight-contract.outputs.app_version }}
+      BUILD_NUMBER: ${{ needs.store-preflight-contract.outputs.build_number }}
+    steps:
+      - name: Checkout PocketFlutter/pocket-open-sdk
+        uses: actions/checkout@v4
+        with:
+          repository: PocketFlutter/pocket-open-sdk
+          path: pocket-open-sdk
+          persist-credentials: false
+          show-progress: false
+
+      - name: Checkout Private Source Repo
+        uses: actions/checkout@v4
+        with:
+          repository: CodeEagle/bitdance-pocket
+          ref: ${{ needs.store-preflight-contract.outputs.source_ref }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private-src
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: "gradle"
+          cache-dependency-path: "private-src/flutter/android/**/*.gradle*"
+
+      - name: Setup Flutter Stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Download Verified Guest Assets
+        uses: actions/download-artifact@v4
+        with:
+          name: guest-store-assets
+          path: private-src/flutter/assets
+
+      - name: Build Google Play Release AAB (flutter build appbundle --release)
+        working-directory: private-src
+        env:
+          POCKET_OPEN_SDK_DIR: ${{ github.workspace }}/pocket-open-sdk
+          GRADLE_OPTS: "-Dorg.gradle.internal.http.retry.maxRetries=10 -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=120000"
+        run: |
+          set -euo pipefail
+          node scripts/sync_store_icons.mjs --apply
+          cd flutter
+          chmod +x android/gradlew
+          cat > pubspec_overrides.yaml <<EOF_OVR
+          dependency_overrides:
+            pocket_flutter:
+              path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
+          EOF_OVR
+          rm -f pubspec.lock
+          flutter pub get
+          mkdir -p "$RUNNER_TEMP/android-aab-dist" "$RUNNER_TEMP/android-aab-symbols"
+          flutter build appbundle --release \
+            --tree-shake-icons \
+            --build-name="${APP_VERSION}" \
+            --build-number="${BUILD_NUMBER}" \
+            --split-debug-info="$RUNNER_TEMP/android-aab-symbols"
+
+          AAB_SRC="build/app/outputs/bundle/release/app-release.aab"
+          cp "$AAB_SRC" "$RUNNER_TEMP/android-aab-dist/BitDanceStudio-${APP_VERSION}-android-release.aab"
+          (cd "$RUNNER_TEMP/android-aab-dist" && sha256sum "BitDanceStudio-${APP_VERSION}-android-release.aab" > "BitDanceStudio-${APP_VERSION}-android-release.aab.sha256")
+
+      - name: Wipe Private Checkout
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/android-aab-symbols"
+
+      - name: Upload Google Play Release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitdance-studio-google-play-aab
+          path: ${{ runner.temp }}/android-aab-dist/*
+          if-no-files-found: error
