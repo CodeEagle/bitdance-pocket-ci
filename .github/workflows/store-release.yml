@@ -362,12 +362,88 @@ jobs:
           node scripts/sync_store_icons.mjs --apply
           cd flutter
           chmod +x android/gradlew
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'EOF_MIRROR'
+          def mirrorUri = java.net.URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+          def rewriteRepo = { repo ->
+              if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                  def raw = repo.url?.toString() ?: ""
+                  if (raw.startsWith("https://repo.maven.apache.org/maven2") || raw.startsWith("https://repo1.maven.org/maven2")) {
+                      repo.setUrl(mirrorUri)
+                  }
+              }
+          }
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.all(rewriteRepo)
+              if (settings.hasProperty("dependencyResolutionManagement")) {
+                  settings.dependencyResolutionManagement.repositories.all(rewriteRepo)
+              }
+          }
+          allprojects { project ->
+              project.buildscript.repositories.all(rewriteRepo)
+              project.repositories.all(rewriteRepo)
+          }
+          EOF_MIRROR
           cat > pubspec_overrides.yaml <<EOF_OVR
           dependency_overrides:
             pocket_flutter:
               path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
           EOF_OVR
           rm -f pubspec.lock
+
+          # Align Android Gradle wrapper / AGP template to current Flutter Stable (3.50+ / Gradle 9.3+)
+          rm -rf "$RUNNER_TEMP/tpl_android"
+          flutter create --org com.codeeagle --project-name bitdance --platforms=android "$RUNNER_TEMP/tpl_android"
+          python3 - <<'PY_ALIGN'
+          import os, re, shutil
+
+          tpl = os.environ["RUNNER_TEMP"] + "/tpl_android/android"
+          for rel in [
+              "settings.gradle.kts",
+              "build.gradle.kts",
+              "gradle.properties",
+              "gradle/wrapper/gradle-wrapper.properties",
+          ]:
+              src = os.path.join(tpl, rel)
+              if os.path.exists(src):
+                  shutil.copyfile(src, os.path.join("android", rel))
+
+          app_kts_src = os.path.join(tpl, "app/build.gradle.kts")
+          if os.path.exists(app_kts_src):
+              txt = open(app_kts_src, "r", encoding="utf-8").read()
+              txt = txt.replace(
+                  'namespace = "com.codeeagle.bitdance"',
+                  'namespace = "com.codeeagle.bitdance"\n    packaging {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }',
+                  1,
+              )
+              txt = txt.replace(
+                  "minSdk = flutter.minSdkVersion",
+                  "minSdk = maxOf(flutter.minSdkVersion, 24)",
+                  1,
+              )
+              txt = txt.replace(
+                  'signingConfig = signingConfigs.getByName("debug")',
+                  'signingConfig = signingConfigs.getByName("debug")\n            isMinifyEnabled = true\n            isShrinkResources = true\n            proguardFiles(\n                getDefaultProguardFile("proguard-android-optimize.txt"),\n                "proguard-rules.pro"\n            )',
+                  1,
+              )
+              open("android/app/build.gradle.kts", "w", encoding="utf-8").write(txt)
+
+          st_txt = open("android/settings.gradle.kts", "r", encoding="utf-8").read()
+          m_agp = re.search(r'id\("com\.android\.application"\)\s+version\s+"([^"]+)"', st_txt)
+          pf_gradle = os.environ["POCKET_OPEN_SDK_DIR"] + "/sdk/packages/pocket_flutter/android/build.gradle"
+          if m_agp and os.path.exists(pf_gradle):
+              agp_ver = m_agp.group(1)
+              pf_txt = open(pf_gradle, "r", encoding="utf-8").read()
+              pf_txt = re.sub(
+                  r"com\.android\.tools\.build:gradle:[0-9A-Za-z.\-]+",
+                  f"com.android.tools.build:gradle:{agp_ver}",
+                  pf_txt,
+              )
+              pf_txt = pf_txt.replace("JavaVersion.VERSION_11", "JavaVersion.VERSION_17")
+              open(pf_gradle, "w", encoding="utf-8").write(pf_txt)
+              print(f"Aligned pocket_flutter AGP to {agp_ver}")
+          PY_ALIGN
+
           flutter pub get
           mkdir -p "$RUNNER_TEMP/android-aab-dist" "$RUNNER_TEMP/android-aab-symbols"
           flutter build appbundle --release \

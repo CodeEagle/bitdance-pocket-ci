@@ -525,8 +525,16 @@ jobs:
           mkdir -p "$DIST_OUT" "$RUNNER_TEMP/macos-stage" "$RUNNER_TEMP/dmg-stage"
 
           package_macos_bundle() {
-            local macos_app="flutter/build/macos/Build/Products/Release/Pixel Composer Pocket.app"
-            local macos_bin="$macos_app/Contents/MacOS/Pixel Composer Pocket"
+            local macos_app
+            macos_app="$(find flutter/build/macos/Build/Products/Release -maxdepth 1 -name '*.app' | head -n 1)"
+            if [[ -z "$macos_app" || ! -d "$macos_app" ]]; then
+              echo "Expected macOS .app bundle not found in flutter/build/macos/Build/Products/Release" >&2
+              return 1
+            fi
+            local app_basename app_stem macos_bin
+            app_basename="$(basename "$macos_app")"
+            app_stem="${app_basename%.app}"
+            macos_bin="$macos_app/Contents/MacOS/$app_stem"
             local macos_pod_fw="$macos_app/Contents/Frameworks/pocket_flutter.framework/pocket_flutter"
             local macos_syms="$RUNNER_TEMP/macos_syms.txt"
             if [[ ! -f "$macos_bin" ]]; then
@@ -547,7 +555,7 @@ jobs:
               fi
             done
 
-            local staged_app="$RUNNER_TEMP/macos-stage/Pixel Composer Pocket.app"
+            local staged_app="$RUNNER_TEMP/macos-stage/$app_basename"
             ditto "$macos_app" "$staged_app"
             codesign --force --deep --sign - "$staged_app"
             codesign --force --sign - --entitlements flutter/macos/Runner/Release.entitlements "$staged_app"
@@ -557,9 +565,9 @@ jobs:
             ditto -c -k --sequesterRsrc --keepParent "$staged_app" "$macos_zip"
             (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.zip" > "PixelComposerPocket-macos-arm64.zip.sha256")
 
-            ditto "$staged_app" "$RUNNER_TEMP/dmg-stage/Pixel Composer Pocket.app"
+            ditto "$staged_app" "$RUNNER_TEMP/dmg-stage/$app_basename"
             local macos_dmg="$DIST_OUT/PixelComposerPocket-macos-arm64.dmg"
-            hdiutil create -volname "Pixel Composer Pocket" -srcfolder "$RUNNER_TEMP/dmg-stage" -ov -format UDZO "$macos_dmg"
+            hdiutil create -volname "$app_stem" -srcfolder "$RUNNER_TEMP/dmg-stage" -ov -format UDZO "$macos_dmg"
             (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.dmg" > "PixelComposerPocket-macos-arm64.dmg.sha256")
           }
           run_gate "package:macos" package_macos_bundle
@@ -895,7 +903,7 @@ jobs:
 
           align_android_gradle_template() {
             rm -rf "$RUNNER_TEMP/tpl_android"
-            flutter create --org com.codeeagle --project-name pixelcomposer --platforms=android "$RUNNER_TEMP/tpl_android"
+            flutter create --org com.codeeagle --project-name bitdance --platforms=android "$RUNNER_TEMP/tpl_android"
             python3 - <<'PY_ALIGN'
           import os, re, shutil
 
@@ -914,8 +922,8 @@ jobs:
           if os.path.exists(app_kts_src):
               txt = open(app_kts_src, "r", encoding="utf-8").read()
               txt = txt.replace(
-                  'namespace = "com.codeeagle.pixelcomposer"',
-                  'namespace = "com.codeeagle.pixelcomposer"\n    packaging {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }',
+                  'namespace = "com.codeeagle.bitdance"',
+                  'namespace = "com.codeeagle.bitdance"\n    packaging {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }',
                   1,
               )
               txt = txt.replace(
