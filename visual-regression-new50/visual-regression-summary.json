@@ -1,0 +1,6517 @@
+{
+  "suite": "showcase-visual-regression-summary",
+  "generatedAt": "2026-12-22T23:47:31.537Z",
+  "reportPath": "build/showcase-new50-oracle-a-report.json",
+  "includeAll": true,
+  "summary": {
+    "evaluatedCount": 50,
+    "totalComparableCount": 50,
+    "triptychCount": 50,
+    "skippedExactCount": 0,
+    "noOracleCount": 0,
+    "oracleBCount": 0,
+    "oracleACount": 50,
+    "meanRmse": 27.1585,
+    "meanSsim": 0.789366,
+    "allMeanRmse": 27.1585,
+    "allMeanSsim": 0.789366,
+    "rmseBuckets": {
+      "le5": 8,
+      "le15": 10,
+      "le40": 17,
+      "gt40": 15
+    }
+  },
+  "skippedExactProjects": [],
+  "noOracleProjects": [],
+  "projects": [
+    {
+      "name": "Ferris-Wheel-side_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": false,
+      "strictGateStatus": "FAIL_DETERMINISTIC_MISMATCH",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Ferris-Wheel-side_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 9,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 28,
+        "matchRatio": 0.993164,
+        "maxChannelDelta": 179,
+        "rmse": 6.2836,
+        "ssim": 0.995946,
+        "bbox": [
+          18,
+          14,
+          55,
+          53
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffce8bba->0xff458ad5",
+            "count": 6
+          },
+          {
+            "pair": "0xff413459->0xff74e7dc",
+            "count": 6
+          },
+          {
+            "pair": "0xff372b45->0xff413459",
+            "count": 3
+          },
+          {
+            "pair": "0xffe27330->0xffc34d37",
+            "count": 2
+          },
+          {
+            "pair": "0xff458ad5->0xff74e7dc",
+            "count": 2
+          },
+          {
+            "pair": "0xff413459->0xff458ad5",
+            "count": 2
+          }
+        ],
+        "samplePixels": [
+          [
+            37,
+            14,
+            "0xffc34d37",
+            "0xffe27330"
+          ],
+          [
+            22,
+            15,
+            "0xffc34d37",
+            "0xff902e37"
+          ],
+          [
+            32,
+            21,
+            "0xff458ad5",
+            "0xffce8bba"
+          ],
+          [
+            31,
+            22,
+            "0xff458ad5",
+            "0xffce8bba"
+          ],
+          [
+            33,
+            22,
+            "0xff458ad5",
+            "0xffce8bba"
+          ],
+          [
+            32,
+            23,
+            "0xff458ad5",
+            "0xfff5f7c3"
+          ],
+          [
+            32,
+            24,
+            "0xff458ad5",
+            "0xffce8bba"
+          ],
+          [
+            34,
+            24,
+            "0xff458ad5",
+            "0xffce8bba"
+          ],
+          [
+            33,
+            25,
+            "0xff458ad5",
+            "0xffce8bba"
+          ],
+          [
+            44,
+            25,
+            "0xffc34d37",
+            "0xffe27330"
+          ],
+          [
+            40,
+            28,
+            "0xff74e7dc",
+            "0xffce8bba"
+          ],
+          [
+            51,
+            28,
+            "0xff74e7dc",
+            "0xff458ad5"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Morphing-Gem_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": false,
+      "strictGateStatus": "FAIL_DETERMINISTIC_MISMATCH",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Morphing-Gem_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 5,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 90,
+        "matchRatio": 0.978027,
+        "maxChannelDelta": 65,
+        "rmse": 4.5985,
+        "ssim": 0.981252,
+        "bbox": [
+          9,
+          9,
+          54,
+          54
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff82aa28->0xff597f1e",
+            "count": 40
+          },
+          {
+            "pair": "0xff597f1e->0xff376129",
+            "count": 16
+          },
+          {
+            "pair": "0xff82aa28->0xffc3d442",
+            "count": 10
+          },
+          {
+            "pair": "0xff376129->0xff597f1e",
+            "count": 8
+          },
+          {
+            "pair": "0xff597f1e->0xff82aa28",
+            "count": 8
+          },
+          {
+            "pair": "0xffc3d442->0xff82aa28",
+            "count": 8
+          }
+        ],
+        "samplePixels": [
+          [
+            25,
+            9,
+            "0xff597f1e",
+            "0xff82aa28"
+          ],
+          [
+            26,
+            9,
+            "0xff376129",
+            "0xff597f1e"
+          ],
+          [
+            27,
+            9,
+            "0xff376129",
+            "0xff597f1e"
+          ],
+          [
+            29,
+            9,
+            "0xff597f1e",
+            "0xff82aa28"
+          ],
+          [
+            30,
+            9,
+            "0xff597f1e",
+            "0xff82aa28"
+          ],
+          [
+            33,
+            9,
+            "0xff597f1e",
+            "0xff82aa28"
+          ],
+          [
+            34,
+            9,
+            "0xff597f1e",
+            "0xff82aa28"
+          ],
+          [
+            36,
+            9,
+            "0xff376129",
+            "0xff597f1e"
+          ],
+          [
+            37,
+            9,
+            "0xff376129",
+            "0xff597f1e"
+          ],
+          [
+            38,
+            9,
+            "0xff597f1e",
+            "0xff82aa28"
+          ],
+          [
+            27,
+            11,
+            "0xff597f1e",
+            "0xff376129"
+          ],
+          [
+            36,
+            11,
+            "0xff597f1e",
+            "0xff376129"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Chocolate_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": false,
+      "strictGateStatus": "FAIL_DETERMINISTIC_MISMATCH",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Chocolate_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 2,
+        "expectedDim": [
+          128,
+          128
+        ],
+        "actualDim": [
+          128,
+          128
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 16384,
+        "mismatchPixels": 232,
+        "matchRatio": 0.98584,
+        "maxChannelDelta": 173,
+        "rmse": 4.4577,
+        "ssim": 0.994207,
+        "bbox": [
+          23,
+          19,
+          102,
+          112
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff3e2731->0xff181425",
+            "count": 75
+          },
+          {
+            "pair": "0xff733e39->0xff3e2731",
+            "count": 62
+          },
+          {
+            "pair": "0xffb86f50->0xff733e39",
+            "count": 35
+          },
+          {
+            "pair": "0xffead4aa->0xffe4a672",
+            "count": 11
+          },
+          {
+            "pair": "0xffc28569->0xffb86f50",
+            "count": 8
+          },
+          {
+            "pair": "0xffead4aa->0xffb86f50",
+            "count": 8
+          }
+        ],
+        "samplePixels": [
+          [
+            51,
+            19,
+            "0xff181425",
+            "0xff3e2731"
+          ],
+          [
+            80,
+            19,
+            "0xffe4a672",
+            "0xffe8b796"
+          ],
+          [
+            81,
+            19,
+            "0xffe4a672",
+            "0xffe8b796"
+          ],
+          [
+            82,
+            19,
+            "0xffe4a672",
+            "0xffe8b796"
+          ],
+          [
+            83,
+            19,
+            "0xffc28569",
+            "0xffe8b796"
+          ],
+          [
+            84,
+            19,
+            "0xffb86f50",
+            "0xffc28569"
+          ],
+          [
+            73,
+            20,
+            "0xff733e39",
+            "0xffb86f50"
+          ],
+          [
+            80,
+            20,
+            "0xffe4a672",
+            "0xffead4aa"
+          ],
+          [
+            81,
+            20,
+            "0xffe4a672",
+            "0xffead4aa"
+          ],
+          [
+            82,
+            20,
+            "0xffe8b796",
+            "0xffead4aa"
+          ],
+          [
+            83,
+            20,
+            "0xffb86f50",
+            "0xffead4aa"
+          ],
+          [
+            84,
+            20,
+            "0xff181425",
+            "0xff3e2731"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Tentacles_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": false,
+      "strictGateStatus": "FAIL_DETERMINISTIC_MISMATCH",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Tentacles_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 11,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 9,
+        "matchRatio": 0.997803,
+        "maxChannelDelta": 222,
+        "rmse": 3.2393,
+        "ssim": 0.996936,
+        "bbox": [
+          32,
+          17,
+          48,
+          46
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffb55088->0xff68386c",
+            "count": 2
+          },
+          {
+            "pair": "0xff3e2731->0xff181425",
+            "count": 1
+          },
+          {
+            "pair": "0xff181425->0xffb86f50",
+            "count": 1
+          },
+          {
+            "pair": "0xff68386c->0xffb55088",
+            "count": 1
+          },
+          {
+            "pair": "0xffb86f50->0xfff6757a",
+            "count": 1
+          },
+          {
+            "pair": "0xff181425->0xfff6757a",
+            "count": 1
+          }
+        ],
+        "samplePixels": [
+          [
+            32,
+            17,
+            "0xff181425",
+            "0xff3e2731"
+          ],
+          [
+            33,
+            18,
+            "0xffb86f50",
+            "0xff181425"
+          ],
+          [
+            48,
+            18,
+            "0xffb55088",
+            "0xff68386c"
+          ],
+          [
+            46,
+            19,
+            "0xff68386c",
+            "0xffb55088"
+          ],
+          [
+            32,
+            22,
+            "0xfff6757a",
+            "0xffb86f50"
+          ],
+          [
+            47,
+            22,
+            "0xff68386c",
+            "0xffb55088"
+          ],
+          [
+            33,
+            23,
+            "0xfff6757a",
+            "0xff181425"
+          ],
+          [
+            34,
+            24,
+            "0xff181425",
+            "0xffb55088"
+          ],
+          [
+            41,
+            46,
+            "0xff733e39",
+            "0xff68386c"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Note_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": false,
+      "strictGateStatus": "PASS_DETERMINISTIC_ORACLE_A_D3D11_ROP",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Note_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 13,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 4,
+        "matchRatio": 0.999023,
+        "maxChannelDelta": 93,
+        "rmse": 1.713,
+        "ssim": 0.999235,
+        "bbox": [
+          27,
+          26,
+          50,
+          28
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffefb775->0xff927e6a",
+            "count": 4
+          }
+        ],
+        "samplePixels": [
+          [
+            28,
+            26,
+            "0xff927e6a",
+            "0xffefb775"
+          ],
+          [
+            50,
+            26,
+            "0xff927e6a",
+            "0xffefb775"
+          ],
+          [
+            27,
+            27,
+            "0xff927e6a",
+            "0xffefb775"
+          ],
+          [
+            27,
+            28,
+            "0xff927e6a",
+            "0xffefb775"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Chain_122002.pxc",
+      "title": "Imported Project",
+      "hasRandom": false,
+      "strictGateStatus": "FAIL_DETERMINISTIC_MISMATCH",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Chain_122002.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 4,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 6,
+        "matchRatio": 0.998535,
+        "maxChannelDelta": 49,
+        "rmse": 0.9079,
+        "ssim": 0.998151,
+        "bbox": [
+          2,
+          11,
+          61,
+          52
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff262b44->0xff181425",
+            "count": 4
+          },
+          {
+            "pair": "0xff5a6988->0xff68386c",
+            "count": 2
+          }
+        ],
+        "samplePixels": [
+          [
+            13,
+            11,
+            "0xff68386c",
+            "0xff5a6988"
+          ],
+          [
+            2,
+            26,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            61,
+            26,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            2,
+            37,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            61,
+            37,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            50,
+            52,
+            "0xff68386c",
+            "0xff5a6988"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Building1_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": false,
+      "strictGateStatus": "PASS_DETERMINISTIC_ORACLE_A_D3D11_ROP",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Building1_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 13,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 4,
+        "matchRatio": 0.999023,
+        "maxChannelDelta": 23,
+        "rmse": 0.4512,
+        "ssim": 0.999852,
+        "bbox": [
+          9,
+          10,
+          54,
+          53
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff45293f->0xff2e222f",
+            "count": 4
+          }
+        ],
+        "samplePixels": [
+          [
+            9,
+            10,
+            "0xff2e222f",
+            "0xff45293f"
+          ],
+          [
+            54,
+            10,
+            "0xff2e222f",
+            "0xff45293f"
+          ],
+          [
+            9,
+            53,
+            "0xff2e222f",
+            "0xff45293f"
+          ],
+          [
+            54,
+            53,
+            "0xff2e222f",
+            "0xff45293f"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Ocean-wave_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Ocean-wave_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 9,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 3167,
+        "matchRatio": 0.226807,
+        "maxChannelDelta": 255,
+        "rmse": 66.3675,
+        "ssim": 0.296438,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff1e579c->0xff0098db",
+            "count": 262
+          },
+          {
+            "pair": "0xff1e579c->0xff0ce6f2",
+            "count": 174
+          },
+          {
+            "pair": "0xff203562->0xff1e579c",
+            "count": 167
+          },
+          {
+            "pair": "0xff0098db->0xff1e579c",
+            "count": 147
+          },
+          {
+            "pair": "0xff1e579c->0xff18467e",
+            "count": 142
+          },
+          {
+            "pair": "0xff18467e->0xff1e579c",
+            "count": 141
+          }
+        ],
+        "samplePixels": [
+          [
+            0,
+            0,
+            "0xff007bb1",
+            "0xff0ce6f2"
+          ],
+          [
+            4,
+            0,
+            "0xff0ce6f2",
+            "0xff007bb1"
+          ],
+          [
+            5,
+            0,
+            "0xffffffff",
+            "0xff0098db"
+          ],
+          [
+            6,
+            0,
+            "0xff0abac4",
+            "0xff0098db"
+          ],
+          [
+            7,
+            0,
+            "0xff0ce6f2",
+            "0xff0098db"
+          ],
+          [
+            8,
+            0,
+            "0xffffffff",
+            "0xff0098db"
+          ],
+          [
+            9,
+            0,
+            "0xff0ce6f2",
+            "0xff0098db"
+          ],
+          [
+            10,
+            0,
+            "0xff007bb1",
+            "0xff0098db"
+          ],
+          [
+            11,
+            0,
+            "0xffffffff",
+            "0xff1e579c"
+          ],
+          [
+            12,
+            0,
+            "0xffffffff",
+            "0xff1e579c"
+          ],
+          [
+            13,
+            0,
+            "0xff007bb1",
+            "0xff1e579c"
+          ],
+          [
+            14,
+            0,
+            "0xff1a2b4f",
+            "0xff1e579c"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Rocky-Path_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Rocky-Path_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 0,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 3615,
+        "matchRatio": 0.117432,
+        "maxChannelDelta": 210,
+        "rmse": 63.2514,
+        "ssim": 0.300848,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff262b44->0xff3e2731",
+            "count": 280
+          },
+          {
+            "pair": "0xff262b44->0xff181425",
+            "count": 253
+          },
+          {
+            "pair": "0xff181425->0xff3e2731",
+            "count": 228
+          },
+          {
+            "pair": "0xff262b44->0xff3a4466",
+            "count": 184
+          },
+          {
+            "pair": "0xff181425->0xff3a4466",
+            "count": 136
+          },
+          {
+            "pair": "0xff262b44->0xffe8b796",
+            "count": 111
+          }
+        ],
+        "samplePixels": [
+          [
+            2,
+            0,
+            "0xff181425",
+            "0xff3e8948"
+          ],
+          [
+            3,
+            0,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            5,
+            0,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            6,
+            0,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            7,
+            0,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            8,
+            0,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            11,
+            0,
+            "0xff3a4466",
+            "0xff181425"
+          ],
+          [
+            12,
+            0,
+            "0xff5a6988",
+            "0xff181425"
+          ],
+          [
+            13,
+            0,
+            "0xff5a6988",
+            "0xff181425"
+          ],
+          [
+            14,
+            0,
+            "0xff3a4466",
+            "0xff262b44"
+          ],
+          [
+            17,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            20,
+            0,
+            "0xff181425",
+            "0xff262b44"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Abstract-Hex_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Abstract-Hex_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 15,
+        "expectedDim": [
+          128,
+          113
+        ],
+        "actualDim": [
+          128,
+          113
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 14464,
+        "mismatchPixels": 7716,
+        "matchRatio": 0.466538,
+        "maxChannelDelta": 254,
+        "rmse": 61.4585,
+        "ssim": 0.589831,
+        "bbox": [
+          0,
+          0,
+          127,
+          112
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffc0cbdc->0xff181425",
+            "count": 198
+          },
+          {
+            "pair": "0xff124e89->0xff181425",
+            "count": 198
+          },
+          {
+            "pair": "0xff124e89->0xff193c3e",
+            "count": 141
+          },
+          {
+            "pair": "0xff181425->0xff3e2731",
+            "count": 141
+          },
+          {
+            "pair": "0xfff77622->0xffd77643",
+            "count": 133
+          },
+          {
+            "pair": "0xff124e89->0xff5a6988",
+            "count": 126
+          }
+        ],
+        "samplePixels": [
+          [
+            8,
+            0,
+            "0xffffffff",
+            "0xffc0cbdc"
+          ],
+          [
+            9,
+            0,
+            "0xffffffff",
+            "0xffe8b796"
+          ],
+          [
+            10,
+            0,
+            "0xffffffff",
+            "0xff181425"
+          ],
+          [
+            11,
+            0,
+            "0xffffffff",
+            "0xff181425"
+          ],
+          [
+            12,
+            0,
+            "0xffffffff",
+            "0xff2ce8f5"
+          ],
+          [
+            13,
+            0,
+            "0xffffffff",
+            "0xff2ce8f5"
+          ],
+          [
+            14,
+            0,
+            "0xffffffff",
+            "0xff2ce8f5"
+          ],
+          [
+            15,
+            0,
+            "0xffffffff",
+            "0xff2ce8f5"
+          ],
+          [
+            16,
+            0,
+            "0xffffffff",
+            "0xff2ce8f5"
+          ],
+          [
+            17,
+            0,
+            "0xffffffff",
+            "0xff2ce8f5"
+          ],
+          [
+            18,
+            0,
+            "0xffffffff",
+            "0xff2ce8f5"
+          ],
+          [
+            19,
+            0,
+            "0xffffffff",
+            "0xffc0cbdc"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Grassy-Cobblestone_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Grassy-Cobblestone_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 15,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 3404,
+        "matchRatio": 0.168945,
+        "maxChannelDelta": 202,
+        "rmse": 57.1486,
+        "ssim": 0.326182,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff7d7071->0xffa0938e",
+            "count": 294
+          },
+          {
+            "pair": "0xff5a5353->0xff302c2e",
+            "count": 251
+          },
+          {
+            "pair": "0xff7d7071->0xff302c2e",
+            "count": 237
+          },
+          {
+            "pair": "0xff5a5353->0xffa0938e",
+            "count": 222
+          },
+          {
+            "pair": "0xff302c2e->0xffa0938e",
+            "count": 208
+          },
+          {
+            "pair": "0xff5a5353->0xff7d7071",
+            "count": 193
+          }
+        ],
+        "samplePixels": [
+          [
+            0,
+            0,
+            "0xffa0938e",
+            "0xff302c2e"
+          ],
+          [
+            1,
+            0,
+            "0xffa0938e",
+            "0xff302c2e"
+          ],
+          [
+            2,
+            0,
+            "0xffa0938e",
+            "0xff302c2e"
+          ],
+          [
+            3,
+            0,
+            "0xffa0938e",
+            "0xff302c2e"
+          ],
+          [
+            4,
+            0,
+            "0xffcfc6b8",
+            "0xff302c2e"
+          ],
+          [
+            5,
+            0,
+            "0xff7d7071",
+            "0xff302c2e"
+          ],
+          [
+            6,
+            0,
+            "0xff7d7071",
+            "0xff302c2e"
+          ],
+          [
+            7,
+            0,
+            "0xff5a5353",
+            "0xff302c2e"
+          ],
+          [
+            8,
+            0,
+            "0xffa0938e",
+            "0xff302c2e"
+          ],
+          [
+            9,
+            0,
+            "0xff302c2e",
+            "0xff5a5353"
+          ],
+          [
+            10,
+            0,
+            "0xff302c2e",
+            "0xff472d3c"
+          ],
+          [
+            11,
+            0,
+            "0xff302c2e",
+            "0xff5a5353"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Snowy-Day_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Snowy-Day_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 10,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 2667,
+        "matchRatio": 0.348877,
+        "maxChannelDelta": 255,
+        "rmse": 54.712,
+        "ssim": 0.566463,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff8b9bb4->0xffc0cbdc",
+            "count": 219
+          },
+          {
+            "pair": "0xff8b9bb4->0xff5a6988",
+            "count": 172
+          },
+          {
+            "pair": "0xff5a6988->0xff8b9bb4",
+            "count": 162
+          },
+          {
+            "pair": "0xffc0cbdc->0xff8b9bb4",
+            "count": 147
+          },
+          {
+            "pair": "0xff8b9bb4->0xffffffff",
+            "count": 144
+          },
+          {
+            "pair": "0xff8b9bb4->0xff262b44",
+            "count": 100
+          }
+        ],
+        "samplePixels": [
+          [
+            1,
+            0,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            2,
+            0,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            8,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            9,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            10,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            11,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            12,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            13,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            14,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            15,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            16,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ],
+          [
+            17,
+            0,
+            "0xff262b44",
+            "0xff3a4466"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Cabin_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Cabin_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 0,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 2198,
+        "matchRatio": 0.463379,
+        "maxChannelDelta": 235,
+        "rmse": 53.3841,
+        "ssim": 0.586721,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff5c3841->0xff000000",
+            "count": 70
+          },
+          {
+            "pair": "0xff23213d->0xff5c3841",
+            "count": 69
+          },
+          {
+            "pair": "0xff5c3841->0xff23213d",
+            "count": 63
+          },
+          {
+            "pair": "0xff000000->0xff5c3841",
+            "count": 48
+          },
+          {
+            "pair": "0xff23213d->0xff000000",
+            "count": 46
+          },
+          {
+            "pair": "0xff000000->0xff23213d",
+            "count": 42
+          }
+        ],
+        "samplePixels": [
+          [
+            2,
+            0,
+            "0xff76747d",
+            "0xff91b42e"
+          ],
+          [
+            3,
+            0,
+            "0xff76747d",
+            "0xff699022"
+          ],
+          [
+            4,
+            0,
+            "0xff76747d",
+            "0xff454194"
+          ],
+          [
+            5,
+            0,
+            "0xff76747d",
+            "0xff454194"
+          ],
+          [
+            6,
+            0,
+            "0xff76747d",
+            "0xffabc539"
+          ],
+          [
+            11,
+            0,
+            "0xff454194",
+            "0xff678d21"
+          ],
+          [
+            12,
+            0,
+            "0xffb9b5c3",
+            "0xff476f24"
+          ],
+          [
+            15,
+            0,
+            "0xffb9b5c3",
+            "0xff6a9122"
+          ],
+          [
+            16,
+            0,
+            "0xff425bbd",
+            "0xff456d25"
+          ],
+          [
+            17,
+            0,
+            "0xff425bbd",
+            "0xff88ae2a"
+          ],
+          [
+            20,
+            0,
+            "0xff425bbd",
+            "0xff416a26"
+          ],
+          [
+            23,
+            0,
+            "0xff425bbd",
+            "0xff5a801e"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Hill-Climb_122002.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Hill-Climb_122002.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 10,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1995,
+        "matchRatio": 0.512939,
+        "maxChannelDelta": 254,
+        "rmse": 52.1962,
+        "ssim": 0.635188,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff181425->0xff3e2731",
+            "count": 315
+          },
+          {
+            "pair": "0xff2ce8f5->0xffffffff",
+            "count": 314
+          },
+          {
+            "pair": "0xff3e2731->0xff733e39",
+            "count": 207
+          },
+          {
+            "pair": "0xffffffff->0xff2ce8f5",
+            "count": 82
+          },
+          {
+            "pair": "0xff193c3e->0xff265c42",
+            "count": 62
+          },
+          {
+            "pair": "0xff2ce8f5->0xffc0cbdc",
+            "count": 56
+          }
+        ],
+        "samplePixels": [
+          [
+            10,
+            0,
+            "0xffc0cbdc",
+            "0xff0099db"
+          ],
+          [
+            11,
+            0,
+            "0xffc0cbdc",
+            "0xff0099db"
+          ],
+          [
+            12,
+            0,
+            "0xffc0cbdc",
+            "0xff0099db"
+          ],
+          [
+            47,
+            0,
+            "0xffc0cbdc",
+            "0xff0099db"
+          ],
+          [
+            1,
+            1,
+            "0xffc0cbdc",
+            "0xff0099db"
+          ],
+          [
+            9,
+            1,
+            "0xffc0cbdc",
+            "0xff2ce8f5"
+          ],
+          [
+            10,
+            1,
+            "0xffc0cbdc",
+            "0xff2ce8f5"
+          ],
+          [
+            11,
+            1,
+            "0xffc0cbdc",
+            "0xff2ce8f5"
+          ],
+          [
+            12,
+            1,
+            "0xffc0cbdc",
+            "0xff2ce8f5"
+          ],
+          [
+            13,
+            1,
+            "0xffc0cbdc",
+            "0xff2ce8f5"
+          ],
+          [
+            14,
+            1,
+            "0xffc0cbdc",
+            "0xff2ce8f5"
+          ],
+          [
+            15,
+            1,
+            "0xffc0cbdc",
+            "0xff2ce8f5"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Matrix_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Matrix_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 8,
+        "expectedDim": [
+          64,
+          128
+        ],
+        "actualDim": [
+          64,
+          128
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 8192,
+        "mismatchPixels": 3109,
+        "matchRatio": 0.620483,
+        "maxChannelDelta": 243,
+        "rmse": 51.1418,
+        "ssim": 0.366892,
+        "bbox": [
+          0,
+          0,
+          63,
+          127
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff1e3a29->0xff040c06",
+            "count": 665
+          },
+          {
+            "pair": "0xff040c06->0xff1e3a29",
+            "count": 662
+          },
+          {
+            "pair": "0xff040c06->0xff305d42",
+            "count": 278
+          },
+          {
+            "pair": "0xff040c06->0xff89a257",
+            "count": 259
+          },
+          {
+            "pair": "0xff89a257->0xff040c06",
+            "count": 244
+          },
+          {
+            "pair": "0xff305d42->0xff040c06",
+            "count": 196
+          }
+        ],
+        "samplePixels": [
+          [
+            0,
+            0,
+            "0xff040c06",
+            "0xffeeffcc"
+          ],
+          [
+            2,
+            0,
+            "0xff040c06",
+            "0xffeeffcc"
+          ],
+          [
+            4,
+            0,
+            "0xff305d42",
+            "0xff040c06"
+          ],
+          [
+            6,
+            0,
+            "0xff305d42",
+            "0xff040c06"
+          ],
+          [
+            16,
+            0,
+            "0xff1e3a29",
+            "0xff89a257"
+          ],
+          [
+            18,
+            0,
+            "0xff040c06",
+            "0xff89a257"
+          ],
+          [
+            20,
+            0,
+            "0xff040c06",
+            "0xff1e3a29"
+          ],
+          [
+            28,
+            0,
+            "0xff305d42",
+            "0xff040c06"
+          ],
+          [
+            29,
+            0,
+            "0xff305d42",
+            "0xff040c06"
+          ],
+          [
+            38,
+            0,
+            "0xff040c06",
+            "0xff89a257"
+          ],
+          [
+            44,
+            0,
+            "0xff040c06",
+            "0xff1e3a29"
+          ],
+          [
+            60,
+            0,
+            "0xff305d42",
+            "0xff040c06"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Botanical-Tunnel_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Botanical-Tunnel_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 12,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 2446,
+        "matchRatio": 0.402832,
+        "maxChannelDelta": 235,
+        "rmse": 50.3583,
+        "ssim": 0.59226,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff181425->0xff193c3e",
+            "count": 834
+          },
+          {
+            "pair": "0xff181425->0xff265c42",
+            "count": 356
+          },
+          {
+            "pair": "0xff181425->0xff3e8948",
+            "count": 335
+          },
+          {
+            "pair": "0xff181425->0xff5a6988",
+            "count": 197
+          },
+          {
+            "pair": "0xff181425->0xffc0cbdc",
+            "count": 130
+          },
+          {
+            "pair": "0xff181425->0xff8b9bb4",
+            "count": 111
+          }
+        ],
+        "samplePixels": [
+          [
+            0,
+            0,
+            "0xff193c3e",
+            "0xff181425"
+          ],
+          [
+            2,
+            0,
+            "0xff193c3e",
+            "0xff181425"
+          ],
+          [
+            4,
+            0,
+            "0xff193c3e",
+            "0xff181425"
+          ],
+          [
+            6,
+            0,
+            "0xff193c3e",
+            "0xff181425"
+          ],
+          [
+            7,
+            0,
+            "0xff265c42",
+            "0xff181425"
+          ],
+          [
+            8,
+            0,
+            "0xff193c3e",
+            "0xff181425"
+          ],
+          [
+            9,
+            0,
+            "0xff265c42",
+            "0xff181425"
+          ],
+          [
+            10,
+            0,
+            "0xff193c3e",
+            "0xff181425"
+          ],
+          [
+            11,
+            0,
+            "0xff265c42",
+            "0xff181425"
+          ],
+          [
+            12,
+            0,
+            "0xff193c3e",
+            "0xff181425"
+          ],
+          [
+            13,
+            0,
+            "0xff265c42",
+            "0xff181425"
+          ],
+          [
+            14,
+            0,
+            "0xff193c3e",
+            "0xff181425"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Church_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Church_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 24,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1131,
+        "matchRatio": 0.723877,
+        "maxChannelDelta": 255,
+        "rmse": 49.6458,
+        "ssim": 0.775317,
+        "bbox": [
+          0,
+          1,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff2ce8f5->0xffffffff",
+            "count": 215
+          },
+          {
+            "pair": "0xff2ce8f5->0xff0099db",
+            "count": 65
+          },
+          {
+            "pair": "0xff124e89->0xff3e8948",
+            "count": 48
+          },
+          {
+            "pair": "0xffb86f50->0xff733e39",
+            "count": 48
+          },
+          {
+            "pair": "0xffffffff->0xff3e8948",
+            "count": 45
+          },
+          {
+            "pair": "0xffc28569->0xffb86f50",
+            "count": 44
+          }
+        ],
+        "samplePixels": [
+          [
+            25,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            26,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            27,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            58,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            59,
+            1,
+            "0xffffffff",
+            "0xff2ce8f5"
+          ],
+          [
+            18,
+            2,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            19,
+            2,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            20,
+            2,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            11,
+            3,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            12,
+            3,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            13,
+            3,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            9,
+            4,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Underwater-View_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Underwater-View_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 16,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1791,
+        "matchRatio": 0.562744,
+        "maxChannelDelta": 209,
+        "rmse": 47.3735,
+        "ssim": 0.770251,
+        "bbox": [
+          3,
+          6,
+          60,
+          56
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff0ce6f2->0xff1e579c",
+            "count": 407
+          },
+          {
+            "pair": "0xff1e579c->0xff203562",
+            "count": 170
+          },
+          {
+            "pair": "0xff0ce6f2->0xff0098db",
+            "count": 170
+          },
+          {
+            "pair": "0xff203562->0xff201533",
+            "count": 168
+          },
+          {
+            "pair": "0xff1e579c->0xff201533",
+            "count": 168
+          },
+          {
+            "pair": "0xff0098db->0xff1e579c",
+            "count": 128
+          }
+        ],
+        "samplePixels": [
+          [
+            28,
+            6,
+            "0xff201533",
+            "0xff252446"
+          ],
+          [
+            29,
+            6,
+            "0xff252446",
+            "0xff203562"
+          ],
+          [
+            30,
+            6,
+            "0xff252446",
+            "0xff203562"
+          ],
+          [
+            31,
+            6,
+            "0xff252446",
+            "0xff203562"
+          ],
+          [
+            32,
+            6,
+            "0xff252446",
+            "0xff203562"
+          ],
+          [
+            34,
+            6,
+            "0xff252446",
+            "0xff203562"
+          ],
+          [
+            23,
+            7,
+            "0xff201533",
+            "0xff252446"
+          ],
+          [
+            24,
+            7,
+            "0xff201533",
+            "0xff203562"
+          ],
+          [
+            27,
+            7,
+            "0xff203562",
+            "0xff1e579c"
+          ],
+          [
+            30,
+            7,
+            "0xff203562",
+            "0xff1e579c"
+          ],
+          [
+            31,
+            7,
+            "0xff203562",
+            "0xff1e579c"
+          ],
+          [
+            32,
+            7,
+            "0xff203562",
+            "0xff1e579c"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Terrain-Wave_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Terrain-Wave_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 7,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1119,
+        "matchRatio": 0.726807,
+        "maxChannelDelta": 235,
+        "rmse": 43.4904,
+        "ssim": 0.622243,
+        "bbox": [
+          6,
+          11,
+          59,
+          57
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff265c42->0xff3e8948",
+            "count": 152
+          },
+          {
+            "pair": "0xff193c3e->0xff265c42",
+            "count": 69
+          },
+          {
+            "pair": "0xff733e39->0xff3e2731",
+            "count": 52
+          },
+          {
+            "pair": "0xff265c42->0xff63c74d",
+            "count": 42
+          },
+          {
+            "pair": "0xff181425->0xff733e39",
+            "count": 41
+          },
+          {
+            "pair": "0xff193c3e->0xff181425",
+            "count": 40
+          }
+        ],
+        "samplePixels": [
+          [
+            28,
+            11,
+            "0xff193c3e",
+            "0xffc0cbdc"
+          ],
+          [
+            36,
+            11,
+            "0xff193c3e",
+            "0xff8b9bb4"
+          ],
+          [
+            12,
+            12,
+            "0xff193c3e",
+            "0xff8b9bb4"
+          ],
+          [
+            13,
+            12,
+            "0xff193c3e",
+            "0xff8b9bb4"
+          ],
+          [
+            14,
+            12,
+            "0xff193c3e",
+            "0xff8b9bb4"
+          ],
+          [
+            15,
+            12,
+            "0xff193c3e",
+            "0xff8b9bb4"
+          ],
+          [
+            16,
+            12,
+            "0xff193c3e",
+            "0xffc0cbdc"
+          ],
+          [
+            17,
+            12,
+            "0xff193c3e",
+            "0xffc0cbdc"
+          ],
+          [
+            18,
+            12,
+            "0xff265c42",
+            "0xffc0cbdc"
+          ],
+          [
+            19,
+            12,
+            "0xff265c42",
+            "0xffc0cbdc"
+          ],
+          [
+            26,
+            12,
+            "0xff193c3e",
+            "0xffc0cbdc"
+          ],
+          [
+            29,
+            12,
+            "0xffffffff",
+            "0xff193c3e"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Spiral-Fireball_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Spiral-Fireball_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 3,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1511,
+        "matchRatio": 0.631104,
+        "maxChannelDelta": 235,
+        "rmse": 42.8939,
+        "ssim": 0.632076,
+        "bbox": [
+          5,
+          5,
+          58,
+          58
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffa22633->0xffe43b44",
+            "count": 122
+          },
+          {
+            "pair": "0xff181425->0xffa22633",
+            "count": 111
+          },
+          {
+            "pair": "0xfff77622->0xfffeae34",
+            "count": 97
+          },
+          {
+            "pair": "0xffe43b44->0xffa22633",
+            "count": 78
+          },
+          {
+            "pair": "0xfff77622->0xffe43b44",
+            "count": 72
+          },
+          {
+            "pair": "0xffe43b44->0xfff77622",
+            "count": 72
+          }
+        ],
+        "samplePixels": [
+          [
+            28,
+            5,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            30,
+            5,
+            "0xff262b44",
+            "0xff181425"
+          ],
+          [
+            31,
+            5,
+            "0xff262b44",
+            "0xff181425"
+          ],
+          [
+            33,
+            5,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            38,
+            5,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            23,
+            6,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            24,
+            6,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            25,
+            6,
+            "0xff262b44",
+            "0xff181425"
+          ],
+          [
+            27,
+            6,
+            "0xff262b44",
+            "0xff181425"
+          ],
+          [
+            28,
+            6,
+            "0xff181425",
+            "0xffa22633"
+          ],
+          [
+            30,
+            6,
+            "0xffa22633",
+            "0xff181425"
+          ],
+          [
+            31,
+            6,
+            "0xffa22633",
+            "0xff262b44"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Planet_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Planet_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 23,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1609,
+        "matchRatio": 0.607178,
+        "maxChannelDelta": 200,
+        "rmse": 42.3018,
+        "ssim": 0.724285,
+        "bbox": [
+          5,
+          7,
+          58,
+          56
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff7cd8eb->0xfff2f2f0",
+            "count": 112
+          },
+          {
+            "pair": "0xff4884d4->0xff454194",
+            "count": 97
+          },
+          {
+            "pair": "0xff454194->0xff425bbd",
+            "count": 74
+          },
+          {
+            "pair": "0xff425bbd->0xff454194",
+            "count": 61
+          },
+          {
+            "pair": "0xff7cd8eb->0xff4884d4",
+            "count": 52
+          },
+          {
+            "pair": "0xff4884d4->0xff7cd8eb",
+            "count": 50
+          }
+        ],
+        "samplePixels": [
+          [
+            30,
+            7,
+            "0xfff2f2f0",
+            "0xff7cd8eb"
+          ],
+          [
+            18,
+            8,
+            "0xff7cd8eb",
+            "0xff45a1de"
+          ],
+          [
+            35,
+            8,
+            "0xff7cd8eb",
+            "0xfff2f2f0"
+          ],
+          [
+            21,
+            9,
+            "0xfff2f2f0",
+            "0xff7cd8eb"
+          ],
+          [
+            40,
+            9,
+            "0xff7cd8eb",
+            "0xfff2f2f0"
+          ],
+          [
+            15,
+            10,
+            "0xff45a1de",
+            "0xff4884d4"
+          ],
+          [
+            16,
+            10,
+            "0xff7cd8eb",
+            "0xff45a1de"
+          ],
+          [
+            21,
+            10,
+            "0xff7cd8eb",
+            "0xfff2f2f0"
+          ],
+          [
+            48,
+            10,
+            "0xff7cd8eb",
+            "0xff45a1de"
+          ],
+          [
+            15,
+            11,
+            "0xff7cd8eb",
+            "0xff4884d4"
+          ],
+          [
+            18,
+            11,
+            "0xfff2f2f0",
+            "0xff7cd8eb"
+          ],
+          [
+            20,
+            11,
+            "0xff7cd8eb",
+            "0xfff2f2f0"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Dog-Walking_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Dog-Walking_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 8,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1445,
+        "matchRatio": 0.647217,
+        "maxChannelDelta": 217,
+        "rmse": 42.1773,
+        "ssim": 0.702192,
+        "bbox": [
+          0,
+          1,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff2ce8f5->0xffffffff",
+            "count": 238
+          },
+          {
+            "pair": "0xffffffff->0xff2ce8f5",
+            "count": 196
+          },
+          {
+            "pair": "0xff63c74d->0xff3e8948",
+            "count": 129
+          },
+          {
+            "pair": "0xff3e8948->0xff63c74d",
+            "count": 128
+          },
+          {
+            "pair": "0xff265c42->0xff3e8948",
+            "count": 87
+          },
+          {
+            "pair": "0xff3e8948->0xff265c42",
+            "count": 79
+          }
+        ],
+        "samplePixels": [
+          [
+            14,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            15,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            16,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            17,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            18,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            19,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            20,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            21,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            22,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            23,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            24,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ],
+          [
+            25,
+            1,
+            "0xff2ce8f5",
+            "0xffffffff"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Alphabet-Rock_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Alphabet-Rock_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 4,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1269,
+        "matchRatio": 0.690186,
+        "maxChannelDelta": 206,
+        "rmse": 38.911,
+        "ssim": 0.675594,
+        "bbox": [
+          0,
+          0,
+          63,
+          57
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffd17f6b->0xff945848",
+            "count": 138
+          },
+          {
+            "pair": "0xffd69a4e->0xfff3d040",
+            "count": 68
+          },
+          {
+            "pair": "0xff7cd8eb->0xfff2f2f0",
+            "count": 49
+          },
+          {
+            "pair": "0xff45a1de->0xff7cd8eb",
+            "count": 42
+          },
+          {
+            "pair": "0xff23213d->0xfff1c28f",
+            "count": 40
+          },
+          {
+            "pair": "0xffeb9f7f->0xff945848",
+            "count": 35
+          }
+        ],
+        "samplePixels": [
+          [
+            4,
+            0,
+            "0xff76747d",
+            "0xffb9b5c3"
+          ],
+          [
+            62,
+            1,
+            "0xff76747d",
+            "0xffb9b5c3"
+          ],
+          [
+            32,
+            2,
+            "0xffb9b5c3",
+            "0xff7cd8eb"
+          ],
+          [
+            39,
+            2,
+            "0xff7cd8eb",
+            "0xffb9b5c3"
+          ],
+          [
+            10,
+            3,
+            "0xffb9b5c3",
+            "0xff7cd8eb"
+          ],
+          [
+            11,
+            3,
+            "0xffb9b5c3",
+            "0xff7cd8eb"
+          ],
+          [
+            12,
+            3,
+            "0xffb9b5c3",
+            "0xff7cd8eb"
+          ],
+          [
+            13,
+            3,
+            "0xffb9b5c3",
+            "0xff7cd8eb"
+          ],
+          [
+            32,
+            3,
+            "0xffb9b5c3",
+            "0xff7cd8eb"
+          ],
+          [
+            33,
+            3,
+            "0xffb9b5c3",
+            "0xff7cd8eb"
+          ],
+          [
+            34,
+            3,
+            "0xffb9b5c3",
+            "0xff7cd8eb"
+          ],
+          [
+            35,
+            3,
+            "0xffb9b5c3",
+            "0xff7cd8eb"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Sewer_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Sewer_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 0,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1490,
+        "matchRatio": 0.63623,
+        "maxChannelDelta": 239,
+        "rmse": 36.2005,
+        "ssim": 0.653019,
+        "bbox": [
+          1,
+          1,
+          62,
+          59
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff23213d->0xff597f1e",
+            "count": 144
+          },
+          {
+            "pair": "0xff23213d->0xff120300",
+            "count": 123
+          },
+          {
+            "pair": "0xff23213d->0xff376129",
+            "count": 119
+          },
+          {
+            "pair": "0xff120300->0xff376129",
+            "count": 92
+          },
+          {
+            "pair": "0xff23213d->0xff82aa28",
+            "count": 78
+          },
+          {
+            "pair": "0xff82aa28->0xff23213d",
+            "count": 73
+          }
+        ],
+        "samplePixels": [
+          [
+            51,
+            1,
+            "0xff120300",
+            "0xff23213d"
+          ],
+          [
+            52,
+            1,
+            "0xff120300",
+            "0xff23213d"
+          ],
+          [
+            53,
+            1,
+            "0xff120300",
+            "0xff23213d"
+          ],
+          [
+            54,
+            1,
+            "0xff120300",
+            "0xff23213d"
+          ],
+          [
+            7,
+            2,
+            "0xff23213d",
+            "0xff376129"
+          ],
+          [
+            8,
+            2,
+            "0xff23213d",
+            "0xff120300"
+          ],
+          [
+            15,
+            2,
+            "0xff23213d",
+            "0xff120300"
+          ],
+          [
+            16,
+            2,
+            "0xff23213d",
+            "0xff120300"
+          ],
+          [
+            17,
+            2,
+            "0xff23213d",
+            "0xff120300"
+          ],
+          [
+            18,
+            2,
+            "0xff23213d",
+            "0xff120300"
+          ],
+          [
+            19,
+            2,
+            "0xff23213d",
+            "0xff120300"
+          ],
+          [
+            20,
+            2,
+            "0xff23213d",
+            "0xff120300"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Fire-Pillar_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Fire-Pillar_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 8,
+        "expectedDim": [
+          128,
+          128
+        ],
+        "actualDim": [
+          128,
+          128
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 16384,
+        "mismatchPixels": 6038,
+        "matchRatio": 0.63147,
+        "maxChannelDelta": 255,
+        "rmse": 34.6577,
+        "ssim": 0.653158,
+        "bbox": [
+          0,
+          0,
+          125,
+          125
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff000000->0xff0b0c31",
+            "count": 1089
+          },
+          {
+            "pair": "0xff0b0c31->0xff000000",
+            "count": 1021
+          },
+          {
+            "pair": "0xfff0b932->0xfff47140",
+            "count": 266
+          },
+          {
+            "pair": "0xff0b0c31->0xff3a0737",
+            "count": 238
+          },
+          {
+            "pair": "0xfff4402a->0xfff47140",
+            "count": 235
+          },
+          {
+            "pair": "0xfff0b932->0xffffd95a",
+            "count": 195
+          }
+        ],
+        "samplePixels": [
+          [
+            24,
+            0,
+            "0xff0b0c31",
+            "0xff000000"
+          ],
+          [
+            25,
+            0,
+            "0xff0b0c31",
+            "0xff000000"
+          ],
+          [
+            28,
+            0,
+            "0xff0b0c31",
+            "0xff000000"
+          ],
+          [
+            29,
+            0,
+            "0xff0b0c31",
+            "0xff000000"
+          ],
+          [
+            32,
+            0,
+            "0xff0b0c31",
+            "0xff000000"
+          ],
+          [
+            33,
+            0,
+            "0xff0b0c31",
+            "0xff000000"
+          ],
+          [
+            42,
+            0,
+            "0xff000000",
+            "0xffe10e3c"
+          ],
+          [
+            43,
+            0,
+            "0xfff0b932",
+            "0xffe10e3c"
+          ],
+          [
+            44,
+            0,
+            "0xfff4402a",
+            "0xfff0b932"
+          ],
+          [
+            46,
+            0,
+            "0xffffd95a",
+            "0xfff0b932"
+          ],
+          [
+            47,
+            0,
+            "0xfff47140",
+            "0xfff0b932"
+          ],
+          [
+            49,
+            0,
+            "0xfff4402a",
+            "0xfff0b932"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "NeedleBloom_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/NeedleBloom_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 4,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1133,
+        "matchRatio": 0.723389,
+        "maxChannelDelta": 232,
+        "rmse": 34.6093,
+        "ssim": 0.653435,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff110f4e->0xff2e4ba3",
+            "count": 645
+          },
+          {
+            "pair": "0xff110f4e->0xff008bd6",
+            "count": 208
+          },
+          {
+            "pair": "0xff2e4ba3->0xff110f4e",
+            "count": 138
+          },
+          {
+            "pair": "0xff2e4ba3->0xff008bd6",
+            "count": 39
+          },
+          {
+            "pair": "0xff008bd6->0xff2e4ba3",
+            "count": 16
+          },
+          {
+            "pair": "0xff110f4e->0xff687fa3",
+            "count": 14
+          }
+        ],
+        "samplePixels": [
+          [
+            3,
+            0,
+            "0xff2e4ba3",
+            "0xff110f4e"
+          ],
+          [
+            4,
+            0,
+            "0xff2e4ba3",
+            "0xff110f4e"
+          ],
+          [
+            7,
+            0,
+            "0xff2e4ba3",
+            "0xff110f4e"
+          ],
+          [
+            9,
+            0,
+            "0xff2e4ba3",
+            "0xff110f4e"
+          ],
+          [
+            39,
+            0,
+            "0xff2e4ba3",
+            "0xff110f4e"
+          ],
+          [
+            40,
+            0,
+            "0xff89b5b1",
+            "0xff008bd6"
+          ],
+          [
+            41,
+            0,
+            "0xff008bd6",
+            "0xff110f4e"
+          ],
+          [
+            42,
+            0,
+            "0xff687fa3",
+            "0xff110f4e"
+          ],
+          [
+            44,
+            0,
+            "0xff2e4ba3",
+            "0xff110f4e"
+          ],
+          [
+            54,
+            0,
+            "0xff2e4ba3",
+            "0xff110f4e"
+          ],
+          [
+            55,
+            0,
+            "0xff008bd6",
+            "0xff110f4e"
+          ],
+          [
+            56,
+            0,
+            "0xff2e4ba3",
+            "0xff110f4e"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Flame-Path_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Flame-Path_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 2,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 513,
+        "matchRatio": 0.874756,
+        "maxChannelDelta": 230,
+        "rmse": 31.603,
+        "ssim": 0.781574,
+        "bbox": [
+          12,
+          9,
+          51,
+          56
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff181425->0xffa22633",
+            "count": 110
+          },
+          {
+            "pair": "0xffe43b44->0xff181425",
+            "count": 88
+          },
+          {
+            "pair": "0xffa22633->0xff181425",
+            "count": 73
+          },
+          {
+            "pair": "0xff181425->0xffe43b44",
+            "count": 72
+          },
+          {
+            "pair": "0xfff77622->0xff181425",
+            "count": 32
+          },
+          {
+            "pair": "0xfffee761->0xfffeae34",
+            "count": 21
+          }
+        ],
+        "samplePixels": [
+          [
+            35,
+            9,
+            "0xffa22633",
+            "0xff181425"
+          ],
+          [
+            37,
+            10,
+            "0xff181425",
+            "0xffa22633"
+          ],
+          [
+            38,
+            10,
+            "0xffa22633",
+            "0xff181425"
+          ],
+          [
+            30,
+            11,
+            "0xff181425",
+            "0xffa22633"
+          ],
+          [
+            31,
+            11,
+            "0xffa22633",
+            "0xff181425"
+          ],
+          [
+            33,
+            12,
+            "0xff181425",
+            "0xffa22633"
+          ],
+          [
+            29,
+            13,
+            "0xff181425",
+            "0xffa22633"
+          ],
+          [
+            30,
+            13,
+            "0xffa22633",
+            "0xff181425"
+          ],
+          [
+            29,
+            14,
+            "0xff181425",
+            "0xffa22633"
+          ],
+          [
+            30,
+            14,
+            "0xffa22633",
+            "0xff181425"
+          ],
+          [
+            32,
+            14,
+            "0xff181425",
+            "0xffa22633"
+          ],
+          [
+            34,
+            14,
+            "0xffa22633",
+            "0xff181425"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Night-Star_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Night-Star_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 11,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1005,
+        "matchRatio": 0.754639,
+        "maxChannelDelta": 214,
+        "rmse": 31.2633,
+        "ssim": 0.69288,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff73bed3->0xff4f8fba",
+            "count": 84
+          },
+          {
+            "pair": "0xff3c5e8b->0xff253a5e",
+            "count": 81
+          },
+          {
+            "pair": "0xffa4dddb->0xff73bed3",
+            "count": 76
+          },
+          {
+            "pair": "0xff4f8fba->0xff73bed3",
+            "count": 59
+          },
+          {
+            "pair": "0xff151d28->0xff4f8fba",
+            "count": 54
+          },
+          {
+            "pair": "0xff151d28->0xffa4dddb",
+            "count": 49
+          }
+        ],
+        "samplePixels": [
+          [
+            34,
+            0,
+            "0xff172038",
+            "0xff202e37"
+          ],
+          [
+            35,
+            0,
+            "0xff202e37",
+            "0xff172038"
+          ],
+          [
+            36,
+            0,
+            "0xff253a5e",
+            "0xff172038"
+          ],
+          [
+            37,
+            0,
+            "0xff253a5e",
+            "0xff172038"
+          ],
+          [
+            39,
+            0,
+            "0xff253a5e",
+            "0xff202e37"
+          ],
+          [
+            40,
+            0,
+            "0xff253a5e",
+            "0xff202e37"
+          ],
+          [
+            42,
+            0,
+            "0xff253a5e",
+            "0xff3c5e8b"
+          ],
+          [
+            43,
+            0,
+            "0xff253a5e",
+            "0xff577277"
+          ],
+          [
+            44,
+            0,
+            "0xff253a5e",
+            "0xff577277"
+          ],
+          [
+            47,
+            0,
+            "0xff253a5e",
+            "0xff577277"
+          ],
+          [
+            48,
+            0,
+            "0xff253a5e",
+            "0xff577277"
+          ],
+          [
+            50,
+            0,
+            "0xff394a50",
+            "0xff253a5e"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Valley_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Valley_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 17,
+        "expectedDim": [
+          80,
+          64
+        ],
+        "actualDim": [
+          80,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 5120,
+        "mismatchPixels": 1925,
+        "matchRatio": 0.624023,
+        "maxChannelDelta": 232,
+        "rmse": 30.0677,
+        "ssim": 0.768136,
+        "bbox": [
+          0,
+          0,
+          79,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff733e39->0xffb86f50",
+            "count": 162
+          },
+          {
+            "pair": "0xffead4aa->0xffe8b796",
+            "count": 121
+          },
+          {
+            "pair": "0xffb86f50->0xffc28569",
+            "count": 96
+          },
+          {
+            "pair": "0xffe8b796->0xffead4aa",
+            "count": 91
+          },
+          {
+            "pair": "0xffe8b796->0xffe4a672",
+            "count": 82
+          },
+          {
+            "pair": "0xffe4a672->0xffe8b796",
+            "count": 64
+          }
+        ],
+        "samplePixels": [
+          [
+            28,
+            0,
+            "0xffb86f50",
+            "0xff733e39"
+          ],
+          [
+            29,
+            0,
+            "0xffb86f50",
+            "0xff733e39"
+          ],
+          [
+            30,
+            0,
+            "0xffb86f50",
+            "0xff733e39"
+          ],
+          [
+            31,
+            0,
+            "0xffb86f50",
+            "0xff733e39"
+          ],
+          [
+            33,
+            0,
+            "0xffb86f50",
+            "0xff733e39"
+          ],
+          [
+            34,
+            0,
+            "0xff733e39",
+            "0xff3e2731"
+          ],
+          [
+            36,
+            0,
+            "0xff181425",
+            "0xff733e39"
+          ],
+          [
+            37,
+            0,
+            "0xff3e2731",
+            "0xff733e39"
+          ],
+          [
+            38,
+            0,
+            "0xff3e2731",
+            "0xff733e39"
+          ],
+          [
+            39,
+            0,
+            "0xff3e2731",
+            "0xff733e39"
+          ],
+          [
+            40,
+            0,
+            "0xff3e2731",
+            "0xff733e39"
+          ],
+          [
+            41,
+            0,
+            "0xff3e2731",
+            "0xff733e39"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Phoenix-Feather_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Phoenix-Feather_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 10,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1284,
+        "matchRatio": 0.686523,
+        "maxChannelDelta": 184,
+        "rmse": 27.9021,
+        "ssim": 0.757699,
+        "bbox": [
+          7,
+          0,
+          58,
+          60
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff413459->0xff4a485a",
+            "count": 221
+          },
+          {
+            "pair": "0xff372b45->0xff4a485a",
+            "count": 182
+          },
+          {
+            "pair": "0xff4a485a->0xff902e37",
+            "count": 124
+          },
+          {
+            "pair": "0xff372b45->0xff902e37",
+            "count": 122
+          },
+          {
+            "pair": "0xff413459->0xff902e37",
+            "count": 119
+          },
+          {
+            "pair": "0xff4a485a->0xffc34d37",
+            "count": 85
+          }
+        ],
+        "samplePixels": [
+          [
+            32,
+            0,
+            "0xff4a485a",
+            "0xff372b45"
+          ],
+          [
+            33,
+            0,
+            "0xff4a485a",
+            "0xff372b45"
+          ],
+          [
+            34,
+            0,
+            "0xff4a485a",
+            "0xff372b45"
+          ],
+          [
+            39,
+            0,
+            "0xff4a485a",
+            "0xff372b45"
+          ],
+          [
+            40,
+            0,
+            "0xff4a485a",
+            "0xff372b45"
+          ],
+          [
+            26,
+            1,
+            "0xff4a485a",
+            "0xff372b45"
+          ],
+          [
+            27,
+            1,
+            "0xff4a485a",
+            "0xff372b45"
+          ],
+          [
+            29,
+            1,
+            "0xff4a485a",
+            "0xff372b45"
+          ],
+          [
+            30,
+            1,
+            "0xff4a485a",
+            "0xff372b45"
+          ],
+          [
+            31,
+            1,
+            "0xff902e37",
+            "0xff372b45"
+          ],
+          [
+            32,
+            1,
+            "0xff902e37",
+            "0xff372b45"
+          ],
+          [
+            33,
+            1,
+            "0xff4a485a",
+            "0xff372b45"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Road-Tile_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Road-Tile_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 14,
+        "expectedDim": [
+          128,
+          128
+        ],
+        "actualDim": [
+          128,
+          128
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 16384,
+        "mismatchPixels": 5227,
+        "matchRatio": 0.680969,
+        "maxChannelDelta": 235,
+        "rmse": 25.6517,
+        "ssim": 0.778274,
+        "bbox": [
+          0,
+          0,
+          127,
+          127
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff193c3e->0xff265c42",
+            "count": 507
+          },
+          {
+            "pair": "0xff181425->0xff193c3e",
+            "count": 414
+          },
+          {
+            "pair": "0xff265c42->0xff3e8948",
+            "count": 303
+          },
+          {
+            "pair": "0xff181425->0xff262b44",
+            "count": 298
+          },
+          {
+            "pair": "0xff181425->0xff265c42",
+            "count": 277
+          },
+          {
+            "pair": "0xff193c3e->0xff3e8948",
+            "count": 258
+          }
+        ],
+        "samplePixels": [
+          [
+            1,
+            0,
+            "0xff265c42",
+            "0xff181425"
+          ],
+          [
+            2,
+            0,
+            "0xff193c3e",
+            "0xff3e2731"
+          ],
+          [
+            14,
+            0,
+            "0xff265c42",
+            "0xff3e2731"
+          ],
+          [
+            24,
+            0,
+            "0xff181425",
+            "0xff3e2731"
+          ],
+          [
+            28,
+            0,
+            "0xff181425",
+            "0xff3e2731"
+          ],
+          [
+            36,
+            0,
+            "0xff181425",
+            "0xff3e2731"
+          ],
+          [
+            38,
+            0,
+            "0xff265c42",
+            "0xff3e2731"
+          ],
+          [
+            39,
+            0,
+            "0xff193c3e",
+            "0xff3e2731"
+          ],
+          [
+            42,
+            0,
+            "0xff265c42",
+            "0xff3e2731"
+          ],
+          [
+            45,
+            0,
+            "0xff265c42",
+            "0xff3e2731"
+          ],
+          [
+            48,
+            0,
+            "0xff265c42",
+            "0xff181425"
+          ],
+          [
+            49,
+            0,
+            "0xff265c42",
+            "0xff181425"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Paper-Lantern_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Paper-Lantern_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 14,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1358,
+        "matchRatio": 0.668457,
+        "maxChannelDelta": 229,
+        "rmse": 25.0329,
+        "ssim": 0.777357,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff0b0c31->0xff3a0737",
+            "count": 416
+          },
+          {
+            "pair": "0xff3a0737->0xff0b0c31",
+            "count": 170
+          },
+          {
+            "pair": "0xfff0b932->0xfff47140",
+            "count": 88
+          },
+          {
+            "pair": "0xfff47140->0xfff0b932",
+            "count": 85
+          },
+          {
+            "pair": "0xfff47140->0xfff4402a",
+            "count": 69
+          },
+          {
+            "pair": "0xfff4402a->0xfff47140",
+            "count": 63
+          }
+        ],
+        "samplePixels": [
+          [
+            5,
+            0,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            6,
+            0,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            25,
+            0,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            8,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            9,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            10,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            11,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            12,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            13,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            14,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            15,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            16,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Pie_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Pie_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 9,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 588,
+        "matchRatio": 0.856445,
+        "maxChannelDelta": 210,
+        "rmse": 24.0649,
+        "ssim": 0.864277,
+        "bbox": [
+          2,
+          0,
+          62,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffead4aa->0xffe4a672",
+            "count": 40
+          },
+          {
+            "pair": "0xffe4a672->0xffc28569",
+            "count": 40
+          },
+          {
+            "pair": "0xffe4a672->0xff181425",
+            "count": 40
+          },
+          {
+            "pair": "0xffb86f50->0xffc28569",
+            "count": 38
+          },
+          {
+            "pair": "0xff733e39->0xffb86f50",
+            "count": 36
+          },
+          {
+            "pair": "0xffc28569->0xffe4a672",
+            "count": 34
+          }
+        ],
+        "samplePixels": [
+          [
+            15,
+            0,
+            "0xff3e2731",
+            "0xff181425"
+          ],
+          [
+            14,
+            1,
+            "0xff3e2731",
+            "0xff181425"
+          ],
+          [
+            13,
+            2,
+            "0xff3e2731",
+            "0xff181425"
+          ],
+          [
+            21,
+            2,
+            "0xff3e2731",
+            "0xff733e39"
+          ],
+          [
+            50,
+            2,
+            "0xff3e2731",
+            "0xff181425"
+          ],
+          [
+            12,
+            3,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            40,
+            3,
+            "0xff3e2731",
+            "0xff733e39"
+          ],
+          [
+            51,
+            3,
+            "0xff733e39",
+            "0xff262b44"
+          ],
+          [
+            18,
+            4,
+            "0xff181425",
+            "0xff733e39"
+          ],
+          [
+            19,
+            4,
+            "0xff733e39",
+            "0xff181425"
+          ],
+          [
+            20,
+            4,
+            "0xff181425",
+            "0xff3e2731"
+          ],
+          [
+            42,
+            4,
+            "0xff3e2731",
+            "0xff733e39"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Vegas_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Vegas_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 8,
+        "expectedDim": [
+          128,
+          128
+        ],
+        "actualDim": [
+          128,
+          128
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 16384,
+        "mismatchPixels": 885,
+        "matchRatio": 0.945984,
+        "maxChannelDelta": 241,
+        "rmse": 23.2661,
+        "ssim": 0.942849,
+        "bbox": [
+          26,
+          6,
+          102,
+          84
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffd4eceb->0xffb72d61",
+            "count": 101
+          },
+          {
+            "pair": "0xfffaffff->0xffa70e62",
+            "count": 86
+          },
+          {
+            "pair": "0xffc52a91->0xffa70e62",
+            "count": 79
+          },
+          {
+            "pair": "0xfffaffff->0xff2357d5",
+            "count": 51
+          },
+          {
+            "pair": "0xfffaffff->0xffb72d61",
+            "count": 45
+          },
+          {
+            "pair": "0xfffaffff->0xffc52a91",
+            "count": 41
+          }
+        ],
+        "samplePixels": [
+          [
+            42,
+            6,
+            "0xff0b0c31",
+            "0xff3a0737"
+          ],
+          [
+            41,
+            7,
+            "0xff0b0c31",
+            "0xff3a0737"
+          ],
+          [
+            40,
+            9,
+            "0xff0b0c31",
+            "0xff3a0737"
+          ],
+          [
+            42,
+            10,
+            "0xff630f4f",
+            "0xffb72d61"
+          ],
+          [
+            38,
+            16,
+            "0xffa70e62",
+            "0xffb72d61"
+          ],
+          [
+            42,
+            17,
+            "0xfff47140",
+            "0xfff4402a"
+          ],
+          [
+            41,
+            18,
+            "0xffe10e3c",
+            "0xffb72d61"
+          ],
+          [
+            41,
+            19,
+            "0xffe10e3c",
+            "0xffb72d61"
+          ],
+          [
+            50,
+            19,
+            "0xff7e1950",
+            "0xffa70e62"
+          ],
+          [
+            38,
+            20,
+            "0xffb72d61",
+            "0xffa70e62"
+          ],
+          [
+            39,
+            20,
+            "0xffe10e3c",
+            "0xffb72d61"
+          ],
+          [
+            40,
+            20,
+            "0xffe10e3c",
+            "0xffb72d61"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "DNA_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/DNA_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 24,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 585,
+        "matchRatio": 0.857178,
+        "maxChannelDelta": 213,
+        "rmse": 22.3961,
+        "ssim": 0.834901,
+        "bbox": [
+          1,
+          2,
+          62,
+          62
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff1c2638->0xff23495d",
+            "count": 221
+          },
+          {
+            "pair": "0xff23495d->0xff1c2638",
+            "count": 182
+          },
+          {
+            "pair": "0xff1c2638->0xffdaf2e9",
+            "count": 24
+          },
+          {
+            "pair": "0xff1c2638->0xff39707a",
+            "count": 20
+          },
+          {
+            "pair": "0xff1c2638->0xff95e0cc",
+            "count": 16
+          },
+          {
+            "pair": "0xff1c2638->0xff9b222b",
+            "count": 15
+          }
+        ],
+        "samplePixels": [
+          [
+            42,
+            2,
+            "0xff23495d",
+            "0xff1c2638"
+          ],
+          [
+            48,
+            2,
+            "0xff23495d",
+            "0xff1c2638"
+          ],
+          [
+            49,
+            2,
+            "0xff23495d",
+            "0xff1c2638"
+          ],
+          [
+            50,
+            2,
+            "0xff23495d",
+            "0xff1c2638"
+          ],
+          [
+            48,
+            3,
+            "0xff23495d",
+            "0xff1c2638"
+          ],
+          [
+            49,
+            3,
+            "0xff23495d",
+            "0xff1c2638"
+          ],
+          [
+            48,
+            4,
+            "0xff23495d",
+            "0xff1c2638"
+          ],
+          [
+            49,
+            4,
+            "0xff23495d",
+            "0xff1c2638"
+          ],
+          [
+            26,
+            5,
+            "0xff1c2638",
+            "0xff23495d"
+          ],
+          [
+            45,
+            5,
+            "0xff1c2638",
+            "0xff23495d"
+          ],
+          [
+            46,
+            5,
+            "0xff1c2638",
+            "0xff23495d"
+          ],
+          [
+            49,
+            5,
+            "0xff23495d",
+            "0xff1c2638"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Viking_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Viking_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 16,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 628,
+        "matchRatio": 0.84668,
+        "maxChannelDelta": 235,
+        "rmse": 21.2392,
+        "ssim": 0.85746,
+        "bbox": [
+          2,
+          7,
+          62,
+          61
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff181425->0xff262b44",
+            "count": 155
+          },
+          {
+            "pair": "0xff262b44->0xff181425",
+            "count": 130
+          },
+          {
+            "pair": "0xff5a6988->0xff3a4466",
+            "count": 26
+          },
+          {
+            "pair": "0xff3a4466->0xff262b44",
+            "count": 23
+          },
+          {
+            "pair": "0xff181425->0xffb86f50",
+            "count": 18
+          },
+          {
+            "pair": "0xff3e2731->0xff181425",
+            "count": 16
+          }
+        ],
+        "samplePixels": [
+          [
+            4,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            5,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            6,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            7,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            8,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            9,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            10,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            11,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            12,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            13,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            14,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ],
+          [
+            15,
+            7,
+            "0xff181425",
+            "0xff262b44"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Pudding_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Pudding_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 14,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 394,
+        "matchRatio": 0.903809,
+        "maxChannelDelta": 216,
+        "rmse": 18.35,
+        "ssim": 0.889787,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff5a6988->0xff8b9bb4",
+            "count": 90
+          },
+          {
+            "pair": "0xffffffff->0xffc0cbdc",
+            "count": 35
+          },
+          {
+            "pair": "0xff8b9bb4->0xff5a6988",
+            "count": 32
+          },
+          {
+            "pair": "0xffc0cbdc->0xff8b9bb4",
+            "count": 22
+          },
+          {
+            "pair": "0xfff77622->0xffe43b44",
+            "count": 21
+          },
+          {
+            "pair": "0xff3a4466->0xff8b9bb4",
+            "count": 16
+          }
+        ],
+        "samplePixels": [
+          [
+            11,
+            0,
+            "0xff5a6988",
+            "0xff3a4466"
+          ],
+          [
+            12,
+            0,
+            "0xff5a6988",
+            "0xff3a4466"
+          ],
+          [
+            13,
+            0,
+            "0xff5a6988",
+            "0xff3a4466"
+          ],
+          [
+            14,
+            0,
+            "0xff5a6988",
+            "0xff3a4466"
+          ],
+          [
+            15,
+            0,
+            "0xff5a6988",
+            "0xff3a4466"
+          ],
+          [
+            16,
+            0,
+            "0xff5a6988",
+            "0xff3a4466"
+          ],
+          [
+            17,
+            0,
+            "0xff8b9bb4",
+            "0xff3a4466"
+          ],
+          [
+            18,
+            0,
+            "0xff8b9bb4",
+            "0xff3a4466"
+          ],
+          [
+            19,
+            0,
+            "0xff8b9bb4",
+            "0xff3a4466"
+          ],
+          [
+            20,
+            0,
+            "0xff8b9bb4",
+            "0xff3a4466"
+          ],
+          [
+            10,
+            1,
+            "0xff8b9bb4",
+            "0xff3a4466"
+          ],
+          [
+            11,
+            1,
+            "0xff8b9bb4",
+            "0xff3a4466"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "CDs_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "WARN_STOCHASTIC_HIGH_DRIFT",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/CDs_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 6,
+        "expectedDim": [
+          128,
+          128
+        ],
+        "actualDim": [
+          128,
+          128
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 16384,
+        "mismatchPixels": 5612,
+        "matchRatio": 0.657471,
+        "maxChannelDelta": 216,
+        "rmse": 17.3298,
+        "ssim": 0.962119,
+        "bbox": [
+          0,
+          0,
+          127,
+          127
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff0c0d31->0xff0c0d32",
+            "count": 49
+          },
+          {
+            "pair": "0xff0b0c31->0xff0c0d31",
+            "count": 45
+          },
+          {
+            "pair": "0xff0c0d32->0xff0d0e32",
+            "count": 25
+          },
+          {
+            "pair": "0xff0f1034->0xff0f1033",
+            "count": 24
+          },
+          {
+            "pair": "0xff0d0d32->0xff0d0e32",
+            "count": 23
+          },
+          {
+            "pair": "0xff0c0c31->0xff0c0d31",
+            "count": 21
+          }
+        ],
+        "samplePixels": [
+          [
+            39,
+            0,
+            "0xff0c0d31",
+            "0xff0b0c31"
+          ],
+          [
+            41,
+            0,
+            "0xff0c0d32",
+            "0xff0c0d31"
+          ],
+          [
+            42,
+            0,
+            "0xff0d0d32",
+            "0xff0c0d32"
+          ],
+          [
+            44,
+            0,
+            "0xff0e0f32",
+            "0xff0e0e32"
+          ],
+          [
+            45,
+            0,
+            "0xff0f0f33",
+            "0xff0e0f32"
+          ],
+          [
+            46,
+            0,
+            "0xff3e0b39",
+            "0xff3e0a38"
+          ],
+          [
+            47,
+            0,
+            "0xff3f0c39",
+            "0xff3e0b39"
+          ],
+          [
+            48,
+            0,
+            "0xff3f0c3a",
+            "0xff3f0b39"
+          ],
+          [
+            49,
+            0,
+            "0xff400d3a",
+            "0xff3f0c39"
+          ],
+          [
+            50,
+            0,
+            "0xff410d3a",
+            "0xff400c39"
+          ],
+          [
+            51,
+            0,
+            "0xff410e3a",
+            "0xff400c3a"
+          ],
+          [
+            52,
+            0,
+            "0xff410e3a",
+            "0xff400d3a"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Mushroom_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Mushroom_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 12,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 340,
+        "matchRatio": 0.916992,
+        "maxChannelDelta": 255,
+        "rmse": 15.0599,
+        "ssim": 0.92603,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff262b44->0xff181425",
+            "count": 59
+          },
+          {
+            "pair": "0xff3a4466->0xff5a6988",
+            "count": 39
+          },
+          {
+            "pair": "0xff5a6988->0xff3a4466",
+            "count": 38
+          },
+          {
+            "pair": "0xfff6757a->0xffe43b44",
+            "count": 31
+          },
+          {
+            "pair": "0xff3a4466->0xff262b44",
+            "count": 27
+          },
+          {
+            "pair": "0xff262b44->0xff3a4466",
+            "count": 13
+          }
+        ],
+        "samplePixels": [
+          [
+            27,
+            0,
+            "0xff8b9bb4",
+            "0xffc0cbdc"
+          ],
+          [
+            36,
+            0,
+            "0xff8b9bb4",
+            "0xffc0cbdc"
+          ],
+          [
+            63,
+            0,
+            "0xff181425",
+            "0xffffffff"
+          ],
+          [
+            46,
+            1,
+            "0xff5a6988",
+            "0xff8b9bb4"
+          ],
+          [
+            47,
+            1,
+            "0xff5a6988",
+            "0xff8b9bb4"
+          ],
+          [
+            1,
+            3,
+            "0xffffffff",
+            "0xffc0cbdc"
+          ],
+          [
+            5,
+            3,
+            "0xff5a6988",
+            "0xff8b9bb4"
+          ],
+          [
+            22,
+            3,
+            "0xff5a6988",
+            "0xff8b9bb4"
+          ],
+          [
+            29,
+            3,
+            "0xff5a6988",
+            "0xffffffff"
+          ],
+          [
+            58,
+            3,
+            "0xff8b9bb4",
+            "0xff5a6988"
+          ],
+          [
+            23,
+            4,
+            "0xff8b9bb4",
+            "0xff5a6988"
+          ],
+          [
+            57,
+            4,
+            "0xff8b9bb4",
+            "0xff5a6988"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Old-Car_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Old-Car_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 9,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 584,
+        "matchRatio": 0.857422,
+        "maxChannelDelta": 110,
+        "rmse": 14.4093,
+        "ssim": 0.940953,
+        "bbox": [
+          0,
+          0,
+          63,
+          46
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff9ec6bf->0xffd4eceb",
+            "count": 184
+          },
+          {
+            "pair": "0xffd4eceb->0xff9ec6bf",
+            "count": 89
+          },
+          {
+            "pair": "0xfffaffff->0xffd4eceb",
+            "count": 70
+          },
+          {
+            "pair": "0xff2e337e->0xff455894",
+            "count": 45
+          },
+          {
+            "pair": "0xff3a0737->0xff2e337e",
+            "count": 32
+          },
+          {
+            "pair": "0xff0b0c31->0xff2e337e",
+            "count": 30
+          }
+        ],
+        "samplePixels": [
+          [
+            3,
+            0,
+            "0xff5892be",
+            "0xff455894"
+          ],
+          [
+            4,
+            0,
+            "0xff5892be",
+            "0xff455894"
+          ],
+          [
+            5,
+            0,
+            "0xff5892be",
+            "0xff455894"
+          ],
+          [
+            13,
+            0,
+            "0xff5892be",
+            "0xff9ec6bf"
+          ],
+          [
+            14,
+            0,
+            "0xff5892be",
+            "0xff9ec6bf"
+          ],
+          [
+            15,
+            0,
+            "0xff5892be",
+            "0xff9ec6bf"
+          ],
+          [
+            16,
+            0,
+            "0xff5892be",
+            "0xff9ec6bf"
+          ],
+          [
+            17,
+            0,
+            "0xff5892be",
+            "0xff9ec6bf"
+          ],
+          [
+            18,
+            0,
+            "0xff5892be",
+            "0xff9ec6bf"
+          ],
+          [
+            21,
+            0,
+            "0xff5892be",
+            "0xff9ec6bf"
+          ],
+          [
+            26,
+            0,
+            "0xff9ec6bf",
+            "0xff5892be"
+          ],
+          [
+            28,
+            0,
+            "0xff9ec6bf",
+            "0xff5892be"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Monopteros_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Monopteros_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 6,
+        "expectedDim": [
+          64,
+          80
+        ],
+        "actualDim": [
+          64,
+          80
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 5120,
+        "mismatchPixels": 309,
+        "matchRatio": 0.939648,
+        "maxChannelDelta": 204,
+        "rmse": 12.806,
+        "ssim": 0.93462,
+        "bbox": [
+          0,
+          17,
+          63,
+          79
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff372b45->0xff413459",
+            "count": 176
+          },
+          {
+            "pair": "0xfff5f7c3->0xff413459",
+            "count": 25
+          },
+          {
+            "pair": "0xffc34d37->0xffe27330",
+            "count": 21
+          },
+          {
+            "pair": "0xffe27330->0xffbfaa6c",
+            "count": 20
+          },
+          {
+            "pair": "0xff902e37->0xffc34d37",
+            "count": 10
+          },
+          {
+            "pair": "0xffc34d37->0xffefa955",
+            "count": 10
+          }
+        ],
+        "samplePixels": [
+          [
+            16,
+            17,
+            "0xff458ad5",
+            "0xff415394"
+          ],
+          [
+            44,
+            19,
+            "0xff415394",
+            "0xff458ad5"
+          ],
+          [
+            32,
+            22,
+            "0xff74e7dc",
+            "0xff458ad5"
+          ],
+          [
+            21,
+            25,
+            "0xff458ad5",
+            "0xff74e7dc"
+          ],
+          [
+            50,
+            25,
+            "0xff415394",
+            "0xff458ad5"
+          ],
+          [
+            13,
+            33,
+            "0xfff9de88",
+            "0xfff5f7c3"
+          ],
+          [
+            15,
+            37,
+            "0xffefa955",
+            "0xffe27330"
+          ],
+          [
+            17,
+            37,
+            "0xffbfaa6c",
+            "0xffc34d37"
+          ],
+          [
+            42,
+            38,
+            "0xff4a485a",
+            "0xff902e37"
+          ],
+          [
+            43,
+            38,
+            "0xff4a485a",
+            "0xff902e37"
+          ],
+          [
+            17,
+            39,
+            "0xfff9de88",
+            "0xffefa955"
+          ],
+          [
+            26,
+            39,
+            "0xff5e7b5f",
+            "0xff902e37"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Lotuses_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Lotuses_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 8,
+        "expectedDim": [
+          128,
+          128
+        ],
+        "actualDim": [
+          128,
+          128
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 16384,
+        "mismatchPixels": 191,
+        "matchRatio": 0.988342,
+        "maxChannelDelta": 255,
+        "rmse": 12.0476,
+        "ssim": 0.985309,
+        "bbox": [
+          0,
+          1,
+          127,
+          127
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0x00000000->0xff23213d",
+            "count": 80
+          },
+          {
+            "pair": "0xff23213d->0x00000000",
+            "count": 40
+          },
+          {
+            "pair": "0xff5c3841->0xff23213d",
+            "count": 16
+          },
+          {
+            "pair": "0xff23213d->0xff5c3841",
+            "count": 9
+          },
+          {
+            "pair": "0xff23213d->0xff376129",
+            "count": 5
+          },
+          {
+            "pair": "0xff23213d->0xff22636b",
+            "count": 5
+          }
+        ],
+        "samplePixels": [
+          [
+            49,
+            1,
+            "0xff376129",
+            "0xff23213d"
+          ],
+          [
+            48,
+            3,
+            "0xff57546f",
+            "0xff5c3841"
+          ],
+          [
+            109,
+            4,
+            "0xff5c3841",
+            "0xff23213d"
+          ],
+          [
+            37,
+            5,
+            "0xff5c3841",
+            "0xff23213d"
+          ],
+          [
+            38,
+            6,
+            "0xff57546f",
+            "0xff5c3841"
+          ],
+          [
+            44,
+            6,
+            "0xff23213d",
+            "0x00000000"
+          ],
+          [
+            120,
+            6,
+            "0xff57546f",
+            "0xff5c3841"
+          ],
+          [
+            127,
+            6,
+            "0xff23213d",
+            "0x00000000"
+          ],
+          [
+            122,
+            8,
+            "0x00000000",
+            "0xff23213d"
+          ],
+          [
+            0,
+            9,
+            "0x00000000",
+            "0xff23213d"
+          ],
+          [
+            19,
+            9,
+            "0xff633662",
+            "0xff5c3841"
+          ],
+          [
+            44,
+            9,
+            "0xff23213d",
+            "0xff5c3841"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Ancient-Arch_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Ancient-Arch_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 10,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 225,
+        "matchRatio": 0.945068,
+        "maxChannelDelta": 160,
+        "rmse": 11.1174,
+        "ssim": 0.951752,
+        "bbox": [
+          4,
+          8,
+          59,
+          62
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff181425->0xff3e8948",
+            "count": 34
+          },
+          {
+            "pair": "0xff3e8948->0xff181425",
+            "count": 22
+          },
+          {
+            "pair": "0xff181425->0xff265c42",
+            "count": 21
+          },
+          {
+            "pair": "0xff265c42->0xff181425",
+            "count": 20
+          },
+          {
+            "pair": "0xff733e39->0xff3e2731",
+            "count": 16
+          },
+          {
+            "pair": "0xff733e39->0xffb86f50",
+            "count": 11
+          }
+        ],
+        "samplePixels": [
+          [
+            37,
+            8,
+            "0xff733e39",
+            "0xffb86f50"
+          ],
+          [
+            25,
+            9,
+            "0xff265c42",
+            "0xff181425"
+          ],
+          [
+            24,
+            10,
+            "0xff265c42",
+            "0xff181425"
+          ],
+          [
+            38,
+            10,
+            "0xff3e2731",
+            "0xff3e8948"
+          ],
+          [
+            24,
+            11,
+            "0xff181425",
+            "0xff265c42"
+          ],
+          [
+            25,
+            11,
+            "0xff265c42",
+            "0xff733e39"
+          ],
+          [
+            39,
+            11,
+            "0xff3e2731",
+            "0xff733e39"
+          ],
+          [
+            42,
+            11,
+            "0xff181425",
+            "0xff265c42"
+          ],
+          [
+            44,
+            11,
+            "0xff733e39",
+            "0xffb86f50"
+          ],
+          [
+            21,
+            12,
+            "0xff733e39",
+            "0xff3e2731"
+          ],
+          [
+            25,
+            12,
+            "0xff265c42",
+            "0xff733e39"
+          ],
+          [
+            42,
+            12,
+            "0xff181425",
+            "0xff265c42"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Pillow_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Pillow_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 29,
+        "expectedDim": [
+          80,
+          80
+        ],
+        "actualDim": [
+          80,
+          80
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 6400,
+        "mismatchPixels": 795,
+        "matchRatio": 0.875781,
+        "maxChannelDelta": 163,
+        "rmse": 10.9788,
+        "ssim": 0.943653,
+        "bbox": [
+          13,
+          11,
+          68,
+          73
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffae2334->0xffb33831",
+            "count": 72
+          },
+          {
+            "pair": "0xfffdcbb0->0xfffca790",
+            "count": 69
+          },
+          {
+            "pair": "0xfff04f78->0xfff68181",
+            "count": 42
+          },
+          {
+            "pair": "0xffed8099->0xfffca790",
+            "count": 37
+          },
+          {
+            "pair": "0xfff68181->0xfffca790",
+            "count": 34
+          },
+          {
+            "pair": "0xfffca790->0xfff68181",
+            "count": 32
+          }
+        ],
+        "samplePixels": [
+          [
+            38,
+            11,
+            "0xffb33831",
+            "0xffae2334"
+          ],
+          [
+            39,
+            11,
+            "0xffb33831",
+            "0xffae2334"
+          ],
+          [
+            40,
+            11,
+            "0xffea4f36",
+            "0xffc32454"
+          ],
+          [
+            41,
+            11,
+            "0xffea4f36",
+            "0xfff04f78"
+          ],
+          [
+            38,
+            12,
+            "0xff9e4539",
+            "0xffae2334"
+          ],
+          [
+            39,
+            12,
+            "0xffb33831",
+            "0xffae2334"
+          ],
+          [
+            40,
+            12,
+            "0xffed8099",
+            "0xffe83b3b"
+          ],
+          [
+            41,
+            12,
+            "0xfff68181",
+            "0xfff04f78"
+          ],
+          [
+            36,
+            13,
+            "0xffb33831",
+            "0xff6e2727"
+          ],
+          [
+            37,
+            13,
+            "0xff9e4539",
+            "0xffb33831"
+          ],
+          [
+            38,
+            13,
+            "0xffb33831",
+            "0xffae2334"
+          ],
+          [
+            39,
+            13,
+            "0xffb33831",
+            "0xffae2334"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Jaipur-Stepwell_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Jaipur-Stepwell_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 7,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 461,
+        "matchRatio": 0.887451,
+        "maxChannelDelta": 110,
+        "rmse": 10.9637,
+        "ssim": 0.949385,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xffe27330->0xffefa955",
+            "count": 119
+          },
+          {
+            "pair": "0xffc34d37->0xffe27330",
+            "count": 70
+          },
+          {
+            "pair": "0xffefa955->0xffe27330",
+            "count": 59
+          },
+          {
+            "pair": "0xfff9de88->0xffefa955",
+            "count": 52
+          },
+          {
+            "pair": "0xffefa955->0xfff9de88",
+            "count": 38
+          },
+          {
+            "pair": "0xfff9de88->0xfff5f7c3",
+            "count": 33
+          }
+        ],
+        "samplePixels": [
+          [
+            11,
+            0,
+            "0xffe27330",
+            "0xffefa955"
+          ],
+          [
+            12,
+            0,
+            "0xffe27330",
+            "0xffefa955"
+          ],
+          [
+            13,
+            0,
+            "0xffe27330",
+            "0xffefa955"
+          ],
+          [
+            14,
+            0,
+            "0xffe27330",
+            "0xffefa955"
+          ],
+          [
+            15,
+            0,
+            "0xffe27330",
+            "0xffefa955"
+          ],
+          [
+            16,
+            0,
+            "0xffe27330",
+            "0xffefa955"
+          ],
+          [
+            18,
+            0,
+            "0xffe27330",
+            "0xffc34d37"
+          ],
+          [
+            38,
+            0,
+            "0xffe27330",
+            "0xffc34d37"
+          ],
+          [
+            40,
+            0,
+            "0xffc34d37",
+            "0xffe27330"
+          ],
+          [
+            45,
+            0,
+            "0xffe27330",
+            "0xffc34d37"
+          ],
+          [
+            49,
+            0,
+            "0xffe27330",
+            "0xffefa955"
+          ],
+          [
+            50,
+            0,
+            "0xffe27330",
+            "0xffefa955"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Dragon_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Dragon_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 15,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 536,
+        "matchRatio": 0.869141,
+        "maxChannelDelta": 233,
+        "rmse": 9.0889,
+        "ssim": 0.936749,
+        "bbox": [
+          2,
+          1,
+          61,
+          62
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff630f4f->0xff7e1950",
+            "count": 114
+          },
+          {
+            "pair": "0xff630f4f->0xff3a0737",
+            "count": 99
+          },
+          {
+            "pair": "0xff7e1950->0xff630f4f",
+            "count": 95
+          },
+          {
+            "pair": "0xff3a0737->0xff0b0c31",
+            "count": 63
+          },
+          {
+            "pair": "0xff3a0737->0xff630f4f",
+            "count": 58
+          },
+          {
+            "pair": "0xff0b0c31->0xff3a0737",
+            "count": 45
+          }
+        ],
+        "samplePixels": [
+          [
+            29,
+            1,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            27,
+            2,
+            "0xff630f4f",
+            "0xff3a0737"
+          ],
+          [
+            32,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            33,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            34,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            37,
+            2,
+            "0xff3a0737",
+            "0xff0b0c31"
+          ],
+          [
+            24,
+            3,
+            "0xff630f4f",
+            "0xff7e1950"
+          ],
+          [
+            26,
+            3,
+            "0xff630f4f",
+            "0xff7e1950"
+          ],
+          [
+            27,
+            3,
+            "0xff3a0737",
+            "0xff7e1950"
+          ],
+          [
+            29,
+            3,
+            "0xff630f4f",
+            "0xff3a0737"
+          ],
+          [
+            30,
+            3,
+            "0xff7e1950",
+            "0xff630f4f"
+          ],
+          [
+            31,
+            3,
+            "0xff630f4f",
+            "0xff3a0737"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Pyramids_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Pyramids_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 3,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 300,
+        "matchRatio": 0.926758,
+        "maxChannelDelta": 79,
+        "rmse": 9.0655,
+        "ssim": 0.940355,
+        "bbox": [
+          0,
+          7,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xfffeae34->0xfff77622",
+            "count": 78
+          },
+          {
+            "pair": "0xfff77622->0xfffeae34",
+            "count": 47
+          },
+          {
+            "pair": "0xfffee761->0xfffeae34",
+            "count": 40
+          },
+          {
+            "pair": "0xffd77643->0xfffeae34",
+            "count": 30
+          },
+          {
+            "pair": "0xfffeae34->0xfffee761",
+            "count": 28
+          },
+          {
+            "pair": "0xfffeae34->0xffd77643",
+            "count": 28
+          }
+        ],
+        "samplePixels": [
+          [
+            54,
+            7,
+            "0xffc0cbdc",
+            "0xffffffff"
+          ],
+          [
+            29,
+            22,
+            "0xfffeae34",
+            "0xfff77622"
+          ],
+          [
+            62,
+            22,
+            "0xff0099db",
+            "0xff2ce8f5"
+          ],
+          [
+            23,
+            23,
+            "0xfffee761",
+            "0xfffeae34"
+          ],
+          [
+            8,
+            24,
+            "0xffc0cbdc",
+            "0xffffffff"
+          ],
+          [
+            9,
+            24,
+            "0xffffffff",
+            "0xffc0cbdc"
+          ],
+          [
+            10,
+            24,
+            "0xffffffff",
+            "0xffc0cbdc"
+          ],
+          [
+            23,
+            24,
+            "0xfffeae34",
+            "0xfffee761"
+          ],
+          [
+            9,
+            25,
+            "0xffc0cbdc",
+            "0xffffffff"
+          ],
+          [
+            10,
+            25,
+            "0xffffffff",
+            "0xffc0cbdc"
+          ],
+          [
+            11,
+            25,
+            "0xffffffff",
+            "0xffc0cbdc"
+          ],
+          [
+            24,
+            25,
+            "0xfffeae34",
+            "0xfff77622"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Crystal_122040.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Crystal_122040.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 7,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 1042,
+        "matchRatio": 0.745605,
+        "maxChannelDelta": 149,
+        "rmse": 6.1709,
+        "ssim": 0.980601,
+        "bbox": [
+          2,
+          6,
+          62,
+          57
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff1e579c->0xff1f589d",
+            "count": 121
+          },
+          {
+            "pair": "0xff1f589d->0xff20599e",
+            "count": 54
+          },
+          {
+            "pair": "0xff203562->0xff213663",
+            "count": 53
+          },
+          {
+            "pair": "0xff20599e->0xff215a9f",
+            "count": 27
+          },
+          {
+            "pair": "0xff2f68ad->0xff2e67ac",
+            "count": 24
+          },
+          {
+            "pair": "0xff215a9f->0xff225ba0",
+            "count": 20
+          }
+        ],
+        "samplePixels": [
+          [
+            11,
+            6,
+            "0xff213663",
+            "0xff203562"
+          ],
+          [
+            12,
+            6,
+            "0xff213663",
+            "0xff203562"
+          ],
+          [
+            13,
+            6,
+            "0xff213663",
+            "0xff203562"
+          ],
+          [
+            14,
+            6,
+            "0xff213663",
+            "0xff203562"
+          ],
+          [
+            15,
+            6,
+            "0xff213663",
+            "0xff203562"
+          ],
+          [
+            9,
+            7,
+            "0xff213663",
+            "0xff203562"
+          ],
+          [
+            12,
+            7,
+            "0xff223764",
+            "0xff213663"
+          ],
+          [
+            13,
+            7,
+            "0xff223764",
+            "0xff213663"
+          ],
+          [
+            14,
+            7,
+            "0xff223764",
+            "0xff213663"
+          ],
+          [
+            17,
+            7,
+            "0xff213663",
+            "0xff203562"
+          ],
+          [
+            29,
+            7,
+            "0xff1f589d",
+            "0xff1e579c"
+          ],
+          [
+            30,
+            7,
+            "0xff1f589d",
+            "0xff1e579c"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Boo_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Boo_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 0,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 655,
+        "matchRatio": 0.840088,
+        "maxChannelDelta": 176,
+        "rmse": 3.226,
+        "ssim": 0.984851,
+        "bbox": [
+          0,
+          0,
+          63,
+          63
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff264059->0xff264058",
+            "count": 76
+          },
+          {
+            "pair": "0xff233e57->0xff223e57",
+            "count": 20
+          },
+          {
+            "pair": "0xff254059->0xff254058",
+            "count": 19
+          },
+          {
+            "pair": "0xff2a425a->0xff29425a",
+            "count": 19
+          },
+          {
+            "pair": "0xff122f48->0xff122f47",
+            "count": 18
+          },
+          {
+            "pair": "0xff132f48->0xff132f47",
+            "count": 17
+          }
+        ],
+        "samplePixels": [
+          [
+            1,
+            0,
+            "0xff071a2c",
+            "0xff071b2c"
+          ],
+          [
+            9,
+            0,
+            "0xff081c2d",
+            "0xff091c2d"
+          ],
+          [
+            48,
+            0,
+            "0xff081c2d",
+            "0xff091c2d"
+          ],
+          [
+            56,
+            0,
+            "0xff071b2c",
+            "0xff071b2d"
+          ],
+          [
+            59,
+            0,
+            "0xff071a2c",
+            "0xff071b2c"
+          ],
+          [
+            7,
+            1,
+            "0xff081b2d",
+            "0xff081c2d"
+          ],
+          [
+            8,
+            1,
+            "0xff081c2d",
+            "0xff091c2d"
+          ],
+          [
+            9,
+            1,
+            "0xff102d46",
+            "0xff102d47"
+          ],
+          [
+            12,
+            1,
+            "0xff112e47",
+            "0xff112e48"
+          ],
+          [
+            30,
+            1,
+            "0xff16324a",
+            "0xff17324a"
+          ],
+          [
+            39,
+            1,
+            "0xff122f47",
+            "0xff122f48"
+          ],
+          [
+            51,
+            1,
+            "0xff0e2c46",
+            "0xff0f2c46"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "Waffle_122003.pxc",
+      "title": "Imported Project",
+      "hasRandom": true,
+      "strictGateStatus": "PASS_STOCHASTIC_TOLERATED",
+      "categoryA": "MISMATCH",
+      "categoryB": "NO_REF",
+      "triptychPath": "triptychs/Waffle_122003.png",
+      "bestDiffSummary": {
+        "oracle": "oracleA",
+        "frame": 15,
+        "expectedDim": [
+          64,
+          64
+        ],
+        "actualDim": [
+          64,
+          64
+        ],
+        "dimensionMatch": true,
+        "totalPixels": 4096,
+        "mismatchPixels": 6,
+        "matchRatio": 0.998535,
+        "maxChannelDelta": 34,
+        "rmse": 0.8937,
+        "ssim": 0.998777,
+        "bbox": [
+          10,
+          49,
+          53,
+          55
+        ],
+        "topColorPairs": [
+          {
+            "pair": "0xff262b44->0xff3a4466",
+            "count": 6
+          }
+        ],
+        "samplePixels": [
+          [
+            10,
+            49,
+            "0xff3a4466",
+            "0xff262b44"
+          ],
+          [
+            53,
+            49,
+            "0xff3a4466",
+            "0xff262b44"
+          ],
+          [
+            23,
+            54,
+            "0xff3a4466",
+            "0xff262b44"
+          ],
+          [
+            40,
+            54,
+            "0xff3a4466",
+            "0xff262b44"
+          ],
+          [
+            26,
+            55,
+            "0xff3a4466",
+            "0xff262b44"
+          ],
+          [
+            37,
+            55,
+            "0xff3a4466",
+            "0xff262b44"
+          ]
+        ]
+      },
+      "error": null
+    }
+  ]
+}
