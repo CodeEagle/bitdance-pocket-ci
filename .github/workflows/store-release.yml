@@ -83,7 +83,7 @@ jobs:
   apple-store-release-macos-ios:
     name: Apple Store & TestFlight Build (macOS .app/.dmg/.pkg + iOS .ipa)
     needs: [store-preflight-contract]
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     env:
       APP_BUNDLE_ID: com.codeeagle.bitdance
