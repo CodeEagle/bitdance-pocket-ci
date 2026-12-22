@@ -121,10 +121,10 @@ jobs:
                 --min-det-pass 20
                 --min-combined-exact 33
                 --max-vrs-gt40 4
-                --max-vrs-mean-rmse 14.8883
-                --min-vrs-mean-ssim 0.886544
-                --max-vrs-all-mean-rmse 10.5462
-                --min-vrs-all-mean-ssim 0.919619
+                --max-vrs-mean-rmse 14.4600
+                --min-vrs-mean-ssim 0.888000
+                --max-vrs-all-mean-rmse 10.2400
+                --min-vrs-all-mean-ssim 0.920500
                 --summary-out "$GITHUB_STEP_SUMMARY"
               )
               if [[ -f "build/visual-regression/visual-regression-summary.json" ]]; then
@@ -179,31 +179,35 @@ jobs:
             `new50 deterministic passCount=${detPass} below minNew50DetPass ${minNew50DetPass}`,
           );
           assert.ok(
-            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 30.13,
-            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 30.13`,
+            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 27.31,
+            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 27.31`,
           );
           assert.ok(
-            typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.765,
-            `new50 allMeanSsim=${vs.allMeanSsim} below ratchet 0.765`,
+            typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.7873,
+            `new50 allMeanSsim=${vs.allMeanSsim} below ratchet 0.7873`,
           );
           assert.ok(
-            typeof buckets.gt40 === "number" && buckets.gt40 <= 17,
-            `new50 gt40=${buckets.gt40} exceeds ratchet 17`,
+            typeof buckets.gt40 === "number" && buckets.gt40 <= 15,
+            `new50 gt40=${buckets.gt40} exceeds ratchet 15`,
           );
-          assert.ok(
-            totalDiagnostics <= 2,
-            `new50 diagnosticsCount=${totalDiagnostics} exceeds ratchet 2`,
-          );
+          assert.equal(totalDiagnostics, 0, `new50 diagnosticsCount=${totalDiagnostics} !== 0`);
           const minProjectRatios = [
             ["Chain_122002.pxc", 0.998],
             ["Waffle_122003.pxc", 0.998],
             ["Tentacles_122003.pxc", 0.997],
             ["Ferris-Wheel-side_122003.pxc", 0.993],
+            ["Lotuses_122003.pxc", 0.985],
             ["Chocolate_122003.pxc", 0.985],
+            ["Morphing-Gem_122003.pxc", 0.975],
+            ["Vegas_122003.pxc", 0.94],
+            ["Ancient-Arch_122040.pxc", 0.94],
             ["Pyramids_122003.pxc", 0.926],
-            ["Ancient-Arch_122040.pxc", 0.926],
-            ["Old-Car_122003.pxc", 0.83],
-            ["Road-Tile_122003.pxc", 0.66],
+            ["Dragon_122003.pxc", 0.865],
+            ["Old-Car_122003.pxc", 0.85],
+            ["DNA_122040.pxc", 0.85],
+            ["Viking_122040.pxc", 0.84],
+            ["Boo_122003.pxc", 0.835],
+            ["Road-Tile_122003.pxc", 0.675],
             ["Fire-Pillar_122040.pxc", 0.63],
           ];
           for (const [projName, minRatio] of minProjectRatios) {
@@ -214,7 +218,7 @@ jobs:
             );
           }
           console.log(
-            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=30.13) allMeanSsim=${vs.allMeanSsim} (>=0.765) gt40=${buckets.gt40} (<=17) diagnosticsCount=${totalDiagnostics} (<=2)`,
+            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=27.31) allMeanSsim=${vs.allMeanSsim} (>=0.7873) gt40=${buckets.gt40} (<=15) diagnosticsCount=${totalDiagnostics} (===0)`,
           );
           EOF_NEW50_GATE
               }
