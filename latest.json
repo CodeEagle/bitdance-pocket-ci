@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "1585504f777c1c44a23e40ee5509f90fe2a47be3",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51364765998",
+  "sdk_version": "0.1.49",
+  "open_sdk_version": "0.1.50",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 3252962,
+    "app_pak_bytes": 42032,
+    "pocketjs_wasm_bytes": 2870008,
+    "macos_zip_bytes": 13021018,
+    "macos_dmg_bytes": 14287541,
+    "ios_zip_bytes": 10905150
+  }
+}
