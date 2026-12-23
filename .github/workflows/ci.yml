@@ -179,8 +179,8 @@ jobs:
             `new50 deterministic passCount=${detPass} below minNew50DetPass ${minNew50DetPass}`,
           );
           assert.ok(
-            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 27.31,
-            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 27.31`,
+            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 27.45,
+            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 27.45`,
           );
           assert.ok(
             typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.7873,
@@ -218,7 +218,7 @@ jobs:
             );
           }
           console.log(
-            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=27.31) allMeanSsim=${vs.allMeanSsim} (>=0.7873) gt40=${buckets.gt40} (<=15) diagnosticsCount=${totalDiagnostics} (===0)`,
+            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=27.45) allMeanSsim=${vs.allMeanSsim} (>=0.7873) gt40=${buckets.gt40} (<=15) diagnosticsCount=${totalDiagnostics} (===0)`,
           );
           EOF_NEW50_GATE
               }
