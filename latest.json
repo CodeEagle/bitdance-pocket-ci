@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "stage": "check",
+  "source_sha": "13cf28bc66c27e972eaa0df1f5bb2f592a24ceec",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51447986074",
+  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/ui/export-hub-panel.tsx:365:55 - error TS2339: Property 'palette' does not exist on type 'ProjectDocument'.\ncheck_project: failed (1 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+}
