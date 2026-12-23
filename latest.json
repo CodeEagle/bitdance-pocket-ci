@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "stage": "check",
+  "source_sha": "a8796f7dedd5e9d82a0f9d366db563e50a14ae91",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51224953300",
+  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-agent-hint] src/runtime/proxy-preview-scheduler.ts: detected setTimeout(); QuickJS guests have no browser setTimeout/setInterval; use after() from '@pocketjs/framework/clock'.\n[pocket-typecheck] src/runtime/proxy-preview-scheduler.ts:171:42 - error TS2304: Cannot find name 'setTimeout'.\n[pocket-typecheck] src/runtime/proxy-preview-scheduler.ts:214:39 - error TS2304: Cannot find name 'setTimeout'.\n[pocket-typecheck] src/runtime/proxy-preview-scheduler.ts:216:26 - error TS2304: Cannot find name 'setTimeout'.\n[pocket-typecheck] src/runtime/proxy-preview-scheduler.ts:280:45 - error TS2304: Cannot find name 'clearTimeout'.\n[pocket-typecheck] src/runtime/proxy-preview-scheduler.ts:281:7 - error TS2304: Cannot find name 'clearTimeout'.\ncheck_project: failed (5 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+}
