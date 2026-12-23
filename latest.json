@@ -1,7 +1,32 @@
 {
-  "status": "failed",
-  "stage": "build:mobile",
-  "source_sha": "3cefa3541e3feaffb3991bf50da91f3892cdc444",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51457863214",
-  "diagnostics": "\n> bitdance-pocket@1.21.9 build:mobile\n> npm run build && node scripts/sync_mobile_host.mjs\n\n\n> bitdance-pocket@1.21.9 build\n> node scripts/run_pocket_cli.mjs build\n\nbuild_guest: pass-1 preload=/Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/node_modules/@pocket/ui/src/index.ts,/Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/node_modules/@pocket/skins/src/index.ts,/Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/node_modules/@pocket/router/src/index.ts\nbuild_guest: compiler=/Users/runner/work/_temp/pocket-sdk/node_modules/@pocket/tools-darwin-arm64/compiler/tools/build.ts\nbuild_guest: source=/Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/app.tsx\nPocketJS build: pocket-ui-entry-fK29sk (/Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/pocket-ui-entry-fK29sk.tsx, framework=solid)\n  pass 1: 479 module(s), 11604 candidate literal(s), 174 codepoint(s)\n709 |     }\n710 |     if (v.roundedFull) {\n711 |       const w = v.pinnedW ?? base.pinnedW;\n712 |       const h = v.pinnedH ?? base.pinnedH;\n713 |       if (w === undefined || h === undefined) {\n714 |         throw new Error(\n                        ^\nerror: PocketJS tailwind: `rounded-full` needs build-time known size — add w-N and h-N to the same literal (got \"flex-row items-center gap-1 px-2.5 py-1 rounded-full shrink-0\").\n      at parseClassLiteral (/Users/runner/work/_temp/pocket-sdk/node_modules/@pocket/tools-darwin-arm64/compiler/framework/compiler/tailwind.ts:714:19)\n      at compileClasses (/Users/runner/work/_temp/pocket-sdk/node_modules/@pocket/tools-darwin-arm64/compiler/framework/compiler/tailwind.ts:779:17)\n      at /Users/runner/work/_temp/pocket-sdk/node_modules/@pocket/tools-darwin-arm64/compiler/tools/build.ts:312:16\n\nBun v1.3.9 (macOS arm64)\nbuild_guest: /Users/runner/work/_temp/pocket-sdk/node_modules/@oven/bun-darwin-aarch64/bin/bun exited with status 1\n[toolchain] /Users/runner/work/_temp/pocket-sdk/node_modules/@oven/bun-darwin-aarch64/bin/bun exited with 1\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "a393379c89ea0bb55cead1dc99acee58b8abe346",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51459372777",
+  "sdk_version": "0.1.49",
+  "open_sdk_version": "0.1.50",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 3319386,
+    "app_pak_bytes": 42688,
+    "pocketjs_wasm_bytes": 2870008,
+    "macos_zip_bytes": 13045228,
+    "macos_dmg_bytes": 14316709,
+    "ios_zip_bytes": 10929361
+  }
 }
