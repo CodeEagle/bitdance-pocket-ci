@@ -1,0 +1,37 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_w70a_beat_reactive_envelope.mjs
+✔ Wave 70A: presets and expression snippet metadata (1.176615ms)
+✔ Wave 70A: evaluateBeatEnvelope shapes, phase, and gate (0.342517ms)
+✔ Wave 70A: subdivision scaling, barPhase, and safe clamping (0.228214ms)
+✔ Wave 70A: buildBeatExpressionSnippet determinism (0.182535ms)
+✖ Wave 70A: line budgets, PocketJS compiler checks, and KeyframeEasingBar wiring (1.119679ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.100358
+
+✖ failing tests:
+
+test at tests/test_w70a_beat_reactive_envelope.mjs:109:1
+✖ Wave 70A: line budgets, PocketJS compiler checks, and KeyframeEasingBar wiring (1.119679ms)
+  AssertionError [ERR_ASSERTION]: src/state/beat-reactive-envelope.ts imports UI lib
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w70a_beat_reactive_envelope.mjs:137:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
