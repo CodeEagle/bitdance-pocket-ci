@@ -1,7 +1,32 @@
 {
-  "status": "failed",
-  "stage": "check",
-  "source_sha": "8d4e0ab3cd0ca3f917c33235b4194b2bc9b1be52",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51258729030",
-  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/ui/agent-bridge-panel.tsx:49:37 - error TS2339: Property 'fps' does not exist on type 'AnimationSettings'.\ncheck_project: failed (1 type error(s), 0 convention error(s) in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "2bfc1c730f3bd2e7ab289e447bad5de786c20a4f",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51259926986",
+  "sdk_version": "0.1.49",
+  "open_sdk_version": "0.1.50",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 3205949,
+    "app_pak_bytes": 46192,
+    "pocketjs_wasm_bytes": 2870008,
+    "macos_zip_bytes": 13102716,
+    "macos_dmg_bytes": 14367167,
+    "ios_zip_bytes": 10882101
+  }
 }
