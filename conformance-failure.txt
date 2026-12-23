@@ -1,0 +1,14 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_w55a_video_mocap_retarget.mjs
+Wave 55A Video-to-2D-Skeleton Mocap & Retargeting Verification:
+  ✓ 1. All Wave 55A source files stay <= 580 lines with zero banned globals or TS syntax
+  ✓ 2. Cross-detector normalization maps BlazePose 33, Vision 19 & COCO 17 and synthesizes torso midpoints
+  ✓ 3. Multi-frame occlusion repair recovers 4-frame dropout with bounded interpolation error
+  ✓ 4. Casiez 1€ Filter suppresses still jitter variance > 65% while preserving fast strike peaks < 5% lag
+  ✗ 5. 1920x1080 Human walk/jump/slash retargets to 48x48 PixelHero with zero bone-length distortion, Verlet cape swing & crisp palette
+TypeError: Cannot read properties of undefined (reading 'length')
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w55a_video_mocap_retarget.mjs:344:42
+    at test (file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w55a_video_mocap_retarget.mjs:49:5)
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w55a_video_mocap_retarget.mjs:296:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
