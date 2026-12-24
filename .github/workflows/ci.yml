@@ -558,6 +558,9 @@ jobs:
             local staged_app="$RUNNER_TEMP/macos-stage/$app_basename"
             ditto "$macos_app" "$staged_app"
             codesign --force --deep --sign - "$staged_app"
+            if [[ -f scripts/build_macos_quicklook_appex.sh ]]; then
+              bash scripts/build_macos_quicklook_appex.sh --app "$staged_app"
+            fi
             codesign --force --sign - --entitlements flutter/macos/Runner/Release.entitlements "$staged_app"
             codesign --verify --deep --strict "$staged_app"
 

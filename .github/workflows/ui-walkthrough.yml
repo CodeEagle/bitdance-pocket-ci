@@ -107,10 +107,27 @@ jobs:
 
           echo "=== Step 3: Native pocket_probe Full UI Walkthrough ==="
           mkdir -p "$RUNNER_TEMP/ui-walkthrough"
-          node --experimental-transform-types scripts/ci-ui-walkthrough.mjs \
-            --sdk-root "$POCKET_SDK_ROOT" \
-            --out-dir "$RUNNER_TEMP/ui-walkthrough" \
-            --summary-out "$GITHUB_STEP_SUMMARY"
+          node --input-type=module - <<'EOF_WALK'
+          import { spawnSync } from "node:child_process";
+          import { join } from "node:path";
+          import { pathToFileURL } from "node:url";
+
+          const sdkRoot = process.env.POCKET_SDK_ROOT;
+          const { prebuiltEnvironment } = await import(pathToFileURL(join(sdkRoot, "scripts/prebuilt_tools.mjs")).href);
+          const env = prebuiltEnvironment(sdkRoot);
+          const res = spawnSync(
+            env.POCKET_BUN,
+            [
+              "scripts/ci-ui-walkthrough.mjs",
+              "--sdk-root", sdkRoot,
+              "--out-dir", join(process.env.RUNNER_TEMP, "ui-walkthrough"),
+              "--summary-out", process.env.GITHUB_STEP_SUMMARY,
+            ],
+            { stdio: "inherit", env },
+          );
+          if (res.error) { console.error(res.error); process.exit(1); }
+          process.exit(res.status ?? 1);
+          EOF_WALK
 
       - name: Wipe Private Source Before Uploading Report
         if: always()
