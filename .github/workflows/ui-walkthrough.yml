@@ -1,0 +1,123 @@
+name: UI Full Walkthrough & Pocket Probe Gate
+
+on:
+  push:
+    branches: [main, 'ci/**']
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Target private bitdance-pocket branch
+        required: false
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bitdance-ui-walkthrough-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-walkthrough-probe:
+    name: Native UI Full Walkthrough & Sync Gate (macOS 15 arm64)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Resolve Target Branch
+        id: target_ref
+        run: |
+          set -euo pipefail
+          MANUAL_BRANCH="${{ inputs.branch }}"
+          if [[ -n "$MANUAL_BRANCH" ]]; then
+            echo "branch=${MANUAL_BRANCH}" >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
+            echo "branch=${GITHUB_REF_NAME#ci/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=main" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout PocketFlutter/pocket-releases Installer
+        uses: actions/checkout@v4
+        with:
+          repository: PocketFlutter/pocket-releases
+          path: pocket-installer
+          persist-credentials: false
+          show-progress: false
+
+      - name: Checkout PocketFlutter/pocket-open-sdk Precompiled Host SDK
+        uses: actions/checkout@v4
+        with:
+          repository: PocketFlutter/pocket-open-sdk
+          path: pocket-open-sdk
+          persist-credentials: false
+          show-progress: false
+
+      - name: Checkout Private Source Repo
+        uses: actions/checkout@v4
+        with:
+          repository: CodeEagle/bitdance-pocket
+          ref: ${{ steps.target_ref.outputs.branch }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private-src
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install Aligned Pocket SDK & Run UI Walkthrough Gate
+        working-directory: private-src
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          POCKET_SDK_ROOT: ${{ runner.temp }}/pocket-sdk
+          POCKET_OPEN_SDK_DIR: ${{ github.workspace }}/pocket-open-sdk
+          POCKET_INSTALLER_SCRIPT: ${{ github.workspace }}/pocket-installer/scripts/install_studio.mjs
+        run: |
+          set -euo pipefail
+          if [[ ! -f "scripts/ci-ui-walkthrough.mjs" ]]; then
+            echo "scripts/ci-ui-walkthrough.mjs not present on target branch yet; skipping legacy baseline cleanly."
+            exit 0
+          fi
+
+          OPEN_SDK_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.POCKET_OPEN_SDK_DIR + '/manifest.json', 'utf8')).sdkVersion")"
+          rm -rf "$POCKET_SDK_ROOT"
+          if ! node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start; then
+            rm -rf "$POCKET_SDK_ROOT"
+            env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start || {
+              rm -rf "$POCKET_SDK_ROOT"
+              env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start
+            }
+          fi
+          rm -rf -- "$GITHUB_WORKSPACE/pocket-installer"
+
+          node "$POCKET_SDK_ROOT/scripts/create_project.mjs" --sync-agents . --sdk-root="$POCKET_SDK_ROOT"
+
+          echo "=== Step 1: UI Manifest & Route Sync Gate (--check-sync) ==="
+          node --experimental-strip-types scripts/ci-ui-walkthrough.mjs --check-sync
+
+          echo "=== Step 2: Check, Strict Lint & Compile Real QJBC + PAK ==="
+          npm run check
+          npm run lint
+          npm run build
+
+          echo "=== Step 3: Native pocket_probe Full UI Walkthrough ==="
+          mkdir -p "$RUNNER_TEMP/ui-walkthrough"
+          node --experimental-strip-types scripts/ci-ui-walkthrough.mjs \
+            --sdk-root "$POCKET_SDK_ROOT" \
+            --out-dir "$RUNNER_TEMP/ui-walkthrough" \
+            --summary-out "$GITHUB_STEP_SUMMARY"
+
+      - name: Wipe Private Source Before Uploading Report
+        if: always()
+        run: rm -rf -- private-src
+
+      - name: Upload UI Walkthrough Report & Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-walkthrough-report
+          path: ${{ runner.temp }}/ui-walkthrough
+          if-no-files-found: ignore
+          compression-level: 6
