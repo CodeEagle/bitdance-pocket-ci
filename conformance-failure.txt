@@ -1,0 +1,38 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_w70b_pixel_symmetry_ops.mjs
+✖ Wave 70B: line budgets, PocketJS static compliance, and settings wiring (3.141713ms)
+✔ Wave 70B: filterPixelPerfectStroke removes L-corners and keeps endpoints (1.08621ms)
+✔ Wave 70B: mirrorStrokePoints handles all axes, bounds clamping, and dedup (0.401369ms)
+✔ Wave 70B: computePixelOutlineMask compares 4way vs 8way and preserves alpha (0.523834ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.702275
+
+✖ failing tests:
+
+test at tests/test_w70b_pixel_symmetry_ops.mjs:29:1
+✖ Wave 70B: line budgets, PocketJS static compliance, and settings wiring (3.141713ms)
+  AssertionError [ERR_ASSERTION]: src/ui/symmetry-guide-strip.tsx Text missing STUDIO_PALETTE textColor: <Text
+                    class="text-xs font-bold"
+                    style={{
+                      textColor: selected()
+                        ? STUDIO_PALETTE.signalOrangeText
+                        : STUDIO_PALETTE.inkSecondary,
+                    }}
+                  >
+      at TestContext.<anonymous> (file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w70b_pixel_symmetry_ops.mjs:52:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
