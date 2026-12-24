@@ -789,6 +789,7 @@ jobs:
         with:
           name: guest-flutter-assets
           path: ${{ runner.temp }}/guest-flutter-assets/*
+          retention-days: 1
           if-no-files-found: error
 
       - name: Upload Native macOS + iOS + Web Packages
@@ -796,6 +797,7 @@ jobs:
         with:
           name: pixel-composer-pocket-macos-ios-web
           path: ${{ runner.temp }}/native-dist/*
+          retention-days: 1
           if-no-files-found: error
 
   native-android-ubuntu:
@@ -1028,6 +1030,7 @@ jobs:
         with:
           name: pixel-composer-pocket-android-arm64
           path: ${{ runner.temp }}/native-android/*
+          retention-days: 1
           if-no-files-found: error
 
   publish-native-release:
@@ -1054,10 +1057,12 @@ jobs:
           name: pixel-composer-pocket-android-arm64
           path: release-assets
 
-      - name: Publish Latest Binary Release on GitHub Releases
+      - name: Publish Latest Binary Release on Private GitHub Releases
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          PUBLIC_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: CodeEagle/bitdance-pocket
+          PUBLIC_REPO: ${{ github.repository }}
           SOURCE_SHA: ${{ needs.pocket-build-macos.outputs.source_sha }}
           SDK_VER: ${{ needs.pocket-build-macos.outputs.sdk_version }}
           ABI: ${{ needs.pocket-build-macos.outputs.bytecode_abi }}
@@ -1093,11 +1098,17 @@ jobs:
               --repo "$REPO"
           else
             gh release create "$TAG" release-assets/* \
+              --target "$SOURCE_SHA" \
               --title "Pixel Composer Pocket v1.22.0.40 — Native Clients (macOS · Android · iOS · Web)" \
               --notes-file release-notes.md \
               --latest \
               --repo "$REPO"
           fi
+
+          # Clean temporary installer artifacts off public CI repo once published to private repo
+          for art_id in $(GH_TOKEN="$PUBLIC_GH_TOKEN" gh api "repos/${PUBLIC_REPO}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[] | select(.name == "pixel-composer-pocket-macos-ios-web" or .name == "pixel-composer-pocket-android-arm64" or .name == "guest-flutter-assets") | .id' 2>/dev/null || true); do
+            GH_TOKEN="$PUBLIC_GH_TOKEN" gh api -X DELETE "repos/${PUBLIC_REPO}/actions/artifacts/${art_id}" >/dev/null 2>&1 || true
+          done
 
           python3 - <<'PY_REL_STATUS'
           import hashlib, json, os
@@ -1128,6 +1139,7 @@ jobs:
           report["run_id"] = os.environ.get("RUN_ID", "")
           report["run_url"] = os.environ.get("RUN_URL", report.get("run_url", ""))
           report["source_sha"] = os.environ.get("SOURCE_SHA", report.get("source_sha", ""))
+          report["release_repo"] = "CodeEagle/bitdance-pocket"
           report["release_tag"] = "v1.22.0-latest"
           report["release_version"] = "1.22.0.40"
           report["release_assets"] = assets
@@ -1143,6 +1155,7 @@ jobs:
               "status": "passed",
               "stage": report["stage"],
               "all_4_jobs_green": True,
+              "release_repo": "CodeEagle/bitdance-pocket",
               "release_tag": "v1.22.0-latest",
               "release_version": "1.22.0.40",
               "release_assets": assets,
