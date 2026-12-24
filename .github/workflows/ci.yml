@@ -499,7 +499,8 @@ jobs:
              flutter/assets/guest-manifest.json \
              "$RUNNER_TEMP/guest-flutter-assets/"
 
-          tar -czf "$RUNNER_TEMP/guest-web-dist/PixelComposerPocket-web.tar.gz" -C build/web .
+          (cd build/web && tar -czf ../PixelComposerPocket-web.tar.gz .)
+          mv build/PixelComposerPocket-web.tar.gz "$RUNNER_TEMP/guest-web-dist/PixelComposerPocket-web.tar.gz"
           node --input-type=module - <<'EOF_META'
           import { createHash } from "node:crypto";
           import { appendFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
