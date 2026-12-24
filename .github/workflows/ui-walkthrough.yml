@@ -20,9 +20,12 @@ concurrency:
 
 jobs:
   ui-walkthrough-probe:
-    name: Native UI Full Walkthrough & Sync Gate (macOS 15 arm64)
-    runs-on: macos-15
+    name: Native UI Full Walkthrough & Sync Gate (Windows x64)
+    runs-on: windows-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Resolve Target Branch
         id: target_ref
@@ -104,7 +107,7 @@ jobs:
 
           echo "=== Step 3: Native pocket_probe Full UI Walkthrough ==="
           mkdir -p "$RUNNER_TEMP/ui-walkthrough"
-          node --experimental-strip-types scripts/ci-ui-walkthrough.mjs \
+          node --experimental-transform-types scripts/ci-ui-walkthrough.mjs \
             --sdk-root "$POCKET_SDK_ROOT" \
             --out-dir "$RUNNER_TEMP/ui-walkthrough" \
             --summary-out "$GITHUB_STEP_SUMMARY"
