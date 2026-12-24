@@ -1,0 +1,22 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_w77a_bdvx_stepless_numeric_export.mjs
+=== Running Wave 77A BDVX Stepless Numeric Export Tests ===
+    voxels=5602, pal=14, npal=1053, bin=83205B, json=128841B
+  ✓ 1. Bake Crimson Ronin into 5-clip x 12-frame BDVX stepless bundle
+  ✓ 2. Stepless continuous angles produce watertight silhouettes & smooth deltas
+  ✓ 3. Multi-clip animation & sub-frame interpolation produce distinct poses
+  ✓ 4. Dynamic light angle & color shift image RMSE and R-B balance cleanly
+  ✗ 5. Lossless .bdvx binary roundtrip (<80KB), runtime snippets & pure-TS audit
+ AssertionError [ERR_ASSERTION]: binaryBytes 83205 >= 80000
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w77a_bdvx_stepless_numeric_export.mjs:122:10
+    at test (file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w77a_bdvx_stepless_numeric_export.mjs:30:9)
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w77a_bdvx_stepless_numeric_export.mjs:120:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
