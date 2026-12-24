@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "stage": "lint",
+  "source_sha": "78d1539bc6ba319f89454cf2470d351110109ed6",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51642450202",
+  "diagnostics": "\n> bitdance-pocket@1.21.9 lint\n> node scripts/run_pocket_cli.mjs lint --strict\n\n[pocket-lint] [error] src/ui/rig3d-studio-view.tsx:459:15 (POCKET_SHOW_PAGE_SWITCH): detected <Show>/<Match>/<Dynamic> page switching without RouteView/createPocketRouter/PocketAppShell; unmounting pages resets scroll offsets, IME sessions, and local state.\npocket_lint: failed (1 error(s), 0 warning(s), 0 suppressed in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+}
