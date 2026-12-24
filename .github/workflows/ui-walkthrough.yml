@@ -85,14 +85,24 @@ jobs:
           fi
 
           OPEN_SDK_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.POCKET_OPEN_SDK_DIR + '/manifest.json', 'utf8')).sdkVersion")"
-          rm -rf "$POCKET_SDK_ROOT"
-          if ! node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start; then
+          install_sdk_aligned() {
             rm -rf "$POCKET_SDK_ROOT"
-            env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start || {
-              rm -rf "$POCKET_SDK_ROOT"
-              env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start
-            }
-          fi
+            if node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start; then
+              return 0
+            fi
+            rm -rf "$POCKET_SDK_ROOT"
+            if env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start; then
+              return 0
+            fi
+            echo "Falling back to latest stable Pocket Release SDK with GITHUB_TOKEN..."
+            rm -rf "$POCKET_SDK_ROOT"
+            if node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start; then
+              return 0
+            fi
+            rm -rf "$POCKET_SDK_ROOT"
+            env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start
+          }
+          install_sdk_aligned
           rm -rf -- "$GITHUB_WORKSPACE/pocket-installer"
 
           node "$POCKET_SDK_ROOT/scripts/create_project.mjs" --sync-agents . --sdk-root="$POCKET_SDK_ROOT"
