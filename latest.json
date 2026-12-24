@@ -1,8 +1,8 @@
 {
   "status": "passed",
-  "stage": "all_4_jobs_and_native_release_published",
-  "source_sha": "16545d949a35354baf94244bae9be2d314a70056",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51593796225",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "414d0535a5ddac69654a5a259a9b2198ca40f30a",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51646905603",
   "sdk_version": "0.1.49",
   "open_sdk_version": "0.1.50",
   "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
@@ -22,38 +22,11 @@
     "package:ios-and-web"
   ],
   "artifact_sizes": {
-    "app_qjbc_bytes": 3570341,
+    "app_qjbc_bytes": 3703033,
     "app_pak_bytes": 43344,
     "pocketjs_wasm_bytes": 2870008,
-    "macos_zip_bytes": 13335485,
-    "macos_dmg_bytes": 14605010,
-    "ios_zip_bytes": 11031214
-  },
-  "all_4_jobs_green": true,
-  "run_id": "51593796225",
-  "release_repo": "CodeEagle/bitdance-pocket",
-  "release_tag": "v1.22.0-latest",
-  "release_version": "1.22.0.40",
-  "release_assets": {
-    "PixelComposerPocket-android-arm64.apk": {
-      "bytes": 10733693,
-      "sha256": "2facbd02392dbdae1dfce3cbf4f930cbfb5e1163844559b6324df60342dde323"
-    },
-    "PixelComposerPocket-ios-arm64-unsigned.app.zip": {
-      "bytes": 11031214,
-      "sha256": "813646f87c3ea19c5e5aaf0e2ec4a8073cf4091d0b3bdc254c36063fe3890b9c"
-    },
-    "PixelComposerPocket-macos-arm64.dmg": {
-      "bytes": 14605010,
-      "sha256": "02dce68db3e3b6aed772c8d1241f70bd0a176026826bbd4bc134ee3d325986e6"
-    },
-    "PixelComposerPocket-macos-arm64.zip": {
-      "bytes": 13335485,
-      "sha256": "969e2e96b1bb2c0a69a8dcaee2afcff869c96c96e35cb85d8e29c77da683b1ac"
-    },
-    "PixelComposerPocket-web.tar.gz": {
-      "bytes": 2689950,
-      "sha256": "3c8d47c01c143ea8efbfbe9266c89ec02417be9d0cbabea802cfc666b0778bec"
-    }
+    "macos_zip_bytes": 13394720,
+    "macos_dmg_bytes": 14668896,
+    "ios_zip_bytes": 11090445
   }
 }
