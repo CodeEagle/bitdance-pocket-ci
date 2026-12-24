@@ -344,8 +344,8 @@ jobs:
           fi
 
   pocket-build-macos:
-    name: Native macOS (.app/.dmg) + iOS + Web Build (macOS 26 arm64)
-    runs-on: macos-26
+    name: Native macOS (.app/.dmg) + iOS + Web Build (macOS 15 arm64)
+    runs-on: macos-15
     timeout-minutes: 45
     outputs:
       source_sha: ${{ steps.gate_build.outputs.source_sha }}
