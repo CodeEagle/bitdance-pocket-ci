@@ -699,25 +699,27 @@ jobs:
           run_gate "flutter:analyze" bash -lc "cd flutter && flutter analyze --no-fatal-infos"
 
           build_macos_arm64() {
-            cd flutter
-            if [[ "$(uname -m)" == "arm64" ]]; then
-              flutter build macos --release --build-name=1.22.0 --build-number=40
-            else
-              flutter build macos --config-only --release --build-name=1.22.0 --build-number=40
-              (cd macos && pod install)
-              xcodebuild \
-                -workspace macos/Runner.xcworkspace \
-                -scheme Runner \
-                -configuration Release \
-                -destination 'generic/platform=macOS' \
-                -derivedDataPath "$PWD/build/macos" \
-                ARCHS=arm64 \
-                ONLY_ACTIVE_ARCH=NO \
-                CODE_SIGN_IDENTITY="-" \
-                CODE_SIGNING_REQUIRED=NO \
-                CODE_SIGNING_ALLOWED=NO \
-                build
-            fi
+            (
+              cd flutter
+              if [[ "$(uname -m)" == "arm64" ]]; then
+                flutter build macos --release --build-name=1.22.0 --build-number=40
+              else
+                flutter build macos --config-only --release --build-name=1.22.0 --build-number=40
+                (cd macos && pod install)
+                xcodebuild \
+                  -workspace macos/Runner.xcworkspace \
+                  -scheme Runner \
+                  -configuration Release \
+                  -destination 'generic/platform=macOS' \
+                  -derivedDataPath "$PWD/build/macos" \
+                  ARCHS=arm64 \
+                  ONLY_ACTIVE_ARCH=NO \
+                  CODE_SIGN_IDENTITY="-" \
+                  CODE_SIGNING_REQUIRED=NO \
+                  CODE_SIGNING_ALLOWED=NO \
+                  build
+              fi
+            )
           }
           run_gate "flutter:build-macos" build_macos_arm64
 
