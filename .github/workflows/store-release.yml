@@ -80,16 +80,14 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: rm -rf -- private-src
 
-  apple-store-release-macos-ios:
-    name: Apple Store & TestFlight Build (macOS .app/.dmg/.pkg + iOS .ipa)
+  store-guest-windows:
+    name: Store Guest Bytecode Compile (Windows x64)
     needs: [store-preflight-contract]
-    runs-on: macos-14
-    timeout-minutes: 45
-    env:
-      APP_BUNDLE_ID: com.codeeagle.bitdance
-      APP_VERSION: ${{ needs.store-preflight-contract.outputs.app_version }}
-      BUILD_NUMBER: ${{ needs.store-preflight-contract.outputs.build_number }}
-      FORCE_PREFLIGHT_ONLY: ${{ inputs.preflight_only || false }}
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout PocketFlutter/pocket-releases Installer
         uses: actions/checkout@v4
@@ -121,11 +119,89 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Install Pocket SDK & Compile Store Guest Assets
+        working-directory: private-src
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          POCKET_SDK_ROOT: ${{ runner.temp }}/pocket-sdk
+          POCKET_OPEN_SDK_DIR: ${{ github.workspace }}/pocket-open-sdk
+          POCKET_INSTALLER_SCRIPT: ${{ github.workspace }}/pocket-installer/scripts/install_studio.mjs
+        run: |
+          set -euo pipefail
+          OPEN_SDK_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.POCKET_OPEN_SDK_DIR + '/manifest.json', 'utf8')).sdkVersion")"
+          rm -rf "$POCKET_SDK_ROOT"
+          node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start || \
+            env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start || \
+            node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start || \
+            env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start
+          rm -rf -- "$GITHUB_WORKSPACE/pocket-installer"
+
+          npm run check:compliance
+          npm run build:mobile
+
+          mkdir -p "$RUNNER_TEMP/guest-store-assets"
+          cp flutter/assets/app.qjbc \
+             flutter/assets/app.pak \
+             flutter/assets/app.bytecode.json \
+             flutter/assets/guest-manifest.json \
+             "$RUNNER_TEMP/guest-store-assets/"
+
+      - name: Wipe Private Checkout
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: rm -rf -- private-src pocket-open-sdk
+
+      - name: Upload Compiled Guest Assets for Store Host Jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: guest-store-assets
+          path: ${{ runner.temp }}/guest-store-assets/*
+          if-no-files-found: error
+
+  apple-store-release-macos-ios:
+    name: Apple Store & TestFlight Build (macOS .app/.dmg/.pkg + iOS .ipa)
+    needs: [store-preflight-contract, store-guest-windows]
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    env:
+      APP_BUNDLE_ID: com.codeeagle.bitdance
+      APP_VERSION: ${{ needs.store-preflight-contract.outputs.app_version }}
+      BUILD_NUMBER: ${{ needs.store-preflight-contract.outputs.build_number }}
+      FORCE_PREFLIGHT_ONLY: ${{ inputs.preflight_only || false }}
+    steps:
+      - name: Checkout PocketFlutter/pocket-open-sdk Precompiled Host SDK
+        uses: actions/checkout@v4
+        with:
+          repository: PocketFlutter/pocket-open-sdk
+          path: pocket-open-sdk
+          persist-credentials: false
+          show-progress: false
+
+      - name: Checkout Private Source Repo
+        uses: actions/checkout@v4
+        with:
+          repository: CodeEagle/bitdance-pocket
+          ref: ${{ needs.store-preflight-contract.outputs.source_ref }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private-src
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: Setup Flutter Stable
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+
+      - name: Download Verified Guest Assets
+        uses: actions/download-artifact@v4
+        with:
+          name: guest-store-assets
+          path: private-src/flutter/assets
 
       - name: Detect Signing & App Store Connect Credentials Mode
         id: release_mode
@@ -147,24 +223,25 @@ jobs:
             echo "Mode: --preflight-only (ASC/signing secrets not configured; running unsigned archive + distribute_testflight_build.py --self-test)"
           fi
 
-      - name: Build Guest Bundle, Apply Store Icons & Compile macOS + iOS Release Archives
+      - name: Apply Store Icons & Compile macOS arm64 + iOS arm64 Release Archives
         working-directory: private-src
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          POCKET_SDK_ROOT: ${{ runner.temp }}/pocket-sdk
           POCKET_OPEN_SDK_DIR: ${{ github.workspace }}/pocket-open-sdk
-          POCKET_INSTALLER_SCRIPT: ${{ github.workspace }}/pocket-installer/scripts/install_studio.mjs
         run: |
           set -euo pipefail
-          OPEN_SDK_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.POCKET_OPEN_SDK_DIR + '/manifest.json', 'utf8')).sdkVersion")"
-          rm -rf "$POCKET_SDK_ROOT"
-          node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start || \
-            env -u GITHUB_TOKEN -u GH_TOKEN node "$POCKET_INSTALLER_SCRIPT" --dir="$POCKET_SDK_ROOT" --no-start
-          rm -rf -- "$GITHUB_WORKSPACE/pocket-installer"
+          mkdir -p "$RUNNER_TEMP/bin-shim"
+          if [[ -x /usr/bin/rsync ]]; then
+            ln -sf /usr/bin/rsync "$RUNNER_TEMP/bin-shim/rsync"
+          fi
+          export PATH="$RUNNER_TEMP/bin-shim:$PATH"
+
+          if ! command -v pod >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install cocoapods
+          fi
 
           npm run check:compliance
-          npm run build:mobile
           node scripts/sync_store_icons.mjs --apply
+          flutter precache --macos --ios --no-android --no-web
 
           cat > flutter/pubspec_overrides.yaml <<EOF_OVR
           dependency_overrides:
@@ -172,14 +249,9 @@ jobs:
               path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
           EOF_OVR
 
-          mkdir -p "$RUNNER_TEMP/guest-store-assets" "$RUNNER_TEMP/store-dist"
-          cp flutter/assets/app.qjbc \
-             flutter/assets/app.pak \
-             flutter/assets/app.bytecode.json \
-             flutter/assets/guest-manifest.json \
-             "$RUNNER_TEMP/guest-store-assets/"
+          mkdir -p "$RUNNER_TEMP/store-dist"
 
-          # Build macOS Release .app
+          # Build macOS arm64 Release .app
           flutter config --no-enable-swift-package-manager
           node -e '
             const fs = require("node:fs");
@@ -187,9 +259,68 @@ jobs:
             fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/enable-swift-package-manager:\s*(?:true|false)/, "enable-swift-package-manager: false"));
           '
           rm -f flutter/pubspec.lock
-          (cd flutter && flutter pub get && flutter build macos --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}")
+          (
+            cd flutter
+            flutter pub get
+            if [[ "$(uname -m)" == "arm64" ]]; then
+              flutter build macos --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}"
+            else
+              flutter build macos --config-only --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}"
+              (cd macos && pod install)
+              xcodebuild \
+                -workspace macos/Runner.xcworkspace \
+                -scheme Runner \
+                -configuration Release \
+                -destination 'generic/platform=macOS' \
+                -derivedDataPath "$PWD/build/macos" \
+                ARCHS=arm64 \
+                ONLY_ACTIVE_ARCH=NO \
+                CODE_SIGN_IDENTITY="-" \
+                CODE_SIGNING_REQUIRED=NO \
+                CODE_SIGNING_ALLOWED=NO \
+                build
+            fi
+          )
 
-          # Build iOS Release (unsigned preflight or signed IPA downstream)
+          # Align iOS Pocket symbols & Build iOS arm64 Release
+          node --input-type=module - <<'EOF_IOS_ABI'
+          import { existsSync, readFileSync, writeFileSync } from "node:fs";
+          const sdkPkgDir = `${process.env.POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter`;
+          const macPodspecPath = `${sdkPkgDir}/macos/pocket_flutter.podspec`;
+          const iosDir = `${sdkPkgDir}/ios`;
+          if (existsSync(macPodspecPath)) {
+            const podspec = readFileSync(macPodspecPath, "utf8");
+            const defined = new Set();
+            for (const m of podspec.matchAll(/\b(_pocket_[a-z0-9_]+)\b/g)) {
+              if (m[1] !== "_pocket_flutter") defined.add(m[1]);
+            }
+            if (defined.size >= 40) {
+              const pkgPath = `${iosDir}/pocket_flutter/Package.swift`;
+              if (existsSync(pkgPath)) {
+                const orig = readFileSync(pkgPath, "utf8");
+                const filtered = orig.split("\n").filter((line) => {
+                  const m = line.match(/"-u",\s*"-Xlinker",\s*"(_pocket_[a-z0-9_]+)"/);
+                  return !m || defined.has(m[1]);
+                }).join("\n");
+                if (filtered !== orig) writeFileSync(pkgPath, filtered);
+              }
+              for (const retPath of [
+                `${iosDir}/pocket_flutter/Sources/pocket_flutter/PocketNativeAbiRetainer.swift`,
+                `${iosDir}/Classes/PocketNativeAbiRetainer.swift`,
+              ]) {
+                if (!existsSync(retPath)) continue;
+                const orig = readFileSync(retPath, "utf8");
+                const filtered = orig.split("\n").filter((line) => {
+                  if (!line.includes("@_silgen_name(") && !line.includes("_sym_pocket_")) return true;
+                  const m = line.match(/\b(?:_sym_)?(pocket_[a-z0-9_]+)\b/);
+                  return !m || defined.has(`_${m[1]}`);
+                }).join("\n");
+                if (filtered !== orig) writeFileSync(retPath, filtered);
+              }
+            }
+          }
+          EOF_IOS_ABI
+
           flutter config --enable-swift-package-manager
           node -e '
             const fs = require("node:fs");
@@ -239,7 +370,7 @@ jobs:
           set -euo pipefail
           DIST_OUT="$RUNNER_TEMP/store-dist"
           KEYCHAIN_PATH="$RUNNER_TEMP/store-signing.keychain-db"
-          KEYCHAIN_PW="bitdance-ci-$(openssl rand -hex 8)"
+          KEYCHAIN_PW=""
           P12_PATH="$RUNNER_TEMP/apple_signing.p12"
           P8_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
 
@@ -287,13 +418,6 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: rm -rf -- private-src pocket-open-sdk
 
-      - name: Upload Compiled Guest Assets for Google Play AAB Job
-        uses: actions/upload-artifact@v4
-        with:
-          name: guest-store-assets
-          path: ${{ runner.temp }}/guest-store-assets/*
-          if-no-files-found: error
-
       - name: Upload Apple Store / Preflight Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -303,7 +427,7 @@ jobs:
 
   google-play-aab-android:
     name: Google Play Release App Bundle (.aab) (Ubuntu 24.04)
-    needs: [store-preflight-contract, apple-store-release-macos-ios]
+    needs: [store-preflight-contract, store-guest-windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:

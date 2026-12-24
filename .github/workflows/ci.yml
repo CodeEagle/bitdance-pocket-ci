@@ -343,14 +343,18 @@ jobs:
             git push origin "HEAD:refs/heads/${ORACLE_BRANCH}" --force >/dev/null 2>&1 || true
           fi
 
-  pocket-build-macos:
-    name: Native macOS (.app/.dmg) + iOS + Web Build (macOS 14 arm64)
-    runs-on: macos-14
-    timeout-minutes: 45
+  pocket-guest-windows:
+    name: Pocket Guest Bytecode & Web WASM Build (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     outputs:
-      source_sha: ${{ steps.gate_build.outputs.source_sha }}
-      sdk_version: ${{ steps.gate_build.outputs.sdk_version }}
-      bytecode_abi: ${{ steps.gate_build.outputs.bytecode_abi }}
+      source_sha: ${{ steps.guest_build.outputs.source_sha }}
+      sdk_version: ${{ steps.guest_build.outputs.sdk_version }}
+      open_sdk_version: ${{ steps.guest_build.outputs.open_sdk_version }}
+      bytecode_abi: ${{ steps.guest_build.outputs.bytecode_abi }}
     env:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
@@ -404,14 +408,8 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Setup Flutter Stable
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Align SDK ABI, Run All Gates & Build Native macOS + iOS + Web Clients
-        id: gate_build
+      - name: Align SDK ABI, Run Guest Gates & Compile QJBC + PAK + Web WASM
+        id: guest_build
         working-directory: private-src
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -427,6 +425,7 @@ jobs:
           OPEN_SDK_VERSION="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.POCKET_OPEN_SDK_DIR + '/manifest.json', 'utf8')).sdkVersion")"
           OPEN_SDK_ABI="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.POCKET_OPEN_SDK_DIR + '/manifest.json', 'utf8')).bytecodeAbi")"
           export OPEN_SDK_VERSION OPEN_SDK_ABI
+          echo "open_sdk_version=$OPEN_SDK_VERSION" >> "$GITHUB_OUTPUT"
           echo "Detected Pocket Open-SDK: sdk-v${OPEN_SDK_VERSION} (${OPEN_SDK_ABI})"
 
           run_gate() {
@@ -480,13 +479,6 @@ jobs:
           run_gate "build:mobile" npm run build:mobile
           run_gate "build:web" npm run build:web
 
-          # Bind Flutter host directly to checked-out Pocket Open-SDK so pub get is instant & ABI-exact
-          cat > flutter/pubspec_overrides.yaml <<EOF_OVR
-          dependency_overrides:
-            pocket_flutter:
-              path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
-          EOF_OVR
-
           verify_bytecode_abi() {
             node --input-type=module - <<'EOF_ABI'
           import { readFileSync } from "node:fs";
@@ -500,13 +492,199 @@ jobs:
           }
           run_gate "verify:bytecode-abi" verify_bytecode_abi
 
-          # Stage compiled Guest assets for downstream Android job
-          mkdir -p "$RUNNER_TEMP/guest-flutter-assets"
+          mkdir -p "$RUNNER_TEMP/guest-flutter-assets" "$RUNNER_TEMP/guest-web-dist"
           cp flutter/assets/app.qjbc \
              flutter/assets/app.pak \
              flutter/assets/app.bytecode.json \
              flutter/assets/guest-manifest.json \
              "$RUNNER_TEMP/guest-flutter-assets/"
+
+          tar -czf "$RUNNER_TEMP/guest-web-dist/PixelComposerPocket-web.tar.gz" -C build/web .
+          node --input-type=module - <<'EOF_META'
+          import { createHash } from "node:crypto";
+          import { appendFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+
+          const webTgz = `${process.env.RUNNER_TEMP}/guest-web-dist/PixelComposerPocket-web.tar.gz`;
+          const webSha = createHash("sha256").update(readFileSync(webTgz)).digest("hex");
+          writeFileSync(`${webTgz}.sha256`, `${webSha}  PixelComposerPocket-web.tar.gz\n`, "utf8");
+
+          const bcMeta = JSON.parse(readFileSync("build/pocket/app.bytecode.json", "utf8"));
+          const sdkPkgPath = `${process.env.POCKET_SDK_ROOT}/package.json`;
+          const sdkVersion = existsSync(sdkPkgPath)
+            ? (JSON.parse(readFileSync(sdkPkgPath, "utf8")).version || process.env.OPEN_SDK_VERSION)
+            : process.env.OPEN_SDK_VERSION;
+          appendFileSync(process.env.GITHUB_OUTPUT, `sdk_version=${sdkVersion}\nbytecode_abi=${bcMeta.runtimeAbi}\n`);
+
+          const wasmPath = "build/web/engine/pocketjs.wasm";
+          const meta = {
+            source_sha: process.env.SOURCE_SHA,
+            sdk_version: sdkVersion,
+            open_sdk_version: process.env.OPEN_SDK_VERSION,
+            bytecode_abi: bcMeta.runtimeAbi,
+            app_qjbc_bytes: statSync("build/pocket/app.qjbc").size,
+            app_pak_bytes: statSync("build/pocket/app.pak").size,
+            pocketjs_wasm_bytes: existsSync(wasmPath) ? statSync(wasmPath).size : 0,
+          };
+          writeFileSync(`${process.env.RUNNER_TEMP}/guest-web-dist/guest-meta.json`, JSON.stringify(meta, null, 2), "utf8");
+          EOF_META
+
+      - name: Wipe Private Checkout Before Uploading Guest Artifacts
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          STATUS_BRANCH: ${{ steps.target_ref.outputs.status_branch }}
+        run: |
+          set -euo pipefail
+          rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/step.log"
+          if [[ -f "$RUNNER_TEMP/ci-report.json" ]]; then
+            cd ci-runner
+            git checkout --orphan ci-status-guest-tmp
+            git rm -rf . >/dev/null 2>&1 || true
+            cp "$RUNNER_TEMP/ci-report.json" latest.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add latest.json
+            git commit -m "ci: guest build failure report for run ${{ github.run_id }}" >/dev/null 2>&1 || true
+            git push origin "HEAD:refs/heads/${STATUS_BRANCH}" --force >/dev/null 2>&1 || true
+          fi
+
+      - name: Upload Compiled Guest Assets for Native Host Jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: guest-flutter-assets
+          path: ${{ runner.temp }}/guest-flutter-assets/*
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Upload Compiled Web Studio & Guest Metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: guest-web-dist
+          path: ${{ runner.temp }}/guest-web-dist/*
+          retention-days: 1
+          if-no-files-found: error
+
+  pocket-build-macos:
+    name: Native macOS arm64 (.app/.dmg) + iOS arm64 Build (macOS Zero-Queue)
+    needs: pocket-guest-windows
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    outputs:
+      source_sha: ${{ needs.pocket-guest-windows.outputs.source_sha }}
+      sdk_version: ${{ needs.pocket-guest-windows.outputs.sdk_version }}
+      bytecode_abi: ${{ needs.pocket-guest-windows.outputs.bytecode_abi }}
+    env:
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SOURCE_SHA: ${{ needs.pocket-guest-windows.outputs.source_sha }}
+      OPEN_SDK_VERSION: ${{ needs.pocket-guest-windows.outputs.open_sdk_version }}
+    steps:
+      - name: Checkout Public CI Repo
+        uses: actions/checkout@v4
+        with:
+          path: ci-runner
+
+      - name: Resolve Target Branch
+        id: target_ref
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
+            SUFFIX="${GITHUB_REF_NAME#ci/}"
+            echo "branch=${SUFFIX}" >> "$GITHUB_OUTPUT"
+            echo "oracle_branch=oracle-a-${SUFFIX}" >> "$GITHUB_OUTPUT"
+            echo "status_branch=ci-status-${SUFFIX}" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=main" >> "$GITHUB_OUTPUT"
+            echo "oracle_branch=oracle-a" >> "$GITHUB_OUTPUT"
+            echo "status_branch=ci-status" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout PocketFlutter/pocket-open-sdk Precompiled Host SDK
+        uses: actions/checkout@v4
+        with:
+          repository: PocketFlutter/pocket-open-sdk
+          path: pocket-open-sdk
+          persist-credentials: false
+          show-progress: false
+
+      - name: Checkout Private Source Repo
+        uses: actions/checkout@v4
+        with:
+          repository: CodeEagle/bitdance-pocket
+          ref: ${{ steps.target_ref.outputs.branch }}
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private-src
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup Flutter Stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Download Verified Guest Assets
+        uses: actions/download-artifact@v4
+        with:
+          name: guest-flutter-assets
+          path: private-src/flutter/assets
+
+      - name: Download Verified Web Studio & Guest Metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: guest-web-dist
+          path: ${{ runner.temp }}/guest-web-dist
+
+      - name: Build Native macOS arm64 + iOS arm64 Clients & Package Releases
+        id: gate_build
+        working-directory: private-src
+        env:
+          POCKET_OPEN_SDK_DIR: ${{ github.workspace }}/pocket-open-sdk
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin-shim"
+          if [[ -x /usr/bin/rsync ]]; then
+            ln -sf /usr/bin/rsync "$RUNNER_TEMP/bin-shim/rsync"
+          fi
+          export PATH="$RUNNER_TEMP/bin-shim:$PATH"
+
+          if ! command -v pod >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install cocoapods
+          fi
+
+          run_gate() {
+            local step_name="$1"
+            shift
+            echo "=== Running ${step_name} ==="
+            if ! "$@" > "$RUNNER_TEMP/step.log" 2>&1; then
+              cat "$RUNNER_TEMP/step.log"
+              node -e '
+                const fs = require("node:fs");
+                const tail = fs.readFileSync(process.env.RUNNER_TEMP + "/step.log", "utf8").slice(-4500);
+                fs.writeFileSync(process.env.RUNNER_TEMP + "/ci-report.json", JSON.stringify({
+                  status: "failed",
+                  stage: process.argv[1],
+                  source_sha: process.env.SOURCE_SHA,
+                  run_url: process.env.RUN_URL,
+                  diagnostics: tail,
+                }, null, 2));
+              ' "$step_name"
+              exit 1
+            fi
+            cat "$RUNNER_TEMP/step.log"
+          }
+
+          # Bind Flutter host directly to checked-out Pocket Open-SDK so pub get is instant & ABI-exact
+          cat > flutter/pubspec_overrides.yaml <<EOF_OVR
+          dependency_overrides:
+            pocket_flutter:
+              path: ${POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter
+          EOF_OVR
+
+          run_gate "flutter:precache-apple" flutter precache --macos --ios --no-android --no-web
 
           # 1. Build Native macOS arm64 Desktop Client (.app + .zip + .dmg) via CocoaPods (pocket_flutter.podspec)
           flutter config --no-enable-swift-package-manager
@@ -518,11 +696,35 @@ jobs:
           rm -f flutter/pubspec.lock
           run_gate "flutter:pub-get-macos" bash -lc "cd flutter && flutter pub get"
           run_gate "flutter:analyze" bash -lc "cd flutter && flutter analyze --no-fatal-infos"
-          run_gate "flutter:build-macos" bash -lc "cd flutter && flutter build macos --release --build-name=1.22.0 --build-number=40"
+
+          build_macos_arm64() {
+            cd flutter
+            if [[ "$(uname -m)" == "arm64" ]]; then
+              flutter build macos --release --build-name=1.22.0 --build-number=40
+            else
+              flutter build macos --config-only --release --build-name=1.22.0 --build-number=40
+              (cd macos && pod install)
+              xcodebuild \
+                -workspace macos/Runner.xcworkspace \
+                -scheme Runner \
+                -configuration Release \
+                -destination 'generic/platform=macOS' \
+                -derivedDataPath "$PWD/build/macos" \
+                ARCHS=arm64 \
+                ONLY_ACTIVE_ARCH=NO \
+                CODE_SIGN_IDENTITY="-" \
+                CODE_SIGNING_REQUIRED=NO \
+                CODE_SIGNING_ALLOWED=NO \
+                build
+            fi
+          }
+          run_gate "flutter:build-macos" build_macos_arm64
 
           DIST_OUT="$RUNNER_TEMP/native-dist"
           export DIST_OUT
           mkdir -p "$DIST_OUT" "$RUNNER_TEMP/macos-stage" "$RUNNER_TEMP/dmg-stage"
+          cp "$RUNNER_TEMP/guest-web-dist/PixelComposerPocket-web.tar.gz" "$DIST_OUT/"
+          cp "$RUNNER_TEMP/guest-web-dist/PixelComposerPocket-web.tar.gz.sha256" "$DIST_OUT/"
 
           package_macos_bundle() {
             local macos_app
@@ -541,10 +743,17 @@ jobs:
               echo "Expected macOS binary not found at: $macos_bin" >&2
               return 1
             fi
+            local bin_archs
+            bin_archs="$(lipo -archs "$macos_bin" 2>/dev/null || true)"
+            echo "Verified macOS binary architectures: ${bin_archs}"
+            if [[ "$bin_archs" != *arm64* ]]; then
+              echo "Expected arm64 architecture in macOS binary, got: ${bin_archs}" >&2
+              return 1
+            fi
             {
-              nm -gU "$macos_bin" 2>/dev/null || true
+              nm -arch arm64 -gU "$macos_bin" 2>/dev/null || nm -gU "$macos_bin" 2>/dev/null || true
               if [[ -f "$macos_pod_fw" ]]; then
-                nm -gU "$macos_pod_fw" 2>/dev/null || true
+                nm -arch arm64 -gU "$macos_pod_fw" 2>/dev/null || nm -gU "$macos_pod_fw" 2>/dev/null || true
               fi
             } > "$macos_syms"
             local sym
@@ -559,6 +768,11 @@ jobs:
             ditto "$macos_app" "$staged_app"
             codesign --force --deep --sign - "$staged_app"
             if [[ -f scripts/build_macos_quicklook_appex.sh ]]; then
+              node -e '
+                const fs = require("node:fs");
+                const p = "scripts/build_macos_quicklook_appex.sh";
+                fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace("HOST_ARCH=\"$(uname -m)\"", "HOST_ARCH=\"arm64\""));
+              '
               bash scripts/build_macos_quicklook_appex.sh --app "$staged_app"
             fi
             codesign --force --sign - --entitlements flutter/macos/Runner/Release.entitlements "$staged_app"
@@ -644,7 +858,7 @@ jobs:
           run_gate "flutter:pub-get-ios" bash -lc "cd flutter && flutter pub get"
           run_gate "flutter:build-ios" bash -lc "cd flutter && flutter build ios --release --no-codesign --tree-shake-icons --build-name=1.22.0 --build-number=40"
 
-          package_ios_and_web() {
+          package_ios_bundle() {
             local ios_app="flutter/build/ios/iphoneos/Runner.app"
             local ios_bin="$ios_app/Runner"
             local ios_fw="$ios_app/Frameworks/pocket_flutter.framework/pocket_flutter"
@@ -654,9 +868,9 @@ jobs:
               return 1
             fi
             {
-              nm -gU "$ios_bin" 2>/dev/null || true
+              nm -arch arm64 -gU "$ios_bin" 2>/dev/null || nm -gU "$ios_bin" 2>/dev/null || true
               if [[ -f "$ios_fw" ]]; then
-                nm -gU "$ios_fw" 2>/dev/null || true
+                nm -arch arm64 -gU "$ios_fw" 2>/dev/null || nm -gU "$ios_fw" 2>/dev/null || true
               fi
             } > "$ios_syms"
             local sym
@@ -669,30 +883,20 @@ jobs:
             local ios_zip="$DIST_OUT/PixelComposerPocket-ios-arm64-unsigned.app.zip"
             ditto -c -k --sequesterRsrc --keepParent "$ios_app" "$ios_zip"
             (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-ios-arm64-unsigned.app.zip" > "PixelComposerPocket-ios-arm64-unsigned.app.zip.sha256")
-
-            local web_tgz="$DIST_OUT/PixelComposerPocket-web.tar.gz"
-            tar -czf "$web_tgz" -C build/web .
-            (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-web.tar.gz" > "PixelComposerPocket-web.tar.gz.sha256")
           }
-          run_gate "package:ios-and-web" package_ios_and_web
+          run_gate "package:ios-and-web" package_ios_bundle
 
           emit_final_report() {
             node --input-type=module - <<'EOF'
-          import { existsSync, readFileSync, statSync, appendFileSync, writeFileSync } from "node:fs";
+          import { readFileSync, statSync, writeFileSync } from "node:fs";
 
           const distDir = `${process.env.RUNNER_TEMP}/native-dist`;
-          const bcMeta = JSON.parse(readFileSync("build/pocket/app.bytecode.json", "utf8"));
-          const sdkPkgPath = `${process.env.POCKET_SDK_ROOT}/package.json`;
-          const sdkVersion = existsSync(sdkPkgPath)
-            ? (JSON.parse(readFileSync(sdkPkgPath, "utf8")).version || process.env.OPEN_SDK_VERSION)
-            : process.env.OPEN_SDK_VERSION;
-          appendFileSync(process.env.GITHUB_OUTPUT, `sdk_version=${sdkVersion}\nbytecode_abi=${bcMeta.runtimeAbi}\n`);
+          const guestMeta = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/guest-web-dist/guest-meta.json`, "utf8"));
 
-          const wasmPath = "build/web/engine/pocketjs.wasm";
           const sizes = {
-            app_qjbc_bytes: statSync("build/pocket/app.qjbc").size,
-            app_pak_bytes: statSync("build/pocket/app.pak").size,
-            pocketjs_wasm_bytes: existsSync(wasmPath) ? statSync(wasmPath).size : 0,
+            app_qjbc_bytes: guestMeta.app_qjbc_bytes,
+            app_pak_bytes: guestMeta.app_pak_bytes,
+            pocketjs_wasm_bytes: guestMeta.pocketjs_wasm_bytes,
             macos_zip_bytes: statSync(`${distDir}/PixelComposerPocket-macos-arm64.zip`).size,
             macos_dmg_bytes: statSync(`${distDir}/PixelComposerPocket-macos-arm64.dmg`).size,
             ios_zip_bytes: statSync(`${distDir}/PixelComposerPocket-ios-arm64-unsigned.app.zip`).size,
@@ -701,11 +905,11 @@ jobs:
           const report = {
             status: "passed",
             stage: "all_gates_and_native_clients_green",
-            source_sha: process.env.SOURCE_SHA,
+            source_sha: guestMeta.source_sha,
             run_url: process.env.RUN_URL,
-            sdk_version: sdkVersion,
-            open_sdk_version: process.env.OPEN_SDK_VERSION,
-            bytecode_abi: bcMeta.runtimeAbi,
+            sdk_version: guestMeta.sdk_version,
+            open_sdk_version: guestMeta.open_sdk_version,
+            bytecode_abi: guestMeta.bytecode_abi,
             gates: [
               "install-sdk",
               "check:compliance",
@@ -728,9 +932,9 @@ jobs:
           const summaryLines = [
             "## Pixel Composer Pocket — Release & Native Client Summary",
             "",
-            `- **Private Source Commit**: \`${process.env.SOURCE_SHA}\``,
-            `- **Pocket Toolchain & Open-SDK**: \`sdk-v${sdkVersion}\` / \`open-sdk v${process.env.OPEN_SDK_VERSION}\``,
-            `- **QuickJS Bytecode ABI**: \`${bcMeta.runtimeAbi}\``,
+            `- **Private Source Commit**: \`${guestMeta.source_sha}\``,
+            `- **Pocket Toolchain & Open-SDK**: \`sdk-v${guestMeta.sdk_version}\` / \`open-sdk v${guestMeta.open_sdk_version}\``,
+            `- **QuickJS Bytecode ABI**: \`${guestMeta.bytecode_abi}\``,
             `- **Native macOS Client**: \`PixelComposerPocket-macos-arm64.dmg\` (${(sizes.macos_dmg_bytes / 1048576).toFixed(2)} MB) & \`.zip\` (${(sizes.macos_zip_bytes / 1048576).toFixed(2)} MB)`,
             `- **Native iOS Runner**: \`PixelComposerPocket-ios-arm64-unsigned.app.zip\` (${(sizes.ios_zip_bytes / 1048576).toFixed(2)} MB)`,
             `- **Guest Payload**: \`app.qjbc\` = ${sizes.app_qjbc_bytes} B, \`app.pak\` = ${sizes.app_pak_bytes} B`,
@@ -787,14 +991,6 @@ jobs:
             git push origin "HEAD:refs/heads/${STATUS_BRANCH}" --force >/dev/null 2>&1 || true
           fi
 
-      - name: Upload Compiled Guest Assets for Android Host Job
-        uses: actions/upload-artifact@v4
-        with:
-          name: guest-flutter-assets
-          path: ${{ runner.temp }}/guest-flutter-assets/*
-          retention-days: 1
-          if-no-files-found: error
-
       - name: Upload Native macOS + iOS + Web Packages
         uses: actions/upload-artifact@v4
         with:
@@ -805,12 +1001,12 @@ jobs:
 
   native-android-ubuntu:
     name: Native Android arm64-v8a APK Build (Ubuntu 24.04)
-    needs: pocket-build-macos
+    needs: pocket-guest-windows
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      SOURCE_SHA: ${{ needs.pocket-build-macos.outputs.source_sha }}
+      SOURCE_SHA: ${{ needs.pocket-guest-windows.outputs.source_sha }}
     steps:
       - name: Checkout Public CI Repo
         uses: actions/checkout@v4
@@ -1039,7 +1235,7 @@ jobs:
   publish-native-release:
     name: Publish Binary Native Client Release (macOS + Android + iOS + Web)
     if: github.event_name != 'pull_request' && github.ref_name == 'main'
-    needs: [conformance-ubuntu, pocket-build-macos, native-android-ubuntu]
+    needs: [conformance-ubuntu, pocket-guest-windows, pocket-build-macos, native-android-ubuntu]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -1109,7 +1305,7 @@ jobs:
           fi
 
           # Clean temporary installer artifacts off public CI repo once published to private repo
-          for art_id in $(GH_TOKEN="$PUBLIC_GH_TOKEN" gh api "repos/${PUBLIC_REPO}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[] | select(.name == "pixel-composer-pocket-macos-ios-web" or .name == "pixel-composer-pocket-android-arm64" or .name == "guest-flutter-assets") | .id' 2>/dev/null || true); do
+          for art_id in $(GH_TOKEN="$PUBLIC_GH_TOKEN" gh api "repos/${PUBLIC_REPO}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[] | select(.name == "pixel-composer-pocket-macos-ios-web" or .name == "pixel-composer-pocket-android-arm64" or .name == "guest-flutter-assets" or .name == "guest-web-dist") | .id' 2>/dev/null || true); do
             GH_TOKEN="$PUBLIC_GH_TOKEN" gh api -X DELETE "repos/${PUBLIC_REPO}/actions/artifacts/${art_id}" >/dev/null 2>&1 || true
           done
 
