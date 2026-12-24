@@ -1,7 +1,32 @@
 {
-  "status": "failed",
-  "stage": "lint",
-  "source_sha": "78d1539bc6ba319f89454cf2470d351110109ed6",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51642450202",
-  "diagnostics": "\n> bitdance-pocket@1.21.9 lint\n> node scripts/run_pocket_cli.mjs lint --strict\n\n[pocket-lint] [error] src/ui/rig3d-studio-view.tsx:459:15 (POCKET_SHOW_PAGE_SWITCH): detected <Show>/<Match>/<Dynamic> page switching without RouteView/createPocketRouter/PocketAppShell; unmounting pages resets scroll offsets, IME sessions, and local state.\npocket_lint: failed (1 error(s), 0 warning(s), 0 suppressed in /Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src)\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "ae20dd16355c3fa7e8dd62b1eec58dd572a6ec34",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51645888175",
+  "sdk_version": "0.1.49",
+  "open_sdk_version": "0.1.50",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 3707034,
+    "app_pak_bytes": 43392,
+    "pocketjs_wasm_bytes": 2870008,
+    "macos_zip_bytes": 13395054,
+    "macos_dmg_bytes": 14670026,
+    "ios_zip_bytes": 11090780
+  }
 }
