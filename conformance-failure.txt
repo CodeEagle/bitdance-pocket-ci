@@ -1,0 +1,22 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_w84b_pxc_thmb_preview.mjs
+=== W84B PXC THMB (256x256) & Embedded Preview Bidirectional Codec Suite ===
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Facet_121092.pxc extractFastPxcPreview took 15.14ms
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w84b_pxc_thmb_preview.mjs:92:12
+    at test (file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w84b_pxc_thmb_preview.mjs:38:3)
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w84b_pxc_thmb_preview.mjs:59:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
