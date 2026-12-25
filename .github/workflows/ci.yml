@@ -207,16 +207,16 @@ jobs:
             `new50 deterministic passCount=${detPass} below minNew50DetPass ${minNew50DetPass}`,
           );
           assert.ok(
-            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 27.45,
-            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 27.45`,
+            typeof vs.allMeanRmse === "number" && vs.allMeanRmse <= 25.55,
+            `new50 allMeanRmse=${vs.allMeanRmse} exceeds ratchet 25.55`,
           );
           assert.ok(
-            typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.7873,
-            `new50 allMeanSsim=${vs.allMeanSsim} below ratchet 0.7873`,
+            typeof vs.allMeanSsim === "number" && vs.allMeanSsim >= 0.8035,
+            `new50 allMeanSsim=${vs.allMeanSsim} below ratchet 0.8035`,
           );
           assert.ok(
-            typeof buckets.gt40 === "number" && buckets.gt40 <= 15,
-            `new50 gt40=${buckets.gt40} exceeds ratchet 15`,
+            typeof buckets.gt40 === "number" && buckets.gt40 <= 12,
+            `new50 gt40=${buckets.gt40} exceeds ratchet 12`,
           );
           assert.equal(totalDiagnostics, 0, `new50 diagnosticsCount=${totalDiagnostics} !== 0`);
           const minProjectRatios = [
@@ -236,7 +236,11 @@ jobs:
             ["Viking_122040.pxc", 0.84],
             ["Boo_122003.pxc", 0.835],
             ["Road-Tile_122003.pxc", 0.675],
+            ["Monopteros_122003.pxc", 0.94],
+            ["Sewer_122003.pxc", 0.69],
             ["Fire-Pillar_122040.pxc", 0.63],
+            ["Snowy-Day_122003.pxc", 0.53],
+            ["Rocky-Path_122003.pxc", 0.38],
           ];
           for (const [projName, minRatio] of minProjectRatios) {
             const proj = (oracle.projects ?? []).find((p) => p.name === projName);
@@ -246,7 +250,7 @@ jobs:
             );
           }
           console.log(
-            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=27.45) allMeanSsim=${vs.allMeanSsim} (>=0.7873) gt40=${buckets.gt40} (<=15) diagnosticsCount=${totalDiagnostics} (===0)`,
+            `[new50-ratchet] PASSED: EVAL_ERROR=0 DIMENSION_MISMATCH=0 NO_PREVIEW=0 detPass=${detPass} (>=${minNew50DetPass}) allMeanRmse=${vs.allMeanRmse} (<=25.55) allMeanSsim=${vs.allMeanSsim} (>=0.8035) gt40=${buckets.gt40} (<=12) diagnosticsCount=${totalDiagnostics} (===0)`,
           );
           EOF_NEW50_GATE
               }
