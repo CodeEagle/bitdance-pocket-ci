@@ -1,0 +1,946 @@
+{
+  "ok": true,
+  "timestamp": "2026-12-25T04:11:58.129Z",
+  "manifestVersion": 1,
+  "buildFingerprint": "b77a4dae5525a806ec8f86b64c378504cacd2cf22d7927ace09234248432affe",
+  "coveredRoutes": [
+    "workspace",
+    "canvas",
+    "rig3d",
+    "catalog",
+    "export"
+  ],
+  "coveredUiFilesCount": 55,
+  "routeVerifications": [
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "routeId": "workspace",
+      "tabLabel": "Studio",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 357 draw ops (354 visible inside [0,0,1280,800])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "retained frame stability verified across 4 frames (357 ops)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 357 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (357 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=59696)",
+          "idleWakeDelayMs": 59696
+        }
+      ],
+      "warnings": [],
+      "blockingErrors": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "routeId": "canvas",
+      "tabLabel": "Paint",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 357 draw ops (354 visible inside [0,0,1280,800])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "tapped route target \"Paint\" for route \"Paint\" (508 ops retained cleanly)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 508 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (146 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=59600)",
+          "idleWakeDelayMs": 59600
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Cmd+K\" overflows horizontal viewport [0,1280] at x=1238.47, w=43"
+        }
+      ],
+      "blockingErrors": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "routeId": "rig3d",
+      "tabLabel": "Rig 360",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 357 draw ops (354 visible inside [0,0,1280,800])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "tapped route target \"Rig 360\" for route \"Rig 360\" (667 ops retained cleanly)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 667 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (305 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=59600)",
+          "idleWakeDelayMs": 59600
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Cmd+K\" overflows horizontal viewport [0,1280] at x=1238.47, w=43"
+        }
+      ],
+      "blockingErrors": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "routeId": "catalog",
+      "tabLabel": "Nodes",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 357 draw ops (354 visible inside [0,0,1280,800])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "tapped route target \"Nodes\" for route \"Nodes\" (675 ops retained cleanly)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 675 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (313 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=59600)",
+          "idleWakeDelayMs": 59600
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Cmd+K\" overflows horizontal viewport [0,1280] at x=1238.47, w=43"
+        }
+      ],
+      "blockingErrors": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "routeId": "export",
+      "tabLabel": "Projects",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 357 draw ops (354 visible inside [0,0,1280,800])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "tapped route target \"Projects\" for route \"Projects\" (634 ops retained cleanly)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 634 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (272 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=59600)",
+          "idleWakeDelayMs": 59600
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Cmd+K\" overflows horizontal viewport [0,1280] at x=1238.47, w=43"
+        }
+      ],
+      "blockingErrors": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "routeId": "workspace",
+      "tabLabel": "Studio",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 189 draw ops (183 visible inside [0,0,390,844])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "retained frame stability verified across 4 frames (189 ops)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 189 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (189 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=59696)",
+          "idleWakeDelayMs": 59696
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "first-frame-safe-area",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "modal-back-isolation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "theme-hot-switch",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "zero-vsync-idle",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        }
+      ],
+      "blockingErrors": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "routeId": "canvas",
+      "tabLabel": "Paint",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 189 draw ops (183 visible inside [0,0,390,844])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "tapped route target \"Paint\" for route \"Paint\" (338 ops retained cleanly)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 338 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (151 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=59600)",
+          "idleWakeDelayMs": 59600
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "first-frame-safe-area",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=8.11, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=26.23, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "modal-back-isolation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=6.24, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "modal-back-isolation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=22.48, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "theme-hot-switch",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=18.34, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "zero-vsync-idle",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        }
+      ],
+      "blockingErrors": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "routeId": "rig3d",
+      "tabLabel": "Rig 360",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 189 draw ops (183 visible inside [0,0,390,844])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "tapped route target \"Rig 360\" for route \"Rig 360\" (358 ops retained cleanly)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 358 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (171 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=0)",
+          "idleWakeDelayMs": 0
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "first-frame-safe-area",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=8.11, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=26.23, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "modal-back-isolation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=6.24, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "modal-back-isolation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=22.48, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "theme-hot-switch",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=18.34, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "zero-vsync-idle",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        }
+      ],
+      "blockingErrors": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "routeId": "catalog",
+      "tabLabel": "Nodes",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 189 draw ops (183 visible inside [0,0,390,844])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "tapped route target \"Nodes\" for route \"Nodes\" (352 ops retained cleanly)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 352 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (165 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=59600)",
+          "idleWakeDelayMs": 59600
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "first-frame-safe-area",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=8.11, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=26.23, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "modal-back-isolation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=6.24, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "modal-back-isolation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=22.48, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "theme-hot-switch",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=18.34, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "zero-vsync-idle",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        }
+      ],
+      "blockingErrors": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "routeId": "export",
+      "tabLabel": "Projects",
+      "ok": true,
+      "probes": [
+        {
+          "id": "first-frame-safe-area",
+          "status": "pass",
+          "details": "rendered 189 draw ops (183 visible inside [0,0,390,844])"
+        },
+        {
+          "id": "retained-navigation",
+          "status": "pass",
+          "details": "tapped route target \"Projects\" for route \"Projects\" (355 ops retained cleanly)"
+        },
+        {
+          "id": "ime-session-roundtrip",
+          "status": "skipped",
+          "details": "no text input active on initial route"
+        },
+        {
+          "id": "modal-back-isolation",
+          "status": "pass",
+          "details": "platform.back.request (verify-back-1) handled cleanly with 355 ops and zero probe errors"
+        },
+        {
+          "id": "theme-hot-switch",
+          "status": "pass",
+          "details": "dark -> light system.presets hot-switch rendered cleanly (168 ops)"
+        },
+        {
+          "id": "zero-vsync-idle",
+          "status": "pass",
+          "details": "occlusion and background/foreground lifecycle settled cleanly (nextWakeDelayMs=59600)",
+          "idleWakeDelayMs": 59600
+        }
+      ],
+      "warnings": [
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "first-frame-safe-area",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=8.11, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "retained-navigation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=26.23, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "modal-back-isolation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=6.24, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "modal-back-isolation",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=22.48, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "theme-hot-switch",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=18.34, w=494"
+        },
+        {
+          "code": "HORIZONTAL_CLIP_OVERFLOW",
+          "probeId": "zero-vsync-idle",
+          "message": "Text op \"Pixel Composer Pocket Studio v1.22 ready · 41 categories · 20 official .pxc samples\" overflows horizontal viewport [0,390] at x=10, w=494"
+        }
+      ],
+      "blockingErrors": []
+    }
+  ],
+  "scenarios": [
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "id": "boot_idle_zero_vsync",
+      "title": "Boot Studio Workspace & Verify 10-Frame Zero-Vsync Idle Stability",
+      "route": "workspace",
+      "ok": true,
+      "requiredClicks": 0,
+      "optionalClicks": 0,
+      "optionalSkips": 1,
+      "changedSteps": 0,
+      "totalFrames": 21,
+      "totalEvents": 2,
+      "finalVisibleOps": 354,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\desktop-boot_idle_zero_vsync.png",
+      "screenshotSha256": "868ab643116433aa551fbf2874afb5316a7151bca60b3179de903cfc4201752f",
+      "violations": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "id": "studio_presets_cmdk_and_playback",
+      "title": "Fullscreen Canvas HUD, Floating Presets/PiP/Inspector, Cmd+K & Transport Playback",
+      "route": "workspace",
+      "ok": true,
+      "requiredClicks": 17,
+      "optionalClicks": 8,
+      "optionalSkips": 0,
+      "changedSteps": 39,
+      "totalFrames": 189,
+      "totalEvents": 6,
+      "finalVisibleOps": 336,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\desktop-studio_presets_cmdk_and_playback.png",
+      "screenshotSha256": "3e794d624cd376e5aecafbb6a128659d658609b106e799a8434f6d06730fe7b7",
+      "violations": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "id": "studio_open_real_pxc",
+      "title": "Host file.openedPxc Real Base64 .pxc Import & 8-Frame Budget/Show Gate",
+      "route": "workspace",
+      "ok": true,
+      "requiredClicks": 0,
+      "optionalClicks": 0,
+      "optionalSkips": 0,
+      "changedSteps": 1,
+      "totalFrames": 16,
+      "totalEvents": 2,
+      "finalVisibleOps": 926,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\desktop-studio_open_real_pxc.png",
+      "screenshotSha256": "79bf3c8f83adc060a6ad25d904412b86de44bd6c34a0ada06533978509f7a0ec",
+      "violations": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "id": "paint_studio_tab",
+      "title": "Paint Studio (/canvas) Brush, Symmetry & Pixel Grid Controls",
+      "route": "canvas",
+      "ok": true,
+      "requiredClicks": 4,
+      "optionalClicks": 2,
+      "optionalSkips": 0,
+      "changedSteps": 8,
+      "totalFrames": 52,
+      "totalEvents": 3,
+      "finalVisibleOps": 182,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\desktop-paint_studio_tab.png",
+      "screenshotSha256": "19d883a2b5f11008b0214f8e7c136320e2a8cf4b2cb78b9bef217e155d0ffa2f",
+      "violations": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "id": "rig3d_studio_tab",
+      "title": "Rig 360 Studio (/rig3d) Hardware Decks, Orbit, 360° Paint, Cel Shading, LOO & Export",
+      "route": "rig3d",
+      "ok": true,
+      "requiredClicks": 11,
+      "optionalClicks": 2,
+      "optionalSkips": 0,
+      "changedSteps": 15,
+      "totalFrames": 89,
+      "totalEvents": 5,
+      "finalVisibleOps": 577,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\desktop-rig3d_studio_tab.png",
+      "screenshotSha256": "8fc09cd58e867f358261f3c1c231dcb02cbac2eec6abaa68ca1b40ed34724fb2",
+      "violations": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "id": "node_catalog_tab",
+      "title": "Node Catalog (/catalog) Category Filters & Fuzzy Search Input",
+      "route": "catalog",
+      "ok": true,
+      "requiredClicks": 3,
+      "optionalClicks": 0,
+      "optionalSkips": 1,
+      "changedSteps": 4,
+      "totalFrames": 38,
+      "totalEvents": 3,
+      "finalVisibleOps": 314,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\desktop-node_catalog_tab.png",
+      "screenshotSha256": "1b0baefacc245ff5e0f2027f37147358952a8a8135848308ed0de6baa5c27f7c",
+      "violations": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "id": "export_projects_tab",
+      "title": "Projects & Export (/export) Official Samples, Share Poster Plates & Godot 4 / Unity URP Codegen",
+      "route": "export",
+      "ok": true,
+      "requiredClicks": 8,
+      "optionalClicks": 1,
+      "optionalSkips": 1,
+      "changedSteps": 15,
+      "totalFrames": 712,
+      "totalEvents": 5,
+      "finalVisibleOps": 227,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\desktop-export_projects_tab.png",
+      "screenshotSha256": "4978f4044bd2be5b970932eeb70738588bf9838711ceaf91b02c28cc57eeadcc",
+      "violations": []
+    },
+    {
+      "viewportId": "desktop",
+      "width": 1280,
+      "height": 800,
+      "id": "rapid_route_stress",
+      "title": "Rapid 2x Full-Cycle Route Switching Stress Test (Zero <Show> Stale Read & Zero Blank Frames)",
+      "route": "workspace",
+      "ok": true,
+      "requiredClicks": 10,
+      "optionalClicks": 0,
+      "optionalSkips": 0,
+      "changedSteps": 10,
+      "totalFrames": 52,
+      "totalEvents": 13,
+      "finalVisibleOps": 629,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\desktop-rapid_route_stress.png",
+      "screenshotSha256": "1fce8eb480745f88be76aa12a1f6c22619cc3fa206508bd8a84620e573c05516",
+      "violations": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "id": "boot_idle_zero_vsync",
+      "title": "Boot Studio Workspace & Verify 10-Frame Zero-Vsync Idle Stability",
+      "route": "workspace",
+      "ok": true,
+      "requiredClicks": 0,
+      "optionalClicks": 0,
+      "optionalSkips": 1,
+      "changedSteps": 0,
+      "totalFrames": 21,
+      "totalEvents": 2,
+      "finalVisibleOps": 183,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\mobile-boot_idle_zero_vsync.png",
+      "screenshotSha256": "63ccb266881599399eaf222e013b08303756e31cf996c413f5b07f78f39a66be",
+      "violations": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "id": "studio_presets_cmdk_and_playback",
+      "title": "Fullscreen Canvas HUD, Floating Presets/PiP/Inspector, Cmd+K & Transport Playback",
+      "route": "workspace",
+      "ok": true,
+      "requiredClicks": 17,
+      "optionalClicks": 2,
+      "optionalSkips": 6,
+      "changedSteps": 33,
+      "totalFrames": 615,
+      "totalEvents": 6,
+      "finalVisibleOps": 196,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\mobile-studio_presets_cmdk_and_playback.png",
+      "screenshotSha256": "06aee9551b249604658bd54ed62ba32ca0abec87faadae6b89cb31f56f3f34d9",
+      "violations": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "id": "studio_open_real_pxc",
+      "title": "Host file.openedPxc Real Base64 .pxc Import & 8-Frame Budget/Show Gate",
+      "route": "workspace",
+      "ok": true,
+      "requiredClicks": 0,
+      "optionalClicks": 0,
+      "optionalSkips": 0,
+      "changedSteps": 1,
+      "totalFrames": 16,
+      "totalEvents": 2,
+      "finalVisibleOps": 183,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\mobile-studio_open_real_pxc.png",
+      "screenshotSha256": "e456372af81d012b0e8d58c8a377241aabc4793c73be4a117983f594de0ca507",
+      "violations": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "id": "paint_studio_tab",
+      "title": "Paint Studio (/canvas) Brush, Symmetry & Pixel Grid Controls",
+      "route": "canvas",
+      "ok": true,
+      "requiredClicks": 4,
+      "optionalClicks": 2,
+      "optionalSkips": 0,
+      "changedSteps": 8,
+      "totalFrames": 58,
+      "totalEvents": 3,
+      "finalVisibleOps": 111,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\mobile-paint_studio_tab.png",
+      "screenshotSha256": "1f18914aa1d14ae4959c4b65a00859f565e68afee5bc8b5c5d03d5b05eee58a2",
+      "violations": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "id": "rig3d_studio_tab",
+      "title": "Rig 360 Studio (/rig3d) Hardware Decks, Orbit, 360° Paint, Cel Shading, LOO & Export",
+      "route": "rig3d",
+      "ok": true,
+      "requiredClicks": 11,
+      "optionalClicks": 2,
+      "optionalSkips": 0,
+      "changedSteps": 13,
+      "totalFrames": 329,
+      "totalEvents": 5,
+      "finalVisibleOps": 275,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\mobile-rig3d_studio_tab.png",
+      "screenshotSha256": "5d319f8f7be13fcac11bae4ddf2516267a72c834a67433a5b7604c2bc1edfaa8",
+      "violations": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "id": "node_catalog_tab",
+      "title": "Node Catalog (/catalog) Category Filters & Fuzzy Search Input",
+      "route": "catalog",
+      "ok": true,
+      "requiredClicks": 3,
+      "optionalClicks": 0,
+      "optionalSkips": 1,
+      "changedSteps": 3,
+      "totalFrames": 44,
+      "totalEvents": 3,
+      "finalVisibleOps": 146,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\mobile-node_catalog_tab.png",
+      "screenshotSha256": "ef2e9b8fc78c7053acb735e2fcc2a91e6d1713a9e9e9ab6bf53d696b11cf4cdc",
+      "violations": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "id": "export_projects_tab",
+      "title": "Projects & Export (/export) Official Samples, Share Poster Plates & Godot 4 / Unity URP Codegen",
+      "route": "export",
+      "ok": true,
+      "requiredClicks": 8,
+      "optionalClicks": 1,
+      "optionalSkips": 1,
+      "changedSteps": 10,
+      "totalFrames": 826,
+      "totalEvents": 5,
+      "finalVisibleOps": 88,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\mobile-export_projects_tab.png",
+      "screenshotSha256": "5be5cc9edea14b3b1e121c2c655a9c892a83c3b693c9a24533adc5ab0719e962",
+      "violations": []
+    },
+    {
+      "viewportId": "mobile",
+      "width": 390,
+      "height": 844,
+      "id": "rapid_route_stress",
+      "title": "Rapid 2x Full-Cycle Route Switching Stress Test (Zero <Show> Stale Read & Zero Blank Frames)",
+      "route": "workspace",
+      "ok": true,
+      "requiredClicks": 10,
+      "optionalClicks": 0,
+      "optionalSkips": 0,
+      "changedSteps": 10,
+      "totalFrames": 52,
+      "totalEvents": 13,
+      "finalVisibleOps": 343,
+      "screenshotPath": "D:\\a\\_temp\\ui-walkthrough\\screenshots\\mobile-rapid_route_stress.png",
+      "screenshotSha256": "cf2c063891de25c490bc18514184ab61321dc0b15e6b0e54bca670a626401753",
+      "violations": []
+    }
+  ]
+}
