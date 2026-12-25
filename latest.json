@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "stage": "check",
+  "source_sha": "6b76c23e2b4d1f1c0bf2f3df4b96a2c01bf3af63",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51717398763",
+  "diagnostics": "\n> bitdance-pocket@1.21.9 check\n> node scripts/run_pocket_cli.mjs check\n\n[pocket-typecheck] src/ui/node-graph-view.tsx:221:44 - error TS2322: Type '{ nodeId: null; dx: number; dy: number; }' is not assignable to type 'void'.\ncheck_project: failed (1 type error(s), 0 convention error(s) in D:\\a\\bitdance-pocket-ci\\bitdance-pocket-ci\\private-src)\n"
+}
