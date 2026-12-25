@@ -3,6 +3,8 @@ name: UI Full Walkthrough & Pocket Probe Gate
 on:
   push:
     branches: [main, 'ci/**']
+  schedule:
+    - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
       branch:
@@ -29,13 +31,28 @@ jobs:
     steps:
       - name: Resolve Target Branch
         id: target_ref
+        env:
+          PRIVATE_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
         run: |
           set -euo pipefail
           MANUAL_BRANCH="${{ inputs.branch }}"
           if [[ -n "$MANUAL_BRANCH" ]]; then
             echo "branch=${MANUAL_BRANCH}" >> "$GITHUB_OUTPUT"
           elif [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
-            echo "branch=${GITHUB_REF_NAME#ci/}" >> "$GITHUB_OUTPUT"
+            CANDIDATE="${GITHUB_REF_NAME#ci/}"
+            RESOLVED="$CANDIDATE"
+            if [[ -n "$PRIVATE_TOKEN" ]]; then
+              REMOTE_URL="https://x-access-token:${PRIVATE_TOKEN}@github.com/CodeEagle/bitdance-pocket.git"
+              if ! git ls-remote --exit-code --heads "$REMOTE_URL" "refs/heads/${CANDIDATE}" >/dev/null 2>&1; then
+                if [[ "$CANDIDATE" =~ ^(feat|fix|chore|perf|refactor|exp)-(.+)$ ]]; then
+                  ALT="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
+                  if git ls-remote --exit-code --heads "$REMOTE_URL" "refs/heads/${ALT}" >/dev/null 2>&1; then
+                    RESOLVED="$ALT"
+                  fi
+                fi
+              fi
+            fi
+            echo "branch=${RESOLVED}" >> "$GITHUB_OUTPUT"
           else
             echo "branch=main" >> "$GITHUB_OUTPUT"
           fi
@@ -70,7 +87,7 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Install Aligned Pocket SDK & Run UI Walkthrough Gate
+      - name: Install Aligned Pocket SDK & Run UI Walkthrough + Full Probe Audit Gate
         working-directory: private-src
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -107,17 +124,21 @@ jobs:
 
           node "$POCKET_SDK_ROOT/scripts/create_project.mjs" --sync-agents . --sdk-root="$POCKET_SDK_ROOT"
 
-          echo "=== Step 1: UI Manifest & Route Sync Gate (--check-sync) ==="
+          echo "=== Step 1: UI Manifest & Route Sync Gate (--check-sync) + Probe Engine Unit Tests ==="
           node --experimental-strip-types scripts/ci-ui-walkthrough.mjs --check-sync
+          if [[ -f "tests/test_w91e_probe_audit_engine.mjs" ]]; then
+            node --experimental-strip-types tests/test_w91e_probe_audit_engine.mjs
+          fi
 
           echo "=== Step 2: Check, Strict Lint & Compile Real QJBC + PAK ==="
           npm run check
           npm run lint
           npm run build
 
-          echo "=== Step 3: Native pocket_probe Full UI Walkthrough ==="
+          echo "=== Step 3: Native pocket_probe Full UI Walkthrough & Full-App Probe Audit (--full-audit) ==="
           mkdir -p "$RUNNER_TEMP/ui-walkthrough"
-          node --input-type=module - <<'EOF_WALK'
+          WALK_STATUS=0
+          node --input-type=module - <<'EOF_WALK' || WALK_STATUS=$?
           import { spawnSync } from "node:child_process";
           import { join } from "node:path";
           import { pathToFileURL } from "node:url";
@@ -125,29 +146,44 @@ jobs:
           const sdkRoot = process.env.POCKET_SDK_ROOT;
           const { prebuiltEnvironment } = await import(pathToFileURL(join(sdkRoot, "scripts/prebuilt_tools.mjs")).href);
           const env = prebuiltEnvironment(sdkRoot);
-          const res = spawnSync(
-            env.POCKET_BUN,
-            [
-              "scripts/ci-ui-walkthrough.mjs",
-              "--sdk-root", sdkRoot,
-              "--out-dir", join(process.env.RUNNER_TEMP, "ui-walkthrough"),
-              "--summary-out", process.env.GITHUB_STEP_SUMMARY,
-            ],
-            { stdio: "inherit", env },
-          );
+          const walkArgs = [
+            "scripts/ci-ui-walkthrough.mjs",
+            "--sdk-root", sdkRoot,
+            "--out-dir", join(process.env.RUNNER_TEMP, "ui-walkthrough"),
+            "--summary-out", process.env.GITHUB_STEP_SUMMARY,
+          ];
+          const fs = await import("node:fs");
+          if (fs.existsSync("scripts/probe-audit-engine.mjs")) {
+            walkArgs.push("--full-audit");
+          }
+          const res = spawnSync(env.POCKET_BUN, walkArgs, { stdio: "inherit", env });
           if (res.error) { console.error(res.error); process.exit(1); }
           process.exit(res.status ?? 1);
           EOF_WALK
+
+          if [[ -f "$RUNNER_TEMP/ui-walkthrough/app-health-summary.md" ]]; then
+            if ! grep -Fq "BitDance Studio App Health Scorecard" "$GITHUB_STEP_SUMMARY" 2>/dev/null; then
+              cat "$RUNNER_TEMP/ui-walkthrough/app-health-summary.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          if [[ "$WALK_STATUS" -ne 0 ]]; then
+            exit "$WALK_STATUS"
+          fi
 
       - name: Wipe Private Source Before Uploading Report
         if: always()
         run: rm -rf -- private-src
 
-      - name: Upload UI Walkthrough Report & Screenshots
+      - name: Upload UI Walkthrough Report, Health Scorecard & Screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui-walkthrough-report
-          path: ${{ runner.temp }}/ui-walkthrough
+          path: |
+            ${{ runner.temp }}/ui-walkthrough/app-health-scorecard.json
+            ${{ runner.temp }}/ui-walkthrough/app-health-summary.md
+            ${{ runner.temp }}/ui-walkthrough/ui-walkthrough-report.json
+            ${{ runner.temp }}/ui-walkthrough/ui-walkthrough-summary.md
+            ${{ runner.temp }}/ui-walkthrough/screenshots/
           if-no-files-found: ignore
           compression-level: 6
