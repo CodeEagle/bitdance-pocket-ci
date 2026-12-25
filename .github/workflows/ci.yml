@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      require_notarization:
+        description: 'Require Apple Developer ID signing and Notarization (fail instead of ad-hoc fallback if secrets are missing)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -26,11 +32,33 @@ jobs:
 
       - name: Resolve Target Branch
         id: target_ref
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          GH_SERVER_URL: ${{ github.server_url }}
         run: |
           set -euo pipefail
           if [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
             SUFFIX="${GITHUB_REF_NAME#ci/}"
-            echo "branch=${SUFFIX}" >> "$GITHUB_OUTPUT"
+            TARGET_BRANCH="${SUFFIX}"
+            if [[ -n "${PRIVATE_REPO_TOKEN:-}" ]]; then
+              AUTH_B64="$(printf 'x-access-token:%s' "${PRIVATE_REPO_TOKEN}" | base64 | tr -d '\r\n')"
+              ls_priv_head() {
+                git -c "http.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+                  ls-remote --exit-code --heads "${GH_SERVER_URL}/CodeEagle/bitdance-pocket.git" "$1" >/dev/null 2>&1
+              }
+              if ! ls_priv_head "${TARGET_BRANCH}"; then
+                for pfx in feat fix perf refactor chore docs test ci; do
+                  if [[ "${SUFFIX}" == "${pfx}-"* ]]; then
+                    CANDIDATE="${pfx}/${SUFFIX#${pfx}-}"
+                    if ls_priv_head "${CANDIDATE}"; then
+                      TARGET_BRANCH="${CANDIDATE}"
+                      break
+                    fi
+                  fi
+                done
+              fi
+            fi
+            echo "branch=${TARGET_BRANCH}" >> "$GITHUB_OUTPUT"
             echo "oracle_branch=oracle-a-${SUFFIX}" >> "$GITHUB_OUTPUT"
             echo "status_branch=ci-status-${SUFFIX}" >> "$GITHUB_OUTPUT"
           else
@@ -365,11 +393,33 @@ jobs:
 
       - name: Resolve Target Branch
         id: target_ref
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          GH_SERVER_URL: ${{ github.server_url }}
         run: |
           set -euo pipefail
           if [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
             SUFFIX="${GITHUB_REF_NAME#ci/}"
-            echo "branch=${SUFFIX}" >> "$GITHUB_OUTPUT"
+            TARGET_BRANCH="${SUFFIX}"
+            if [[ -n "${PRIVATE_REPO_TOKEN:-}" ]]; then
+              AUTH_B64="$(printf 'x-access-token:%s' "${PRIVATE_REPO_TOKEN}" | base64 | tr -d '\r\n')"
+              ls_priv_head() {
+                git -c "http.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+                  ls-remote --exit-code --heads "${GH_SERVER_URL}/CodeEagle/bitdance-pocket.git" "$1" >/dev/null 2>&1
+              }
+              if ! ls_priv_head "${TARGET_BRANCH}"; then
+                for pfx in feat fix perf refactor chore docs test ci; do
+                  if [[ "${SUFFIX}" == "${pfx}-"* ]]; then
+                    CANDIDATE="${pfx}/${SUFFIX#${pfx}-}"
+                    if ls_priv_head "${CANDIDATE}"; then
+                      TARGET_BRANCH="${CANDIDATE}"
+                      break
+                    fi
+                  fi
+                done
+              fi
+            fi
+            echo "branch=${TARGET_BRANCH}" >> "$GITHUB_OUTPUT"
             echo "oracle_branch=oracle-a-${SUFFIX}" >> "$GITHUB_OUTPUT"
             echo "status_branch=ci-status-${SUFFIX}" >> "$GITHUB_OUTPUT"
           else
@@ -574,6 +624,7 @@ jobs:
       source_sha: ${{ needs.pocket-guest-windows.outputs.source_sha }}
       sdk_version: ${{ needs.pocket-guest-windows.outputs.sdk_version }}
       bytecode_abi: ${{ needs.pocket-guest-windows.outputs.bytecode_abi }}
+      macos_notarized: ${{ steps.pkg_macos.outputs.macos_notarized }}
     env:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       SOURCE_SHA: ${{ needs.pocket-guest-windows.outputs.source_sha }}
@@ -586,11 +637,33 @@ jobs:
 
       - name: Resolve Target Branch
         id: target_ref
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          GH_SERVER_URL: ${{ github.server_url }}
         run: |
           set -euo pipefail
           if [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
             SUFFIX="${GITHUB_REF_NAME#ci/}"
-            echo "branch=${SUFFIX}" >> "$GITHUB_OUTPUT"
+            TARGET_BRANCH="${SUFFIX}"
+            if [[ -n "${PRIVATE_REPO_TOKEN:-}" ]]; then
+              AUTH_B64="$(printf 'x-access-token:%s' "${PRIVATE_REPO_TOKEN}" | base64 | tr -d '\r\n')"
+              ls_priv_head() {
+                git -c "http.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+                  ls-remote --exit-code --heads "${GH_SERVER_URL}/CodeEagle/bitdance-pocket.git" "$1" >/dev/null 2>&1
+              }
+              if ! ls_priv_head "${TARGET_BRANCH}"; then
+                for pfx in feat fix perf refactor chore docs test ci; do
+                  if [[ "${SUFFIX}" == "${pfx}-"* ]]; then
+                    CANDIDATE="${pfx}/${SUFFIX#${pfx}-}"
+                    if ls_priv_head "${CANDIDATE}"; then
+                      TARGET_BRANCH="${CANDIDATE}"
+                      break
+                    fi
+                  fi
+                done
+              fi
+            fi
+            echo "branch=${TARGET_BRANCH}" >> "$GITHUB_OUTPUT"
             echo "oracle_branch=oracle-a-${SUFFIX}" >> "$GITHUB_OUTPUT"
             echo "status_branch=ci-status-${SUFFIX}" >> "$GITHUB_OUTPUT"
           else
@@ -640,10 +713,17 @@ jobs:
           path: ${{ runner.temp }}/guest-web-dist
 
       - name: Build Native macOS arm64 + iOS arm64 Clients & Package Releases
-        id: gate_build
+        id: pkg_macos
         working-directory: private-src
         env:
           POCKET_OPEN_SDK_DIR: ${{ github.workspace }}/pocket-open-sdk
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 || secrets.MACOS_DEVELOPER_ID_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD || secrets.MACOS_DEVELOPER_ID_PASSWORD }}
+          MACOS_DEVELOPER_ID_APP: ${{ secrets.MACOS_DEVELOPER_ID_APP }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          REQUIRE_NOTARIZATION: ${{ (inputs.require_notarization && 'true') || vars.MACOS_REQUIRE_NOTARIZATION || 'false' }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bin-shim"
@@ -768,27 +848,110 @@ jobs:
             done
 
             local staged_app="$RUNNER_TEMP/macos-stage/$app_basename"
+            rm -rf "$staged_app"
             ditto "$macos_app" "$staged_app"
-            codesign --force --deep --sign - "$staged_app"
-            if [[ -f scripts/build_macos_quicklook_appex.sh ]]; then
-              node -e '
-                const fs = require("node:fs");
-                const p = "scripts/build_macos_quicklook_appex.sh";
-                fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace("HOST_ARCH=\"$(uname -m)\"", "HOST_ARCH=\"arm64\""));
-              '
-              bash scripts/build_macos_quicklook_appex.sh --app "$staged_app"
+
+            local req_notarization_lc
+            req_notarization_lc="$(printf '%s' "${REQUIRE_NOTARIZATION:-false}" | tr '[:upper:]' '[:lower:]')"
+
+            local missing_secrets=()
+            [[ -z "${APPLE_CERT_P12_BASE64:-}" ]] && missing_secrets+=("APPLE_CERT_P12_BASE64 (or MACOS_DEVELOPER_ID_P12_BASE64)")
+            [[ -z "${APPLE_CERT_PASSWORD:-}" ]] && missing_secrets+=("APPLE_CERT_PASSWORD (or MACOS_DEVELOPER_ID_PASSWORD)")
+            [[ -z "${ASC_KEY_ID:-}" ]] && missing_secrets+=("ASC_KEY_ID")
+            [[ -z "${ASC_ISSUER_ID:-}" ]] && missing_secrets+=("ASC_ISSUER_ID")
+            [[ -z "${ASC_KEY_P8_BASE64:-}" ]] && missing_secrets+=("ASC_KEY_P8_BASE64")
+
+            if [[ ${#missing_secrets[@]} -eq 0 ]]; then
+              (
+                set -euo pipefail
+                EXISTING_KEYCHAINS=()
+                while IFS= read -r kc_line; do
+                  kc_clean="$(printf '%s' "$kc_line" | sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//')"
+                  [[ -n "$kc_clean" ]] && EXISTING_KEYCHAINS+=("$kc_clean")
+                done < <(security list-keychain -d user)
+
+                KEYCHAIN_PATH="$RUNNER_TEMP/w91c-signing-$$.keychain-db"
+                KEYCHAIN_PW="$(openssl rand -hex 24)"
+                P12_PATH="$RUNNER_TEMP/w91c-developer-id-$$.p12"
+                P8_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+
+                cleanup_macos_signing() {
+                  rm -f "$P12_PATH" "$P8_PATH"
+                  if [[ ${#EXISTING_KEYCHAINS[@]} -gt 0 ]]; then
+                    security list-keychain -d user -s "${EXISTING_KEYCHAINS[@]}" >/dev/null 2>&1 || true
+                  fi
+                  security delete-keychain "$KEYCHAIN_PATH" >/dev/null 2>&1 || true
+                }
+                trap cleanup_macos_signing EXIT
+
+                printf '%s' "$APPLE_CERT_P12_BASE64" | tr -d '\r\n ' | base64 --decode > "$P12_PATH"
+                if [[ "$ASC_KEY_P8_BASE64" == *"-----BEGIN"* ]]; then
+                  printf '%s\n' "$ASC_KEY_P8_BASE64" > "$P8_PATH"
+                else
+                  printf '%s' "$ASC_KEY_P8_BASE64" | tr -d '\r\n ' | base64 --decode > "$P8_PATH"
+                fi
+                chmod 600 "$P12_PATH" "$P8_PATH"
+
+                security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+                security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+                security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+                security import "$P12_PATH" -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+                security list-keychain -d user -s "$KEYCHAIN_PATH" "${EXISTING_KEYCHAINS[@]}"
+                security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+
+                DEV_ID="${MACOS_DEVELOPER_ID_APP:-}"
+                if [[ -z "$DEV_ID" ]]; then
+                  DEV_ID="$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Developer ID Application[^"]*\)".*/\1/p' | head -n 1 || true)"
+                fi
+                if [[ -z "$DEV_ID" ]]; then
+                  echo "::error::No valid 'Developer ID Application' certificate found in imported .p12 keychain." >&2
+                  security find-identity -v -p codesigning >&2 || true
+                  exit 1
+                fi
+                echo "Resolved macOS Developer ID signing identity: ${DEV_ID}"
+
+                if [[ -f scripts/build_macos_quicklook_appex.sh ]]; then
+                  bash scripts/build_macos_quicklook_appex.sh --app "$staged_app" --arch arm64 --sign-identity "$DEV_ID"
+                fi
+
+                ASC_PRIVATE_KEY_PATH="$P8_PATH" MACOS_DEVELOPER_ID_APP="$DEV_ID" bash scripts/notarize_and_package_macos.sh \
+                  --mode dmg \
+                  --app "$staged_app" \
+                  --zip-out "$DIST_OUT/PixelComposerPocket-macos-arm64.zip" \
+                  --dmg-out "$DIST_OUT/PixelComposerPocket-macos-arm64.dmg" \
+                  --version "1.22.0"
+              )
+              echo "macos_notarized=true" >> "$GITHUB_OUTPUT"
+              printf 'true' > "$RUNNER_TEMP/macos_notarized.txt"
+            else
+              local missing_csv
+              missing_csv="$(IFS=', '; echo "${missing_secrets[*]}")"
+              if [[ "$req_notarization_lc" == "true" || "$req_notarization_lc" == "1" || "$req_notarization_lc" == "yes" ]]; then
+                echo "::error::macOS Developer ID signing & Apple Notarization required (REQUIRE_NOTARIZATION=true), but missing required secrets: ${missing_csv}" >&2
+                return 1
+              fi
+              echo "::warning::Missing macOS Developer ID / Apple Notarization secrets (${missing_csv}); falling back to ad-hoc signing."
+
+              codesign --force --deep --sign - "$staged_app"
+              if [[ -f scripts/build_macos_quicklook_appex.sh ]]; then
+                bash scripts/build_macos_quicklook_appex.sh --app "$staged_app" --arch arm64 --sign-identity -
+              fi
+              codesign --force --sign - --entitlements flutter/macos/Runner/Release.entitlements "$staged_app"
+              codesign --verify --deep --strict "$staged_app"
+
+              local macos_zip="$DIST_OUT/PixelComposerPocket-macos-arm64.zip"
+              ditto -c -k --sequesterRsrc --keepParent "$staged_app" "$macos_zip"
+              (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.zip" > "PixelComposerPocket-macos-arm64.zip.sha256")
+
+              ditto "$staged_app" "$RUNNER_TEMP/dmg-stage/$app_basename"
+              ln -sf /Applications "$RUNNER_TEMP/dmg-stage/Applications"
+              local macos_dmg="$DIST_OUT/PixelComposerPocket-macos-arm64.dmg"
+              hdiutil create -volname "$app_stem" -srcfolder "$RUNNER_TEMP/dmg-stage" -ov -format UDZO "$macos_dmg"
+              (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.dmg" > "PixelComposerPocket-macos-arm64.dmg.sha256")
+
+              echo "macos_notarized=false" >> "$GITHUB_OUTPUT"
+              printf 'false' > "$RUNNER_TEMP/macos_notarized.txt"
             fi
-            codesign --force --sign - --entitlements flutter/macos/Runner/Release.entitlements "$staged_app"
-            codesign --verify --deep --strict "$staged_app"
-
-            local macos_zip="$DIST_OUT/PixelComposerPocket-macos-arm64.zip"
-            ditto -c -k --sequesterRsrc --keepParent "$staged_app" "$macos_zip"
-            (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.zip" > "PixelComposerPocket-macos-arm64.zip.sha256")
-
-            ditto "$staged_app" "$RUNNER_TEMP/dmg-stage/$app_basename"
-            local macos_dmg="$DIST_OUT/PixelComposerPocket-macos-arm64.dmg"
-            hdiutil create -volname "$app_stem" -srcfolder "$RUNNER_TEMP/dmg-stage" -ov -format UDZO "$macos_dmg"
-            (cd "$DIST_OUT" && shasum -a 256 "PixelComposerPocket-macos-arm64.dmg" > "PixelComposerPocket-macos-arm64.dmg.sha256")
           }
           run_gate "package:macos" package_macos_bundle
 
@@ -891,10 +1054,15 @@ jobs:
 
           emit_final_report() {
             node --input-type=module - <<'EOF'
-          import { readFileSync, statSync, writeFileSync } from "node:fs";
+          import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 
           const distDir = `${process.env.RUNNER_TEMP}/native-dist`;
           const guestMeta = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/guest-web-dist/guest-meta.json`, "utf8"));
+          const notarizedFlagPath = `${process.env.RUNNER_TEMP}/macos_notarized.txt`;
+          const macosNotarized = existsSync(notarizedFlagPath) && readFileSync(notarizedFlagPath, "utf8").trim() === "true";
+          const macosSignLabel = macosNotarized
+            ? "Developer ID Signed & Apple Notarized (Gatekeeper Verified)"
+            : "Ad-hoc signed (Developer ID secrets pending)";
 
           const sizes = {
             app_qjbc_bytes: guestMeta.app_qjbc_bytes,
@@ -913,6 +1081,7 @@ jobs:
             sdk_version: guestMeta.sdk_version,
             open_sdk_version: guestMeta.open_sdk_version,
             bytecode_abi: guestMeta.bytecode_abi,
+            macos_notarized: macosNotarized,
             gates: [
               "install-sdk",
               "check:compliance",
@@ -938,7 +1107,7 @@ jobs:
             `- **Private Source Commit**: \`${guestMeta.source_sha}\``,
             `- **Pocket Toolchain & Open-SDK**: \`sdk-v${guestMeta.sdk_version}\` / \`open-sdk v${guestMeta.open_sdk_version}\``,
             `- **QuickJS Bytecode ABI**: \`${guestMeta.bytecode_abi}\``,
-            `- **Native macOS Client**: \`PixelComposerPocket-macos-arm64.dmg\` (${(sizes.macos_dmg_bytes / 1048576).toFixed(2)} MB) & \`.zip\` (${(sizes.macos_zip_bytes / 1048576).toFixed(2)} MB)`,
+            `- **Native macOS Client**: \`PixelComposerPocket-macos-arm64.dmg\` (${(sizes.macos_dmg_bytes / 1048576).toFixed(2)} MB) & \`.zip\` (${(sizes.macos_zip_bytes / 1048576).toFixed(2)} MB) — **${macosSignLabel}**`,
             `- **Native iOS Runner**: \`PixelComposerPocket-ios-arm64-unsigned.app.zip\` (${(sizes.ios_zip_bytes / 1048576).toFixed(2)} MB)`,
             `- **Guest Payload**: \`app.qjbc\` = ${sizes.app_qjbc_bytes} B, \`app.pak\` = ${sizes.app_pak_bytes} B`,
             "",
@@ -956,6 +1125,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/step.log" "$RUNNER_TEMP/macos-stage" "$RUNNER_TEMP/dmg-stage"
+          rm -f "$RUNNER_TEMP"/w91c-signing-*.keychain-db "$RUNNER_TEMP"/w91c-developer-id-*.p12 "$RUNNER_TEMP"/AuthKey_*.p8
           if [[ -f "$RUNNER_TEMP/ci-report.json" ]]; then
             export RUN_ID="${{ github.run_id }}"
             cd ci-runner
@@ -1018,11 +1188,33 @@ jobs:
 
       - name: Resolve Target Branch
         id: target_ref
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          GH_SERVER_URL: ${{ github.server_url }}
         run: |
           set -euo pipefail
           if [[ "${GITHUB_REF_NAME}" == ci/* ]]; then
             SUFFIX="${GITHUB_REF_NAME#ci/}"
-            echo "branch=${SUFFIX}" >> "$GITHUB_OUTPUT"
+            TARGET_BRANCH="${SUFFIX}"
+            if [[ -n "${PRIVATE_REPO_TOKEN:-}" ]]; then
+              AUTH_B64="$(printf 'x-access-token:%s' "${PRIVATE_REPO_TOKEN}" | base64 | tr -d '\r\n')"
+              ls_priv_head() {
+                git -c "http.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+                  ls-remote --exit-code --heads "${GH_SERVER_URL}/CodeEagle/bitdance-pocket.git" "$1" >/dev/null 2>&1
+              }
+              if ! ls_priv_head "${TARGET_BRANCH}"; then
+                for pfx in feat fix perf refactor chore docs test ci; do
+                  if [[ "${SUFFIX}" == "${pfx}-"* ]]; then
+                    CANDIDATE="${pfx}/${SUFFIX#${pfx}-}"
+                    if ls_priv_head "${CANDIDATE}"; then
+                      TARGET_BRANCH="${CANDIDATE}"
+                      break
+                    fi
+                  fi
+                done
+              fi
+            fi
+            echo "branch=${TARGET_BRANCH}" >> "$GITHUB_OUTPUT"
             echo "oracle_branch=oracle-a-${SUFFIX}" >> "$GITHUB_OUTPUT"
             echo "status_branch=ci-status-${SUFFIX}" >> "$GITHUB_OUTPUT"
           else
@@ -1268,20 +1460,26 @@ jobs:
           SOURCE_SHA: ${{ needs.pocket-build-macos.outputs.source_sha }}
           SDK_VER: ${{ needs.pocket-build-macos.outputs.sdk_version }}
           ABI: ${{ needs.pocket-build-macos.outputs.bytecode_abi }}
+          MACOS_NOTARIZED: ${{ needs.pocket-build-macos.outputs.macos_notarized == 'true' && 'true' || 'false' }}
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
           TAG="v1.22.0-latest"
+          if [[ "${MACOS_NOTARIZED}" == "true" ]]; then
+            MACOS_SIGN_STATUS="Developer ID Signed & Apple Notarized (Gatekeeper Verified)"
+          else
+            MACOS_SIGN_STATUS="Ad-hoc signed (Developer ID secrets pending)"
+          fi
           cat > release-notes.md <<EOF_NOTES
           ## Pixel Composer Pocket — Native Desktop & Mobile Clients (\`v1.22.0.40\`)
 
           Standalone cross-platform native clients built from \`CodeEagle/bitdance-pocket@${SOURCE_SHA:0:12}\` on \`PocketFlutter/pocket-open-sdk\` (\`sdk-v${SDK_VER}\`, ABI \`${ABI}\`).
 
           ### Direct Downloads
-          - **macOS Apple Silicon (\`arm64\`, macOS 12.0+)**:
-            - \`PixelComposerPocket-macos-arm64.dmg\` (Disk Image)
-            - \`PixelComposerPocket-macos-arm64.zip\` (Ad-hoc signed \`Pixel Composer Pocket.app\`)
+          - **macOS Apple Silicon (\`arm64\`, macOS 12.0+ · ${MACOS_SIGN_STATUS})**:
+            - \`PixelComposerPocket-macos-arm64.dmg\` (Disk Image — ${MACOS_SIGN_STATUS})
+            - \`PixelComposerPocket-macos-arm64.zip\` (\`BitDance Studio.app\` — ${MACOS_SIGN_STATUS})
             - One-command local pull & launch: \`npm run native:open\`
           - **Android (\`arm64-v8a\`, Android 7.0+)**:
             - \`PixelComposerPocket-android-arm64.apk\`
