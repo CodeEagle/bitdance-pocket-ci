@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "stage": "emit:ci-report",
+  "source_sha": "892f6d8fc916ed06739af86f90c37676aa568aba",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/51740508064",
+  "diagnostics": "node:fs:1795\n  const stats = binding.stat(\n                        ^\n\nError: ENOENT: no such file or directory, stat '/Users/runner/work/_temp/native-dist/PixelComposerPocket-macos-arm64.zip'\n    at statSync (node:fs:1795:25)\n    at file:///Users/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/[eval1]:15:20\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async node:internal/modules/esm/loader:224:26\n    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'stat',\n  path: '/Users/runner/work/_temp/native-dist/PixelComposerPocket-macos-arm64.zip'\n}\n\nNode.js v24.19.0\n"
+}
