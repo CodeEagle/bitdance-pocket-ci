@@ -1,0 +1,25 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_w54a_f32_noise_and_visual_alignment.mjs
+[PASS] Fire-Pillar_122040.pxc       f= 8 rmse=27.5726 <= 31.50 (1947ms) [3D BLEND_NORMAL alpha fix]
+[PASS] Abstract-Hex_122003.pxc      f=15 rmse=57.9425 <= 62.00 (937ms) [Hex + zero-alloc Smear f=15]
+[PASS] Chocolate_122003.pxc         f= 2 rmse=4.4577 <= 4.50 (360ms) [3D cylinder non-regression]
+[PASS] Planet_122003.pxc            f=23 rmse=42.3018 <= 42.35 (780ms) [Simplex noise non-regression]
+[PASS] Ocean-wave_122003.pxc        f= 9 rmse=66.1488 <= 66.45 (212ms) [Cellular+Simplex non-regression]
+[PASS] Rocky-Path_122003.pxc        f= 0 rmse=35.6484 <= 63.30 (791ms) [Cellular+Scratch non-regression]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Alphabet-Rock_122003.pxc (f=4): RMSE 39.0351 > 38.95 (Simplex+Aniso non-regression)
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w54a_f32_noise_and_visual_alignment.mjs:66:10
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
