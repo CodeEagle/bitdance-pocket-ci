@@ -1,7 +1,33 @@
 {
-  "status": "failed",
-  "stage": "check:compliance",
-  "source_sha": "de8612d37451f9298b9dbbf2cc54ace638ef7398",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/52174227543",
-  "diagnostics": "\n> bitdance-pocket@1.21.9 check:compliance\n> node scripts/check_pocket_compliance.mjs\n\n[check:compliance] FAILED:\n  - src/bptr/bptr-v20-procedural-hair.ts: line count 1041 exceeds 1000\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "e0d5c440b224d757033eb3761e5c9955b8959b15",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/52179480267",
+  "sdk_version": "0.1.49",
+  "open_sdk_version": "0.1.51",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "macos_notarized": true,
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 4250527,
+    "app_pak_bytes": 61696,
+    "pocketjs_wasm_bytes": 2870008,
+    "macos_zip_bytes": 15703532,
+    "macos_dmg_bytes": 17971752,
+    "ios_zip_bytes": 12564812
+  }
 }
