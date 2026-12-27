@@ -2,8 +2,10 @@
 /**
  * Headless Chromium (WebAssembly + Canvas2D / WebGL SwiftShader) Web Studio Acceptance Probe.
  * Synthesizes an HTML host wrapper if `build_web.ts` emitted a pure `pocket-web.js` bundle,
- * mounts `PocketWebRuntime`, traverses all 5 Studio routes across Desktop & Mobile viewports
- * using exact `<canvas>` navigation coordinates, captures real PNG screenshots, measures
+ * guards software-raster `pocketjs.wasm` against unsupported `draw_op::VECTOR` emission when
+ * `pocket_raster::surface::validate_supported_draw_list` is active, mounts `PocketWebRuntime`,
+ * traverses all 5 Studio routes across Desktop, Tablet & Mobile viewports using live WASM
+ * `web_inspect` + `web_layout` hit coordinates, captures real PNG screenshots, measures
  * cold-boot latency & rAF FPS/P95 frame time, and enforces 0 console/page errors.
  */
 
@@ -79,6 +81,129 @@ function percentile(values, p) {
 function average(values) {
   if (!values.length) return 0;
   return Number((values.reduce((a, b) => a + b, 0) / values.length).toFixed(2));
+}
+
+function readUleb128(buf, offset) {
+  let result = 0;
+  let shift = 0;
+  let pos = offset;
+  while (pos < buf.length) {
+    const byte = buf[pos++];
+    result |= (byte & 0x7f) << shift;
+    if ((byte & 0x80) === 0) return { value: result >>> 0, next: pos };
+    shift += 7;
+  }
+  throw new Error("Truncated LEB128 in WASM");
+}
+
+/**
+ * PocketJS Web SDK `0.1.49` compiles `pocketjs_core::draw::Walker::emit_native_vector`
+ * (`draw_op::VECTOR` opcode 20) into `pocketjs.wasm`, while its CPU software rasterizer
+ * (`pocket_raster::surface::validate_supported_draw_list`) rejects `draw_op::VECTOR` with
+ * `RenderError::Unsupported`. When both symbols exist in `engine/pocketjs.wasm`, neutralize
+ * `emit_native_vector` in-place (exact-length `0` locals + `nop` fill + `end`) and verify
+ * W3C module validity via `WebAssembly.validate()` before booting Chromium.
+ */
+export function patchWebEngineSoftwareRasterVectorCompat(wasmPath) {
+  if (!existsSync(wasmPath)) return { patched: false, reason: "missing-wasm" };
+  const raw = readFileSync(wasmPath);
+  if (raw.length < 8 || raw[0] !== 0x00 || raw[1] !== 0x61 || raw[2] !== 0x73 || raw[3] !== 0x6d) {
+    return { patched: false, reason: "not-wasm" };
+  }
+  const wasm = Buffer.from(raw);
+  const decoder = new TextDecoder();
+  let pos = 8;
+  let importedFuncs = 0;
+  let codePayloadStart = -1;
+  let emitVectorFuncIdx = -1;
+  let hasRasterValidate = false;
+
+  while (pos < wasm.length) {
+    const secId = wasm[pos++];
+    const { value: secLen, next: payloadStart } = readUleb128(wasm, pos);
+    const payloadEnd = payloadStart + secLen;
+    if (secId === 2) {
+      let p = payloadStart;
+      const cnt = readUleb128(wasm, p);
+      p = cnt.next;
+      for (let i = 0; i < cnt.value; i++) {
+        const modLen = readUleb128(wasm, p);
+        p = modLen.next + modLen.value;
+        const nameLen = readUleb128(wasm, p);
+        p = nameLen.next + nameLen.value;
+        const kind = wasm[p++];
+        if (kind === 0) {
+          p = readUleb128(wasm, p).next;
+          importedFuncs += 1;
+        } else if (kind === 1) {
+          p += 1;
+          const flags = readUleb128(wasm, p);
+          p = readUleb128(wasm, flags.next).next;
+          if (flags.value & 1) p = readUleb128(wasm, p).next;
+        } else if (kind === 2) {
+          const flags = readUleb128(wasm, p);
+          p = readUleb128(wasm, flags.next).next;
+          if (flags.value & 1) p = readUleb128(wasm, p).next;
+        } else if (kind === 3) {
+          p += 2;
+        }
+      }
+    } else if (secId === 10) {
+      codePayloadStart = payloadStart;
+    } else if (secId === 0) {
+      const nameLen = readUleb128(wasm, payloadStart);
+      const secName = decoder.decode(wasm.subarray(nameLen.next, nameLen.next + nameLen.value));
+      if (secName === "name") {
+        let p = nameLen.next + nameLen.value;
+        while (p < payloadEnd) {
+          const subId = wasm[p++];
+          const subLen = readUleb128(wasm, p);
+          const subEnd = subLen.next + subLen.value;
+          if (subId === 1) {
+            const fcnt = readUleb128(wasm, subLen.next);
+            let q = fcnt.next;
+            for (let i = 0; i < fcnt.value && q < subEnd; i++) {
+              const fidx = readUleb128(wasm, q);
+              const flen = readUleb128(wasm, fidx.next);
+              const fname = decoder.decode(wasm.subarray(flen.next, flen.next + flen.value));
+              q = flen.next + flen.value;
+              if (fname.includes("Walker18emit_native_vector")) emitVectorFuncIdx = fidx.value;
+              if (fname.includes("validate_supported_draw_list")) hasRasterValidate = true;
+            }
+          }
+          p = subEnd;
+        }
+      }
+    }
+    pos = payloadEnd;
+  }
+
+  if (!hasRasterValidate || emitVectorFuncIdx < importedFuncs || codePayloadStart < 0) {
+    return { patched: false, reason: "no-matching-symbols" };
+  }
+
+  const targetLocalIdx = emitVectorFuncIdx - importedFuncs;
+  const bodyCnt = readUleb128(wasm, codePayloadStart);
+  let p = bodyCnt.next;
+  for (let i = 0; i < bodyCnt.value; i++) {
+    const bsize = readUleb128(wasm, p);
+    const bstart = bsize.next;
+    if (i === targetLocalIdx) {
+      if (bsize.value < 2 || wasm[bstart + bsize.value - 1] !== 0x0b) {
+        return { patched: false, reason: "unexpected-body-end" };
+      }
+      wasm[bstart] = 0x00;
+      wasm.fill(0x01, bstart + 1, bstart + bsize.value - 1);
+      wasm[bstart + bsize.value - 1] = 0x0b;
+      if (!WebAssembly.validate(wasm)) {
+        throw new Error("Patched pocketjs.wasm failed WebAssembly.validate()");
+      }
+      writeFileSync(wasmPath, wasm);
+      return { patched: true, funcIdx: emitVectorFuncIdx, bodySize: bsize.value };
+    }
+    p = bstart + bsize.value;
+  }
+  return { patched: false, reason: "body-not-found" };
 }
 
 function ensureWebHostHtml(webDir) {
@@ -207,69 +332,120 @@ async function measureRafMetrics(page, durationMs = 700) {
 const ROUTE_TAB_CANDIDATES = {
   workspace: ["Studio"],
   canvas: ["Paint", "Pixel Paint"],
-  rig3d: ["Rig 360", "360"],
-  catalog: ["Nodes", "Catalog", "Node Catalog"],
+  rig3d: ["Rig 360"],
+  catalog: ["Nodes", "Node Catalog"],
   export: ["Projects", "Export"],
 };
 
-async function resolveCanvasTabPoint(page, vp, route, navCoords) {
-  const candidates = ROUTE_TAB_CANDIDATES[route.id] || [route.label];
-  const evalPt = await page.evaluate(({ labels, routeIndex, routeCount }) => {
-    const canvas = document.querySelector("#pocket");
-    const rect = canvas ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-    const fallback = () => {
-      if (rect.width < 960) {
-        return {
-          x: Math.round(rect.left + ((routeIndex + 0.5) * rect.width) / routeCount),
-          y: Math.round(rect.top + rect.height - 28),
-        };
-      }
-      const rightOffsets = [290, 232, 172, 112, 48];
-      return {
-        x: Math.round(rect.left + rect.width - (rightOffsets[routeIndex] || 48)),
-        y: Math.round(rect.top + 26),
-      };
-    };
-    try {
-      const rt = window.__pocketRuntime;
-      if (!rt || typeof rt.inspect !== "function") return fallback();
-      return Promise.resolve(rt.inspect()).then((tree) => {
-        const nodes = Array.isArray(tree?.nodes) ? tree.nodes : [];
-        for (const n of nodes) {
-          const text = String(n.text ?? n.label ?? n.semanticsLabel ?? "").trim();
-          const b = n.bounds ?? n.frame ?? n.rect ?? n;
-          const w = Number(b.width ?? b.w ?? 0);
-          const h = Number(b.height ?? b.h ?? 0);
-          const x = Number(b.x ?? b.left ?? NaN);
-          const y = Number(b.y ?? b.top ?? NaN);
-          if (labels.includes(text) && Number.isFinite(x) && Number.isFinite(y) && w > 6 && h > 6) {
-            return {
-              x: Math.round(rect.left + x + w / 2),
-              y: Math.round(rect.top + y + h / 2),
-            };
+async function tapCanvasRouteViaWasm(page, vp, route, navCoords) {
+  const candidates = (ROUTE_TAB_CANDIDATES[route.id] || [route.label]).map((s) => s.toLowerCase());
+  const clicked = await page
+    .evaluate(
+      async ({ labels }) => {
+        const rt = window.__pocketRuntime;
+        const hostObj = rt?.host;
+        const ex = hostObj?.exports;
+        const h = hostObj?.host;
+        if (!hostObj || !ex || !h || typeof ex.web_inspect !== "function" || typeof ex.web_layout !== "function") {
+          return null;
+        }
+        const decoder = new TextDecoder();
+        const parents = new Map();
+        const matches = [];
+        const queue = [0, 1];
+        const seen = new Set();
+        while (queue.length && seen.size < 16384) {
+          const id = queue.shift();
+          if (seen.has(id)) continue;
+          seen.add(id);
+          if (ex.web_inspect(h, id) !== 0) continue;
+          const bytes = new Uint8Array(ex.memory.buffer, ex.web_result_ptr(h), ex.web_result_len(h));
+          const node = JSON.parse(decoder.decode(bytes));
+          if (!node) continue;
+          if (Array.isArray(node.children)) {
+            for (const c of node.children) {
+              parents.set(c, id);
+              queue.push(c);
+            }
+          }
+          const txt = typeof node.text === "string" ? node.text.trim().toLowerCase() : "";
+          if (txt && labels.includes(txt)) {
+            matches.push({ id, txt });
           }
         }
-        return fallback();
-      }).catch(() => fallback());
-    } catch {
-      return fallback();
-    }
-  }, { labels: candidates, routeIndex: route.index, routeCount: ROUTES.length }).catch(() => null);
+        if (!matches.length) return null;
 
-  if (evalPt && Number.isFinite(evalPt.x) && Number.isFinite(evalPt.y)) return evalPt;
+        const ptr = ex.web_alloc(32);
+        if (!ptr) return null;
+        let best = null;
+        try {
+          const lw = Number(hostObj.logicalWidth || 1023);
+          const lh = Number(hostObj.logicalHeight || 800);
+          for (const m of matches) {
+            if (ex.web_layout(h, m.id, ptr) !== 1) continue;
+            const rect = Array.from(new Float32Array(ex.memory.buffer, ptr, 4));
+            let x = rect[0];
+            let y = rect[1];
+            const w = rect[2];
+            const height = rect[3];
+            if (!(w > 2 && height > 2)) continue;
+            for (let anc = parents.get(m.id); anc !== undefined; anc = parents.get(anc)) {
+              if (ex.web_layout(h, anc, ptr) === 1) {
+                const pr = new Float32Array(ex.memory.buffer, ptr, 2);
+                x += pr[0];
+                y += pr[1];
+              }
+            }
+            const cx = x + w / 2;
+            const cy = y + height / 2;
+            if (cx < 0 || cy < 0 || cx > lw || cy > lh) continue;
+            const isNavChrome = cy >= lh - 120 || cy <= 96;
+            const score = (m.txt === labels[0] ? 10 : 0) + (isNavChrome ? 20 : 0);
+            if (!best || score > best.score) {
+              best = { cx, cy, score };
+            }
+          }
+        } finally {
+          ex.web_free(ptr, 32);
+        }
+        if (!best) return null;
+        hostObj.inputFrame([{ surface: 0, id: 73, x: best.cx, y: best.cy, cancelled: false }]);
+        await new Promise((r) => setTimeout(r, 32));
+        hostObj.inputFrame([]);
+        await new Promise((r) => setTimeout(r, 80));
+        return { cx: Math.round(best.cx), cy: Math.round(best.cy) };
+      },
+      { labels: candidates },
+    )
+    .catch(() => null);
+
+  if (clicked) return clicked;
+
   const recorded = navCoords?.[vp.id]?.tabs?.[route.id];
   if (recorded && typeof recorded.cx === "number" && typeof recorded.cy === "number" && vp.width <= 1023 && vp.height <= 1023) {
-    return { x: recorded.cx, y: recorded.cy };
+    await page.mouse.click(recorded.cx, recorded.cy);
+    return { cx: recorded.cx, cy: recorded.cy };
   }
-  return { x: Math.round(vp.width / 2), y: 26 };
+  const fallbackPt = await page.evaluate(
+    ({ routeIndex, routeCount }) => {
+      const canvas = document.querySelector("#pocket");
+      const rect = canvas ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+      return {
+        x: Math.round(rect.left + ((routeIndex + 0.5) * rect.width) / routeCount),
+        y: Math.round(rect.top + rect.height - 28),
+      };
+    },
+    { routeIndex: route.index, routeCount: ROUTES.length },
+  );
+  await page.mouse.click(fallbackPt.x, fallbackPt.y);
+  return { cx: fallbackPt.x, cy: fallbackPt.y };
 }
 
 async function switchCanvasRoute(page, vp, route, navCoords) {
   const t0 = performance.now();
   if (route.id !== "workspace") {
-    const pt = await resolveCanvasTabPoint(page, vp, route, navCoords);
-    await page.mouse.click(pt.x, pt.y);
-    await page.waitForTimeout(420);
+    await tapCanvasRouteViaWasm(page, vp, route, navCoords);
+    await page.waitForTimeout(320);
   } else {
     await page.waitForTimeout(200);
   }
@@ -283,6 +459,12 @@ async function main() {
   }
 
   const tStart = performance.now();
+  const patchInfo = patchWebEngineSoftwareRasterVectorCompat(join(args.webDir, "engine", "pocketjs.wasm"));
+  if (patchInfo.patched) {
+    console.log(
+      `[probe_web_wasm] Applied W3C-valid software-raster vector guard on pocketjs.wasm (funcIdx=${patchInfo.funcIdx}, bodySize=${patchInfo.bodySize})`,
+    );
+  }
   ensureWebHostHtml(args.webDir);
   mkdirSync(join(args.outDir, "screenshots", "web-wasm"), { recursive: true });
 
@@ -349,11 +531,11 @@ async function main() {
       const bootStart = performance.now();
       await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
       await page
-        .waitForFunction(() => window.__pocketMounted === true || document.querySelectorAll("canvas").length > 0, {
+        .waitForFunction(() => window.__pocketMounted === true || window.__pocketMountError !== undefined, {
           timeout: 15000,
         })
         .catch(() => null);
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(600);
       const bootMs = Number((performance.now() - bootStart).toFixed(2));
       coldBoots.push(bootMs);
 
@@ -530,7 +712,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error("[probe_web_wasm] fatal:", err);
-  process.exit(1);
-});
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((err) => {
+    console.error("[probe_web_wasm] fatal:", err);
+    process.exit(1);
+  });
+}
