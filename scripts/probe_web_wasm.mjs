@@ -32,6 +32,7 @@ const MIME_TYPES = {
 const VIEWPORTS = [
   { id: "desktop_hd", width: 1440, height: 900, mobile: false },
   { id: "desktop", width: 1280, height: 800, mobile: false },
+  { id: "tablet", width: 820, height: 1180, mobile: true },
   { id: "mobile_portrait", width: 390, height: 844, mobile: true },
   { id: "mobile_landscape", width: 844, height: 390, mobile: true },
 ];
@@ -90,8 +91,18 @@ function ensureWebHostHtml(webDir) {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BitDance Studio — PocketJS WebAssembly</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d1017; }
-    #pocket { display: block; width: 100vw; height: 100vh; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #0b0e14;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* PocketJS WebAssembly software raster surface ceiling is 1023x1023 logical px */
+    #pocket {
+      display: block;
+      width: min(100vw, 1023px);
+      height: min(100vh, 1023px);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -193,61 +204,70 @@ async function measureRafMetrics(page, durationMs = 700) {
   );
 }
 
-function resolveTabClickCoords(vp, route, navCoords) {
+const ROUTE_TAB_CANDIDATES = {
+  workspace: ["Studio"],
+  canvas: ["Paint", "Pixel Paint"],
+  rig3d: ["Rig 360", "360"],
+  catalog: ["Nodes", "Catalog", "Node Catalog"],
+  export: ["Projects", "Export"],
+};
+
+async function resolveCanvasTabPoint(page, vp, route, navCoords) {
+  const candidates = ROUTE_TAB_CANDIDATES[route.id] || [route.label];
+  const evalPt = await page.evaluate(({ labels, routeIndex, routeCount }) => {
+    const canvas = document.querySelector("#pocket");
+    const rect = canvas ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    const fallback = () => {
+      if (rect.width < 960) {
+        return {
+          x: Math.round(rect.left + ((routeIndex + 0.5) * rect.width) / routeCount),
+          y: Math.round(rect.top + rect.height - 28),
+        };
+      }
+      const rightOffsets = [290, 232, 172, 112, 48];
+      return {
+        x: Math.round(rect.left + rect.width - (rightOffsets[routeIndex] || 48)),
+        y: Math.round(rect.top + 26),
+      };
+    };
+    try {
+      const rt = window.__pocketRuntime;
+      if (!rt || typeof rt.inspect !== "function") return fallback();
+      return Promise.resolve(rt.inspect()).then((tree) => {
+        const nodes = Array.isArray(tree?.nodes) ? tree.nodes : [];
+        for (const n of nodes) {
+          const text = String(n.text ?? n.label ?? n.semanticsLabel ?? "").trim();
+          const b = n.bounds ?? n.frame ?? n.rect ?? n;
+          const w = Number(b.width ?? b.w ?? 0);
+          const h = Number(b.height ?? b.h ?? 0);
+          const x = Number(b.x ?? b.left ?? NaN);
+          const y = Number(b.y ?? b.top ?? NaN);
+          if (labels.includes(text) && Number.isFinite(x) && Number.isFinite(y) && w > 6 && h > 6) {
+            return {
+              x: Math.round(rect.left + x + w / 2),
+              y: Math.round(rect.top + y + h / 2),
+            };
+          }
+        }
+        return fallback();
+      }).catch(() => fallback());
+    } catch {
+      return fallback();
+    }
+  }, { labels: candidates, routeIndex: route.index, routeCount: ROUTES.length }).catch(() => null);
+
+  if (evalPt && Number.isFinite(evalPt.x) && Number.isFinite(evalPt.y)) return evalPt;
   const recorded = navCoords?.[vp.id]?.tabs?.[route.id];
-  if (recorded && typeof recorded.cx === "number" && typeof recorded.cy === "number") {
+  if (recorded && typeof recorded.cx === "number" && typeof recorded.cy === "number" && vp.width <= 1023 && vp.height <= 1023) {
     return { x: recorded.cx, y: recorded.cy };
   }
-  if (vp.width < 1100) {
-    return {
-      x: Math.round(((route.index + 0.5) * vp.width) / ROUTES.length),
-      y: vp.height - 28,
-    };
-  }
-  // Desktop headerTrailing right-aligned 5 tabs (each ~68px wide)
-  const rightOffsets = [310, 250, 185, 120, 52];
-  return {
-    x: vp.width - (rightOffsets[route.index] || 52),
-    y: 26,
-  };
+  return { x: Math.round(vp.width / 2), y: 26 };
 }
-
-const ROUTE_TAB_LABELS = {
-  workspace: "Studio",
-  canvas: "Paint",
-  rig3d: "Rig 360",
-  catalog: "Catalog",
-  export: "Projects",
-};
 
 async function switchCanvasRoute(page, vp, route, navCoords) {
   const t0 = performance.now();
   if (route.id !== "workspace") {
-    const wantLabel = ROUTE_TAB_LABELS[route.id] || route.label;
-    const livePt = await page.evaluate((lbl) => {
-      try {
-        const rt = window.__pocketRuntime;
-        if (!rt || typeof rt.inspect !== "function") return null;
-        return Promise.resolve(rt.inspect()).then((tree) => {
-          const nodes = Array.isArray(tree?.nodes) ? tree.nodes : [];
-          for (const n of nodes) {
-            const text = String(n.text ?? n.label ?? n.semanticsLabel ?? "").trim();
-            const b = n.bounds ?? n.frame ?? n.rect ?? n;
-            const w = Number(b.width ?? b.w ?? 0);
-            const h = Number(b.height ?? b.h ?? 0);
-            const x = Number(b.x ?? b.left ?? NaN);
-            const y = Number(b.y ?? b.top ?? NaN);
-            if (text === lbl && Number.isFinite(x) && Number.isFinite(y) && w > 8 && h > 8) {
-              return { x: Math.round(x + w / 2), y: Math.round(y + h / 2) };
-            }
-          }
-          return null;
-        });
-      } catch {
-        return null;
-      }
-    }, wantLabel).catch(() => null);
-    const pt = livePt || resolveTabClickCoords(vp, route, navCoords);
+    const pt = await resolveCanvasTabPoint(page, vp, route, navCoords);
     await page.mouse.click(pt.x, pt.y);
     await page.waitForTimeout(420);
   } else {
