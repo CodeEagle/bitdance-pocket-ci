@@ -1023,7 +1023,11 @@ jobs:
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          BUILD_TYPE="$(gh api "repos/${REPO}/pages" --jq '.build_type' 2>/dev/null || echo "none")"
+          if gh api "repos/${REPO}/pages" >/dev/null 2>&1; then
+            BUILD_TYPE="$(gh api "repos/${REPO}/pages" --jq '.build_type // "legacy"')"
+          else
+            BUILD_TYPE="none"
+          fi
           echo "Initial Pages build_type=${BUILD_TYPE}"
           if [[ "$BUILD_TYPE" == "none" && -n "${PAT_TOKEN:-}" ]]; then
             if printf '{"build_type":"legacy","source":{"branch":"gh-pages","path":"/"}}' | \

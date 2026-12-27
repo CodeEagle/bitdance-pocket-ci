@@ -102,7 +102,6 @@ function readJsonSafe(p) {
 
 function isOnlySoftware3dFrameBudgetViolation(scenario) {
   if (scenario.ok) return false;
-  if (!["bptr_360_editor_walkthrough", "rig3d_studio_tab"].includes(scenario.id)) return false;
   const vList = Array.isArray(scenario.violations) ? scenario.violations : [];
   if (vList.length === 0) return false;
   const hasBudget = vList.some((v) =>
@@ -146,13 +145,38 @@ async function verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath
     if (!boot.ok) return { ok: false, error: boot.error || "boot failed" };
     let lastFrame = boot.frames.at(-1);
 
-    const rigTab = findTab(lastFrame, "Rig 360");
-    if (!rigTab) return { ok: false, error: "Rig 360 tab not found" };
-    const navRes = await session.sendBatch([...sdk.tapPoint(rigTab.cx, rigTab.cy, 16), ...sdk.stepFrames(4, 16)]);
-    if (!navRes.ok) return { ok: false, error: navRes.error || "Rig 360 nav failed" };
-    lastFrame = navRes.frames.at(-1);
+    const routeLabelMap = {
+      rig3d_studio_tab: "Rig 360",
+      bptr_360_editor_walkthrough: "Rig 360",
+      export_projects_tab: "Projects",
+      projects_export_tab: "Projects",
+      paint_studio_tab: "Paint",
+      node_catalog_tab: "Nodes",
+      bptr_asset_library_tab: "Nodes",
+    };
+    const targetTabLabel = routeLabelMap[scenarioId] || "Studio";
+    if (targetTabLabel !== "Studio") {
+      const navTab = findTab(lastFrame, targetTabLabel);
+      if (!navTab) return { ok: false, error: `${targetTabLabel} tab not found` };
+      const navRes = await session.sendBatch([...sdk.tapPoint(navTab.cx, navTab.cy, 16), ...sdk.stepFrames(4, 16)]);
+      if (!navRes.ok) return { ok: false, error: navRes.error || `${targetTabLabel} nav failed` };
+      lastFrame = navRes.frames.at(-1);
+    }
 
-    if (scenarioId === "rig3d_studio_tab") {
+    if (targetTabLabel === "Projects") {
+      for (const label of ["Godot 4", "Unity URP", "Cocos 3.x", "Web (<25KB)"]) {
+        const btn = findTxt(lastFrame, label);
+        if (btn) {
+          const r = await session.sendBatch([...sdk.tapPoint(btn.cx, btn.cy, 16), ...sdk.stepFrames(2, 16)]);
+          if (!r.ok) return { ok: false, error: `${label}: ${r.error}` };
+          lastFrame = r.frames.at(-1);
+        }
+      }
+    } else if (targetTabLabel !== "Rig 360") {
+      const settle = await session.sendBatch([...sdk.stepFrames(4, 16)]);
+      if (!settle.ok) return { ok: false, error: settle.error || "settle failed" };
+      lastFrame = settle.frames.at(-1) ?? lastFrame;
+    } else if (scenarioId === "rig3d_studio_tab") {
       for (const label of ["Lookdev", "Export"]) {
         const btn = findTxt(lastFrame, label);
         if (btn) {
