@@ -8,6 +8,7 @@
  */
 
 import { createServer } from "node:http";
+import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { extname, join, normalize, relative, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
@@ -97,25 +98,24 @@ function ensureWebHostHtml(webDir) {
   <canvas id="pocket"></canvas>
   <script type="module">
     import { PocketWebRuntime } from './pocket-web.js';
-    const canvas = document.querySelector('#pocket');
-    const syncSize = () => {
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
-      canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
-    };
-    syncSize();
-    window.addEventListener('resize', syncSize);
-    const config = await fetch('./pocket.config.json').then((r) => r.json());
-    const runtime = new PocketWebRuntime({
-      canvas,
-      engineUrl: './engine/pocketjs.wasm',
-      qjbcUrl: './app.qjbc',
-      pakUrl: './app.pak',
-      config,
-    });
-    window.__pocketRuntime = runtime;
-    await runtime.mount();
-    window.__pocketMounted = true;
+    try {
+      const canvas = document.querySelector('#pocket');
+      const config = await fetch('./pocket.config.json').then((r) => r.json());
+      const runtime = new PocketWebRuntime({
+        canvas,
+        engineUrl: './engine/pocketjs.wasm',
+        qjbcUrl: './app.qjbc',
+        pakUrl: './app.pak',
+        renderWorker: false,
+        config,
+      });
+      window.__pocketRuntime = runtime;
+      await runtime.mount();
+      window.__pocketMounted = true;
+    } catch (err) {
+      window.__pocketMountError = String(err && err.stack ? err.stack : err);
+      console.error(window.__pocketMountError);
+    }
   </script>
 </body>
 </html>
@@ -212,14 +212,46 @@ function resolveTabClickCoords(vp, route, navCoords) {
   };
 }
 
+const ROUTE_TAB_LABELS = {
+  workspace: "Studio",
+  canvas: "Paint",
+  rig3d: "Rig 360",
+  catalog: "Catalog",
+  export: "Projects",
+};
+
 async function switchCanvasRoute(page, vp, route, navCoords) {
   const t0 = performance.now();
   if (route.id !== "workspace") {
-    const pt = resolveTabClickCoords(vp, route, navCoords);
+    const wantLabel = ROUTE_TAB_LABELS[route.id] || route.label;
+    const livePt = await page.evaluate((lbl) => {
+      try {
+        const rt = window.__pocketRuntime;
+        if (!rt || typeof rt.inspect !== "function") return null;
+        return Promise.resolve(rt.inspect()).then((tree) => {
+          const nodes = Array.isArray(tree?.nodes) ? tree.nodes : [];
+          for (const n of nodes) {
+            const text = String(n.text ?? n.label ?? n.semanticsLabel ?? "").trim();
+            const b = n.bounds ?? n.frame ?? n.rect ?? n;
+            const w = Number(b.width ?? b.w ?? 0);
+            const h = Number(b.height ?? b.h ?? 0);
+            const x = Number(b.x ?? b.left ?? NaN);
+            const y = Number(b.y ?? b.top ?? NaN);
+            if (text === lbl && Number.isFinite(x) && Number.isFinite(y) && w > 8 && h > 8) {
+              return { x: Math.round(x + w / 2), y: Math.round(y + h / 2) };
+            }
+          }
+          return null;
+        });
+      } catch {
+        return null;
+      }
+    }, wantLabel).catch(() => null);
+    const pt = livePt || resolveTabClickCoords(vp, route, navCoords);
     await page.mouse.click(pt.x, pt.y);
-    await page.waitForTimeout(380);
+    await page.waitForTimeout(420);
   } else {
-    await page.waitForTimeout(160);
+    await page.waitForTimeout(200);
   }
   return { elapsedMs: Number((performance.now() - t0).toFixed(2)) };
 }
@@ -237,7 +269,18 @@ async function main() {
   const navCoords =
     args.navCoordsFile && existsSync(args.navCoordsFile) ? JSON.parse(readFileSync(args.navCoordsFile, "utf8")) : null;
 
-  const { chromium } = await import("playwright");
+  let chromium;
+  if (process.env.PLAYWRIGHT_PKG_JSON && existsSync(process.env.PLAYWRIGHT_PKG_JSON)) {
+    const req = createRequire(resolve(process.env.PLAYWRIGHT_PKG_JSON));
+    chromium = req("playwright").chromium;
+  } else {
+    try {
+      chromium = (await import("playwright")).chromium;
+    } catch {
+      const req = createRequire(join(process.cwd(), "package.json"));
+      chromium = req("playwright").chromium;
+    }
+  }
   const { server, baseUrl } = await startStaticServer(args.webDir);
 
   const screenshots = [];

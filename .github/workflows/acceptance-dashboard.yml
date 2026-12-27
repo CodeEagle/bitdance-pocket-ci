@@ -476,12 +476,22 @@ jobs:
           const nVrs = readJson("build/visual-regression-new50/visual-regression-summary.json") ?? {};
 
           const shots = [];
+          const walkPngs = (root) => {
+            if (!existsSync(root)) return [];
+            const out = [];
+            for (const ent of readdirSync(root, { withFileTypes: true })) {
+              const full = join(root, ent.name);
+              if (ent.isDirectory()) out.push(...walkPngs(full));
+              else if (extname(ent.name).toLowerCase() === ".png") out.push(full);
+            }
+            return out.sort();
+          };
           const addTriptychs = (dir, tagPrefix, limit) => {
-            if (!existsSync(dir)) return;
-            const files = readdirSync(dir).filter((f) => extname(f).toLowerCase() === ".png").sort().slice(0, limit);
-            for (const f of files) {
+            const files = walkPngs(dir).slice(0, limit);
+            for (const srcPath of files) {
+              const f = basename(srcPath);
               const dst = join(shotsDir, `${tagPrefix}_${f}`);
-              copyFileSync(join(dir, f), dst);
+              copyFileSync(srcPath, dst);
               const buf = readFileSync(dst);
               const w = buf.length >= 24 ? buf.readUInt32BE(16) : 0;
               const h = buf.length >= 24 ? buf.readUInt32BE(20) : 0;
@@ -500,8 +510,8 @@ jobs:
               });
             }
           };
-          addTriptychs("build/visual-regression/images", "classic", 10);
-          addTriptychs("build/visual-regression-new50/images", "new50", 6);
+          addTriptychs("build/visual-regression", "classic", 10);
+          addTriptychs("build/visual-regression-new50", "new50", 6);
 
           const classicCombinedExact = Number(cOracle.combined?.exactCount ?? 0);
           const classicDetExact = Number(cOracle.acceptanceGate?.deterministic?.exactPassCount ?? 0);
@@ -627,14 +637,14 @@ jobs:
           cd "$RUNNER_TEMP/pw-runner"
           npm init -y >/dev/null 2>&1
           npm install --no-audit --no-fund playwright >/dev/null
-          npx playwright install chromium
+          npx playwright install --with-deps chromium
 
           NAV_ARGS=()
           if [[ -f "$RUNNER_TEMP/guest-web-dist/nav-coords.json" ]]; then
             NAV_ARGS=(--nav-coords "$RUNNER_TEMP/guest-web-dist/nav-coords.json")
           fi
 
-          NODE_PATH="$RUNNER_TEMP/pw-runner/node_modules" node "$GITHUB_WORKSPACE/ci-runner/scripts/probe_web_wasm.mjs" \
+          PLAYWRIGHT_PKG_JSON="$RUNNER_TEMP/pw-runner/package.json" node "$GITHUB_WORKSPACE/ci-runner/scripts/probe_web_wasm.mjs" \
             --web-dir "$RUNNER_TEMP/web-dist" \
             --out-dir "$RUNNER_TEMP/acceptance-web-wasm" \
             "${NAV_ARGS[@]}" \
@@ -950,9 +960,6 @@ jobs:
       - probe-android-arm64
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || 'https://codeeagle.github.io/bitdance-pocket-ci/' }}
     steps:
       - name: Checkout Public CI Repo
         uses: actions/checkout@v4
@@ -1056,20 +1063,6 @@ jobs:
             gh api -X DELETE "repos/${REPO}/actions/artifacts/${art_id}" >/dev/null 2>&1 || true
           done
 
-      - name: Configure GitHub Pages Workflow Deployment
-        if: steps.ensure_pages.outputs.use_workflow_deploy == 'true'
-        uses: actions/configure-pages@v5
-
-      - name: Upload GitHub Pages Static Site Artifact
-        if: steps.ensure_pages.outputs.use_workflow_deploy == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ${{ runner.temp }}/gh-pages-site
-
-      - name: Deploy GitHub Pages Site
-        id: deployment
-        if: steps.ensure_pages.outputs.use_workflow_deploy == 'true'
-        uses: actions/deploy-pages@v4
 
       - name: Write Dashboard Links to Step Summary
         env:
