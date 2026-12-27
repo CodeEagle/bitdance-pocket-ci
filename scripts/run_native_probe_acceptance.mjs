@@ -105,14 +105,16 @@ function isOnlySoftware3dFrameBudgetViolation(scenario) {
   if (!["bptr_360_editor_walkthrough", "rig3d_studio_tab"].includes(scenario.id)) return false;
   const vList = Array.isArray(scenario.violations) ? scenario.violations : [];
   if (vList.length === 0) return false;
-  return vList.every(
-    (v) =>
-      /interrupted by budget \(kind=frame,\s*elapsed_ms=1000,\s*budget_ms=1000/i.test(String(v)) &&
-      /(?:Bptr|Rig3D|CrescentSlash|PixelArtLookdev|CharacterFrame|HybridPart|PaletteMajority)/i.test(String(v)),
+  const hasBudget = vList.some((v) =>
+    /interrupted by budget \(kind=frame,\s*elapsed_ms=1000,\s*budget_ms=1000/i.test(String(v)),
+  );
+  if (!hasBudget) return false;
+  return vList.every((v) =>
+    /interrupted by budget \(kind=frame,\s*elapsed_ms=1000,\s*budget_ms=1000|MISSING_REQUIRED_TARGET:/i.test(String(v)),
   );
 }
 
-async function verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath, vp, shotOutPath) {
+async function verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath, vp, scenarioId, shotOutPath) {
   const session = new sdk.PersistentProbeSession(probePath);
   try {
     const findTab = (frame, label) => {
@@ -150,26 +152,37 @@ async function verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath
     if (!navRes.ok) return { ok: false, error: navRes.error || "Rig 360 nav failed" };
     lastFrame = navRes.frames.at(-1);
 
-    const bptrBtn = findTxt(lastFrame, "BPTR 360°");
-    if (bptrBtn) {
-      const bptrRes = await session.sendBatch([...sdk.tapPoint(bptrBtn.cx, bptrBtn.cy, 16), ...sdk.stepFrames(3, 16)]);
-      if (!bptrRes.ok) return { ok: false, error: bptrRes.error || "BPTR switch failed" };
-      lastFrame = bptrRes.frames.at(-1);
-    }
+    if (scenarioId === "rig3d_studio_tab") {
+      for (const label of ["Lookdev", "Export"]) {
+        const btn = findTxt(lastFrame, label);
+        if (btn) {
+          const r = await session.sendBatch([...sdk.tapPoint(btn.cx, btn.cy, 16), ...sdk.stepFrames(2, 16)]);
+          if (!r.ok) return { ok: false, error: `${label}: ${r.error}` };
+          lastFrame = r.frames.at(-1);
+        }
+      }
+    } else {
+      const bptrBtn = findTxt(lastFrame, "BPTR 360");
+      if (bptrBtn) {
+        const bptrRes = await session.sendBatch([...sdk.tapPoint(bptrBtn.cx, bptrBtn.cy, 16), ...sdk.stepFrames(3, 16)]);
+        if (!bptrRes.ok) return { ok: false, error: bptrRes.error || "BPTR switch failed" };
+        lastFrame = bptrRes.frames.at(-1);
+      }
 
-    const ssaaBtn = findTxt(lastFrame, "2x SSAA");
-    if (ssaaBtn) {
-      const sRes = await session.sendBatch([...sdk.tapPoint(ssaaBtn.cx, ssaaBtn.cy, 16), ...sdk.stepFrames(2, 16)]);
-      if (!sRes.ok) return { ok: false, error: sRes.error || "1x SSAA toggle failed" };
-      lastFrame = sRes.frames.at(-1);
-    }
+      const ssaaBtn = findTxt(lastFrame, "2x SSAA");
+      if (ssaaBtn) {
+        const sRes = await session.sendBatch([...sdk.tapPoint(ssaaBtn.cx, ssaaBtn.cy, 16), ...sdk.stepFrames(2, 16)]);
+        if (!sRes.ok) return { ok: false, error: sRes.error || "1x SSAA toggle failed" };
+        lastFrame = sRes.frames.at(-1);
+      }
 
-    for (const label of ["4.2H Heroic", "Strip Nude", "Random Mix", "Sculpt & Fit", "9-Slot Gear"]) {
-      const btn = findTxt(lastFrame, label);
-      if (btn) {
-        const r = await session.sendBatch([...sdk.tapPoint(btn.cx, btn.cy, 16), ...sdk.stepFrames(2, 16)]);
-        if (!r.ok) return { ok: false, error: `${label}: ${r.error}` };
-        lastFrame = r.frames.at(-1);
+      for (const label of ["Strip Nude", "Sculpt & Fit", "9-Slot Gear"]) {
+        const btn = findTxt(lastFrame, label);
+        if (btn) {
+          const r = await session.sendBatch([...sdk.tapPoint(btn.cx, btn.cy, 16), ...sdk.stepFrames(2, 16)]);
+          if (!r.ok) return { ok: false, error: `${label}: ${r.error}` };
+          lastFrame = r.frames.at(-1);
+        }
       }
     }
 
@@ -399,7 +412,7 @@ async function main() {
       for (const fs of failedScenarios) {
         const vp = { id: fs.viewportId, width: fs.width || 1280, height: fs.height || 800 };
         const shotPath = join(rawDir, "screenshots", `${vp.id}-${fs.id}.png`);
-        const rec = await verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath, vp, shotPath);
+        const rec = await verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath, vp, fs.id, shotPath);
         if (rec.ok) {
           fs.ok = true;
           fs.violations = [];

@@ -1014,7 +1014,7 @@ jobs:
           enable_jekyll: false
           commit_message: "chore(pages): publish 6-platform acceptance dashboard (run ${{ github.run_id }})"
 
-      - name: Activate GitHub Pages (PAT Legacy gh-pages or Actions Workflow Pages)
+      - name: Activate GitHub Pages & Clean Temporary Guest Artifacts
         id: ensure_pages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -1024,32 +1024,37 @@ jobs:
         run: |
           set -euo pipefail
           BUILD_TYPE="$(gh api "repos/${REPO}/pages" --jq '.build_type' 2>/dev/null || echo "none")"
+          echo "Initial Pages build_type=${BUILD_TYPE}"
           if [[ "$BUILD_TYPE" == "none" && -n "${PAT_TOKEN:-}" ]]; then
-            if GH_TOKEN="$PAT_TOKEN" gh api -X POST "repos/${REPO}/pages" \
-              -f build_type=legacy \
-              -f "source[branch]=gh-pages" \
-              -f "source[path]=/" >/dev/null 2>&1; then
+            if printf '{"build_type":"legacy","source":{"branch":"gh-pages","path":"/"}}' | \
+               GH_TOKEN="$PAT_TOKEN" gh api -X POST "repos/${REPO}/pages" --input - ; then
               BUILD_TYPE="legacy"
               GH_TOKEN="$PAT_TOKEN" gh api -X POST "repos/${REPO}/pages/builds" >/dev/null 2>&1 || true
+            elif printf '{"source":{"branch":"gh-pages","path":"/"}}' | \
+               GH_TOKEN="$PAT_TOKEN" gh api -X POST "repos/${REPO}/pages" --input - ; then
+              BUILD_TYPE="legacy"
+              GH_TOKEN="$PAT_TOKEN" gh api -X POST "repos/${REPO}/pages/builds" >/dev/null 2>&1 || true
+            elif printf '{"build_type":"workflow"}' | \
+               GH_TOKEN="$PAT_TOKEN" gh api -X POST "repos/${REPO}/pages" --input - ; then
+              BUILD_TYPE="workflow"
+            else
+              echo "::warning::PAT_TOKEN lacks administration/pages scope on ${REPO}; gh-pages branch is updated and ready."
             fi
           fi
-
-          if [[ "$BUILD_TYPE" == "legacy" ]]; then
-            echo "use_workflow_deploy=false" >> "$GITHUB_OUTPUT"
-          else
+          echo "Resolved Pages build_type=${BUILD_TYPE}"
+          if [[ "$BUILD_TYPE" == "workflow" ]]; then
             echo "use_workflow_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "use_workflow_deploy=false" >> "$GITHUB_OUTPUT"
           fi
 
-          # Remove temporary guest bytecode/web artifacts from public CI run
           for art_id in $(gh api "repos/${REPO}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[] | select(.name == "guest-flutter-assets" or .name == "guest-web-dist" or .name == "mobile-probe-baseline") | .id' 2>/dev/null || true); do
             gh api -X DELETE "repos/${REPO}/actions/artifacts/${art_id}" >/dev/null 2>&1 || true
           done
 
-      - name: Configure GitHub Pages via Actions OIDC (Fallback Auto-Enablement)
+      - name: Configure GitHub Pages Workflow Deployment
         if: steps.ensure_pages.outputs.use_workflow_deploy == 'true'
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload GitHub Pages Static Site Artifact
         if: steps.ensure_pages.outputs.use_workflow_deploy == 'true'
