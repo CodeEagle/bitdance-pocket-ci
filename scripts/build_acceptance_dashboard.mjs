@@ -1297,15 +1297,16 @@ function parseCli(argv) {
   const opts = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--input-dir" && argv[i + 1]) opts.inputDir = argv[++i];
-    else if (a === "--out-dir" && argv[i + 1]) opts.outDir = argv[++i];
-    else if (a === "--history-dir" && argv[i + 1]) opts.existingHistoryDir = argv[++i];
-    else if (a === "--run-id" && argv[i + 1]) opts.runId = argv[++i];
-    else if (a === "--run-url" && argv[i + 1]) opts.runUrl = argv[++i];
-    else if (a === "--commit-sha" && argv[i + 1]) opts.commitSha = argv[++i];
-    else if (a === "--release-tag" && argv[i + 1]) opts.releaseTag = argv[++i];
-    else if (a === "--repo" && argv[i + 1]) opts.repo = argv[++i];
-    else if (a === "--audit-dir" && argv[i + 1]) opts.auditDir = argv[++i];
+    const hasVal = i + 1 < argv.length;
+    if (a === "--input-dir" && hasVal) opts.inputDir = argv[++i];
+    else if (a === "--out-dir" && hasVal) opts.outDir = argv[++i];
+    else if (a === "--history-dir" && hasVal) opts.existingHistoryDir = argv[++i];
+    else if (a === "--run-id" && hasVal) opts.runId = argv[++i];
+    else if (a === "--run-url" && hasVal) opts.runUrl = argv[++i];
+    else if (a === "--commit-sha" && hasVal) opts.commitSha = argv[++i];
+    else if (a === "--release-tag" && hasVal) opts.releaseTag = argv[++i];
+    else if (a === "--repo" && hasVal) opts.repo = argv[++i];
+    else if (a === "--audit-dir" && hasVal) opts.auditDir = argv[++i];
     else throw new Error(`Unknown CLI argument: ${a}`);
   }
   return opts;

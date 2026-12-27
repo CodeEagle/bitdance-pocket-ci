@@ -393,6 +393,9 @@ jobs:
           persist-credentials: false
           show-progress: false
 
+      - name: Patch Pocket Open-SDK Swift 6 & Android JVM 17 Compat
+        run: python3 ci-runner/scripts/patch_open_sdk_compat.py --sdk-dir "${{ github.workspace }}/pocket-open-sdk"
+
       - name: Checkout Private Source Repo
         uses: actions/checkout@v4
         with:
@@ -959,6 +962,9 @@ jobs:
           path: pocket-open-sdk
           persist-credentials: false
           show-progress: false
+
+      - name: Patch Pocket Open-SDK Swift 6 & Android JVM 17 Compat
+        run: python3 ci-runner/scripts/patch_open_sdk_compat.py --sdk-dir "${{ github.workspace }}/pocket-open-sdk"
 
       - name: Checkout Private Flutter Host Scaffold
         uses: actions/checkout@v4
