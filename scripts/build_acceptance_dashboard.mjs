@@ -107,9 +107,10 @@ function readJsonIfExists(p) {
   return JSON.parse(readFileSync(p, "utf8"));
 }
 
-function safeCopyImages(srcDir, dstDir) {
+function safeCopyImages(srcDir, dstDir, platformId = "") {
   const copied = [];
   if (!srcDir || !existsSync(srcDir)) return copied;
+  const dupPrefix = platformId ? `${platformId}/` : "";
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name);
@@ -120,7 +121,10 @@ function safeCopyImages(srcDir, dstDir) {
       }
       const ext = extname(entry.name).toLowerCase();
       if (![".png", ".webp", ".svg"].includes(ext)) continue;
-      const rel = relative(srcDir, full).replaceAll("\\", "/");
+      let rel = relative(srcDir, full).replaceAll("\\", "/");
+      while (dupPrefix && rel.startsWith(dupPrefix)) {
+        rel = rel.slice(dupPrefix.length);
+      }
       const out = join(dstDir, rel);
       mkdirSync(resolve(out, ".."), { recursive: true });
       copyFileSync(full, out);
@@ -132,8 +136,9 @@ function safeCopyImages(srcDir, dstDir) {
 }
 
 function normalizeViewportLabel(vpId, width, height) {
-  if (width && height) return `${width}x${height}`;
   const lower = String(vpId || "").toLowerCase();
+  if (lower === "showcase") return "showcase";
+  if (width && height) return `${width}x${height}`;
   if (lower.includes("1440") || lower === "desktop_hd") return "1440x900";
   if (lower.includes("1280") || lower === "desktop") return "1280x800";
   if (lower.includes("820") || lower === "tablet") return "820x1180";
@@ -266,10 +271,10 @@ export function aggregateAcceptanceData({
       };
     }
 
-    // Copy screenshots for this platform
+    // Copy screenshots for this platform (stripping redundant leading <platformId>/ prefix)
     const dstShotRoot = join(absOut, "screenshots", spec.id);
     const srcShotsDir = join(pDir, "screenshots");
-    const copiedRelSet = new Set(safeCopyImages(srcShotsDir, dstShotRoot));
+    const copiedRelSet = new Set(safeCopyImages(srcShotsDir, dstShotRoot, spec.id));
 
     const fn = report.functional ?? {};
     const perf = report.performance ?? {};
@@ -1188,6 +1193,8 @@ export function buildAcceptanceDashboard({
   inputDir,
   outDir,
   existingHistoryDir = "",
+  existingSiteDir = "",
+  promoteLatest = true,
   runId = "local",
   runUrl = "",
   commitSha = "unknown",
@@ -1197,54 +1204,96 @@ export function buildAcceptanceDashboard({
   timestamp = new Date().toISOString(),
 }) {
   const absOut = resolve(outDir);
-  mkdirSync(join(absOut, "assets"), { recursive: true });
-  mkdirSync(join(absOut, "data"), { recursive: true });
-  mkdirSync(join(absOut, "history"), { recursive: true });
+  const effectiveHistoryDir =
+    existingHistoryDir && existsSync(existingHistoryDir)
+      ? existingHistoryDir
+      : existingSiteDir && existsSync(join(existingSiteDir, "history"))
+        ? join(existingSiteDir, "history")
+        : "";
+  const hasExistingRoot =
+    Boolean(existingSiteDir) &&
+    existsSync(join(existingSiteDir, "index.html")) &&
+    existsSync(join(existingSiteDir, "data", "latest.json"));
+  const preserveRoot = !promoteLatest && hasExistingRoot;
 
-  const data = aggregateAcceptanceData({
-    inputDir,
-    outDir: absOut,
-    runId,
-    runUrl,
-    commitSha,
-    releaseTag,
-    repo,
-    timestamp,
-  });
+  mkdirSync(join(absOut, "history"), { recursive: true });
 
   const css = buildDashboardCss();
   const js = buildDashboardJs();
   const html = buildDashboardHtml();
+  const snapshotId = String(releaseTag || runId || "latest").replace(/[^A-Za-z0-9._-]/g, "_");
+  const snapDir = join(absOut, "history", snapshotId);
+  mkdirSync(join(snapDir, "assets"), { recursive: true });
+  mkdirSync(join(snapDir, "data"), { recursive: true });
 
-  writeFileSync(join(absOut, "assets", "dashboard.css"), css, "utf8");
-  writeFileSync(join(absOut, "assets", "dashboard.js"), js, "utf8");
-  writeFileSync(join(absOut, "index.html"), html, "utf8");
-  writeFileSync(join(absOut, "data", "latest.json"), `${JSON.stringify(data, null, 2)}\n`, "utf8");
+  let data;
+  if (preserveRoot) {
+    // Non-mainline build: preserve existing mainline root site verbatim; write this run only under history/<snapshotId>/
+    copyFileSync(join(existingSiteDir, "index.html"), join(absOut, "index.html"));
+    copyDirClean(join(existingSiteDir, "assets"), join(absOut, "assets"));
+    copyDirClean(join(existingSiteDir, "data"), join(absOut, "data"));
+    copyDirClean(join(existingSiteDir, "screenshots"), join(absOut, "screenshots"));
+
+    data = aggregateAcceptanceData({
+      inputDir,
+      outDir: snapDir,
+      runId,
+      runUrl,
+      commitSha,
+      releaseTag,
+      repo,
+      timestamp,
+    });
+    writeFileSync(join(snapDir, "assets", "dashboard.css"), css, "utf8");
+    writeFileSync(join(snapDir, "assets", "dashboard.js"), js, "utf8");
+    writeFileSync(join(snapDir, "index.html"), html, "utf8");
+    writeFileSync(join(snapDir, "data", "latest.json"), `${JSON.stringify(data, null, 2)}\n`, "utf8");
+  } else {
+    mkdirSync(join(absOut, "assets"), { recursive: true });
+    mkdirSync(join(absOut, "data"), { recursive: true });
+
+    data = aggregateAcceptanceData({
+      inputDir,
+      outDir: absOut,
+      runId,
+      runUrl,
+      commitSha,
+      releaseTag,
+      repo,
+      timestamp,
+    });
+
+    writeFileSync(join(absOut, "assets", "dashboard.css"), css, "utf8");
+    writeFileSync(join(absOut, "assets", "dashboard.js"), js, "utf8");
+    writeFileSync(join(absOut, "index.html"), html, "utf8");
+    writeFileSync(join(absOut, "data", "latest.json"), `${JSON.stringify(data, null, 2)}\n`, "utf8");
+
+    writeFileSync(join(snapDir, "assets", "dashboard.css"), css, "utf8");
+    writeFileSync(join(snapDir, "assets", "dashboard.js"), js, "utf8");
+    writeFileSync(join(snapDir, "index.html"), html, "utf8");
+    writeFileSync(join(snapDir, "data", "latest.json"), `${JSON.stringify(data, null, 2)}\n`, "utf8");
+    copyDirClean(join(absOut, "screenshots"), join(snapDir, "screenshots"));
+  }
 
   // Preserve previous history snapshots if supplied
   const priorSnapshots = [];
-  if (existingHistoryDir && existsSync(existingHistoryDir)) {
-    const priorIdx = readJsonIfExists(join(existingHistoryDir, "index.json"));
+  let priorLatestEntry = null;
+  if (effectiveHistoryDir && existsSync(effectiveHistoryDir)) {
+    const priorIdx = readJsonIfExists(join(effectiveHistoryDir, "index.json"));
     if (Array.isArray(priorIdx?.snapshots)) {
       for (const s of priorIdx.snapshots) {
-        if (!s?.id || s.id === "latest") continue;
-        const srcSnapDir = join(existingHistoryDir, s.id);
+        if (!s?.id) continue;
+        if (s.id === "latest") {
+          priorLatestEntry = s;
+          continue;
+        }
+        const srcSnapDir = join(effectiveHistoryDir, s.id);
         if (existsSync(srcSnapDir)) {
           priorSnapshots.push(s);
         }
       }
     }
   }
-
-  const snapshotId = String(releaseTag || runId || "latest").replace(/[^A-Za-z0-9._-]/g, "_");
-  const snapDir = join(absOut, "history", snapshotId);
-  mkdirSync(join(snapDir, "assets"), { recursive: true });
-  mkdirSync(join(snapDir, "data"), { recursive: true });
-  writeFileSync(join(snapDir, "assets", "dashboard.css"), css, "utf8");
-  writeFileSync(join(snapDir, "assets", "dashboard.js"), js, "utf8");
-  writeFileSync(join(snapDir, "index.html"), html, "utf8");
-  writeFileSync(join(snapDir, "data", "latest.json"), `${JSON.stringify(data, null, 2)}\n`, "utf8");
-  copyDirClean(join(absOut, "screenshots"), join(snapDir, "screenshots"));
 
   const currentEntry = {
     id: snapshotId,
@@ -1255,16 +1304,37 @@ export function buildAcceptanceDashboard({
     url: `./history/${snapshotId}/index.html`,
   };
 
+  let latestEntry;
+  if (preserveRoot) {
+    if (priorLatestEntry) {
+      latestEntry = { ...priorLatestEntry, id: "latest", url: "./index.html" };
+    } else {
+      const existingRootData = readJsonIfExists(join(existingSiteDir, "data", "latest.json")) ?? {};
+      const rootShort = existingRootData.commitShort || "main";
+      const rootRunId = existingRootData.runId || "main";
+      latestEntry = {
+        id: "latest",
+        label: `Latest · Run #${rootRunId} (${rootShort})`,
+        commitSha: existingRootData.commitSha || "unknown",
+        timestamp: existingRootData.timestamp || timestamp,
+        overallStatus: existingRootData.overallStatus || "ALL PLATFORMS PASSED",
+        url: "./index.html",
+      };
+    }
+  } else {
+    latestEntry = { ...currentEntry, id: "latest", label: `Latest · ${currentEntry.label}`, url: "./index.html" };
+  }
+
   const mergedHistory = [
-    { ...currentEntry, id: "latest", label: `Latest · ${currentEntry.label}`, url: "./index.html" },
+    latestEntry,
     currentEntry,
     ...priorSnapshots.filter((s) => s.id !== snapshotId && s.id !== "latest"),
   ].slice(0, maxHistorySnapshots + 1);
 
   for (const old of mergedHistory) {
     if (old.id === "latest" || old.id === snapshotId) continue;
-    if (existingHistoryDir) {
-      const srcSnap = join(existingHistoryDir, old.id);
+    if (effectiveHistoryDir) {
+      const srcSnap = join(effectiveHistoryDir, old.id);
       if (existsSync(srcSnap)) {
         copyDirClean(srcSnap, join(absOut, "history", old.id));
       }
@@ -1290,7 +1360,7 @@ export function buildAcceptanceDashboard({
     );
   }
 
-  return { data, whitelistAudit, snapshotId };
+  return { data, whitelistAudit, snapshotId, promotedLatest: !preserveRoot };
 }
 
 function parseCli(argv) {
@@ -1301,6 +1371,9 @@ function parseCli(argv) {
     if (a === "--input-dir" && hasVal) opts.inputDir = argv[++i];
     else if (a === "--out-dir" && hasVal) opts.outDir = argv[++i];
     else if (a === "--history-dir" && hasVal) opts.existingHistoryDir = argv[++i];
+    else if (a === "--prior-site-dir" && hasVal) opts.existingSiteDir = argv[++i];
+    else if (a === "--promote-latest" && hasVal) opts.promoteLatest = !/^(false|0|no)$/i.test(argv[++i]);
+    else if (a === "--no-promote-latest") opts.promoteLatest = false;
     else if (a === "--run-id" && hasVal) opts.runId = argv[++i];
     else if (a === "--run-url" && hasVal) opts.runUrl = argv[++i];
     else if (a === "--commit-sha" && hasVal) opts.commitSha = argv[++i];

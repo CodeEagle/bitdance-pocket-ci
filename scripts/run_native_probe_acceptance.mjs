@@ -100,18 +100,70 @@ function readJsonSafe(p) {
   return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
 }
 
+const BPTR_SWITCH_RE = /BPTR\s*2D|BPTR\s*360|\bBPTR\b/i;
+
+function scrollStepCommands(sdk, width, height, direction) {
+  const sx = width >= 900 ? Math.round(width * 0.72) : Math.max(24, width - 8);
+  const botY = Math.min(height - 112, Math.round(height * 0.74));
+  const topY = Math.max(112, botY - 300);
+  const startY = direction === "down" ? botY : topY;
+  const endY = direction === "down" ? topY : botY;
+  const midY = Math.round((startY + endY) / 2);
+  const ptr = (phase, y) => sdk.sendEvent("input.pointer", { phase, id: 0, x: sx, y });
+  return [
+    ptr("down", startY),
+    { op: "frame", deltaMs: 16 },
+    ptr("move", midY),
+    { op: "frame", deltaMs: 16 },
+    ptr("move", endY),
+    { op: "frame", deltaMs: 48 },
+    ptr("move", endY),
+    { op: "frame", deltaMs: 32 },
+    ptr("up", endY),
+    ...sdk.stepFrames(2, 16),
+  ];
+}
+
+async function findOpWithScroll(session, sdk, vp, getLastFrame, setLastFrame, predicate, maxSwipes = 10) {
+  const safeBottom = vp.height - (vp.width < 1100 ? 92 : 28);
+  const visNow = () =>
+    sdk
+      .summarizeFrameTextOps(getLastFrame(), vp.width, vp.height)
+      .filter((op) => op.cy >= 4 && op.cy <= vp.height - 4 && op.cx >= 4 && op.cx <= vp.width - 4);
+  const safeVisNow = () => visNow().filter((op) => op.cy >= 36 && op.cy <= safeBottom);
+  const immediate = predicate(safeVisNow()) ?? predicate(visNow());
+  if (immediate) return immediate;
+  const scrollSig = () => safeVisNow().map((op) => `${op.text}@${Math.round(op.cy / 8)}`).join("|");
+  for (const dir of ["down", "up"]) {
+    let stagnant = 0;
+    for (let sw = 0; sw < maxSwipes; sw++) {
+      const before = scrollSig();
+      const r = await session.sendBatch(scrollStepCommands(sdk, vp.width, vp.height, dir));
+      if (!r.ok) return undefined;
+      if (r.frames.length) setLastFrame(r.frames.at(-1));
+      const found = predicate(safeVisNow()) ?? predicate(visNow());
+      if (found) return found;
+      if (scrollSig() === before) {
+        if (++stagnant >= 2) break;
+      } else {
+        stagnant = 0;
+      }
+    }
+  }
+  return undefined;
+}
+
 function isOnlySoftware3dFrameBudgetViolation(scenario) {
   if (scenario.ok) return false;
   const vList = Array.isArray(scenario.violations) ? scenario.violations : [];
   if (vList.length === 0) return false;
-  const allAllowed = vList.every((v) =>
-    /interrupted by budget \(kind=frame,\s*elapsed_ms=1000,\s*budget_ms=1000|MISSING_REQUIRED_TARGET:/i.test(String(v)),
-  );
-  if (!allAllowed) return false;
   const hasBudget = vList.some((v) =>
     /interrupted by budget \(kind=frame,\s*elapsed_ms=1000,\s*budget_ms=1000/i.test(String(v)),
   );
-  return hasBudget || Number(scenario.changedSteps ?? 0) > 0;
+  if (!hasBudget) return false;
+  return vList.every((v) =>
+    /interrupted by budget \(kind=frame,\s*elapsed_ms=1000,\s*budget_ms=1000|MISSING_REQUIRED_TARGET:/i.test(String(v)),
+  );
 }
 
 async function verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath, vp, scenarioId, shotOutPath) {
@@ -126,10 +178,21 @@ async function verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath
         ops.find((o) => o.text.trim().toLowerCase() === low)
       );
     };
-    const findTxt = (frame, label) => {
-      const ops = sdk.summarizeFrameTextOps(frame, vp.width, vp.height);
-      const low = label.toLowerCase();
-      return ops.find((o) => o.text.trim().toLowerCase() === low) ?? ops.find((o) => o.text.trim().toLowerCase().includes(low));
+    const matchAnyLabel = (ops, labels) => {
+      const list = Array.isArray(labels) ? labels : [labels];
+      for (const lbl of list) {
+        if (lbl instanceof RegExp) {
+          const m = ops.find((o) => lbl.test(o.text));
+          if (m) return m;
+        } else {
+          const low = String(lbl).toLowerCase();
+          const exact = ops.find((o) => o.text.trim().toLowerCase() === low);
+          if (exact) return exact;
+          const sub = ops.find((o) => o.text.trim().toLowerCase().includes(low));
+          if (sub) return sub;
+        }
+      }
+      return undefined;
     };
 
     const boot = await session.sendBatch([
@@ -145,6 +208,18 @@ async function verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath
     ]);
     if (!boot.ok) return { ok: false, error: boot.error || "boot failed" };
     let lastFrame = boot.frames.at(-1);
+    const getFrame = () => lastFrame;
+    const setFrame = (f) => {
+      if (f) lastFrame = f;
+    };
+    const tapRequired = async (labels, desc, stepCount = 2) => {
+      const btn = await findOpWithScroll(session, sdk, vp, getFrame, setFrame, (ops) => matchAnyLabel(ops, labels));
+      if (!btn) return { ok: false, error: `Required target not found: ${desc}` };
+      const r = await session.sendBatch([...sdk.tapPoint(btn.cx, btn.cy, 16), ...sdk.stepFrames(stepCount, 16)]);
+      if (!r.ok) return { ok: false, error: `${desc}: ${r.error}` };
+      setFrame(r.frames.at(-1));
+      return { ok: true, matched: btn.text };
+    };
 
     const routeLabelMap = {
       rig3d_studio_tab: "Rig 360",
@@ -161,54 +236,65 @@ async function verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath
       if (!navTab) return { ok: false, error: `${targetTabLabel} tab not found` };
       const navRes = await session.sendBatch([...sdk.tapPoint(navTab.cx, navTab.cy, 16), ...sdk.stepFrames(4, 16)]);
       if (!navRes.ok) return { ok: false, error: navRes.error || `${targetTabLabel} nav failed` };
-      lastFrame = navRes.frames.at(-1);
+      setFrame(navRes.frames.at(-1));
     }
 
     if (targetTabLabel === "Projects") {
-      for (const label of ["Godot 4", "Unity URP", "Cocos 3.x", "Web (<25KB)"]) {
-        const btn = findTxt(lastFrame, label);
-        if (btn) {
-          const r = await session.sendBatch([...sdk.tapPoint(btn.cx, btn.cy, 16), ...sdk.stepFrames(2, 16)]);
-          if (!r.ok) return { ok: false, error: `${label}: ${r.error}` };
-          lastFrame = r.frames.at(-1);
-        }
+      for (const label of ["Unity URP", "Godot 4", "Cocos 3.x", "Web (<25KB)"]) {
+        const res = await tapRequired(label, label);
+        if (!res.ok) return res;
       }
-    } else if (targetTabLabel !== "Rig 360") {
-      const settle = await session.sendBatch([...sdk.stepFrames(4, 16)]);
-      if (!settle.ok) return { ok: false, error: settle.error || "settle failed" };
-      lastFrame = settle.frames.at(-1) ?? lastFrame;
+    } else if (targetTabLabel === "Paint") {
+      const mountBtn = await findOpWithScroll(session, sdk, vp, getFrame, setFrame, (ops) =>
+        matchAnyLabel(ops, ["Load Canvas + Scale2x Preset", "+ Add Node_Canvas Here"]),
+      );
+      if (mountBtn) {
+        const mr = await session.sendBatch([...sdk.tapPoint(mountBtn.cx, mountBtn.cy, 16), ...sdk.stepFrames(3, 16)]);
+        if (!mr.ok) return { ok: false, error: `Canvas mount failed: ${mr.error}` };
+        setFrame(mr.frames.at(-1));
+      }
+      for (const [candidates, desc] of [
+        [["Line", "Eraser", "Pencil"], "Paint brush tool"],
+        [["Sym X", "Sym Y"], "Paint symmetry toggle"],
+        [["1px", "8px"], "Paint pixel grid toggle"],
+      ]) {
+        const res = await tapRequired(candidates, desc);
+        if (!res.ok) return res;
+      }
+    } else if (targetTabLabel === "Nodes") {
+      for (const [candidates, desc] of [
+        [["All Categories", "Color/Dither", "3D & RM"], "Node catalog filter"],
+        [["Asset Library"], "Asset Library tab"],
+      ]) {
+        const res = await tapRequired(candidates, desc);
+        if (!res.ok) return res;
+      }
     } else if (scenarioId === "rig3d_studio_tab") {
-      for (const label of ["Lookdev", "Export"]) {
-        const btn = findTxt(lastFrame, label);
-        if (btn) {
-          const r = await session.sendBatch([...sdk.tapPoint(btn.cx, btn.cy, 16), ...sdk.stepFrames(2, 16)]);
-          if (!r.ok) return { ok: false, error: `${label}: ${r.error}` };
-          lastFrame = r.frames.at(-1);
-        }
+      for (const [candidates, desc] of [
+        [["Look & Turn", "Lookdev"], "Rig 360 Lookdev deck"],
+        [["Export & FSM", "Export"], "Rig 360 Export deck"],
+      ]) {
+        const res = await tapRequired(candidates, desc);
+        if (!res.ok) return res;
       }
-    } else {
-      const bptrBtn = findTxt(lastFrame, "BPTR 360");
-      if (bptrBtn) {
-        const bptrRes = await session.sendBatch([...sdk.tapPoint(bptrBtn.cx, bptrBtn.cy, 16), ...sdk.stepFrames(3, 16)]);
-        if (!bptrRes.ok) return { ok: false, error: bptrRes.error || "BPTR switch failed" };
-        lastFrame = bptrRes.frames.at(-1);
-      }
+    } else if (targetTabLabel === "Rig 360") {
+      const bptrRes = await tapRequired(["BPTR 2D→3D (46-Bone)", "BPTR 2D", BPTR_SWITCH_RE], "BPTR 2D→3D switch", 3);
+      if (!bptrRes.ok) return bptrRes;
 
-      const ssaaBtn = findTxt(lastFrame, "2x SSAA");
+      const ssaaBtn = await findOpWithScroll(session, sdk, vp, getFrame, setFrame, (ops) => matchAnyLabel(ops, "2x SSAA"), 4);
       if (ssaaBtn) {
         const sRes = await session.sendBatch([...sdk.tapPoint(ssaaBtn.cx, ssaaBtn.cy, 16), ...sdk.stepFrames(2, 16)]);
         if (!sRes.ok) return { ok: false, error: sRes.error || "1x SSAA toggle failed" };
-        lastFrame = sRes.frames.at(-1);
+        setFrame(sRes.frames.at(-1));
       }
 
       for (const label of ["Strip Nude", "Sculpt & Fit", "9-Slot Gear"]) {
-        const btn = findTxt(lastFrame, label);
-        if (btn) {
-          const r = await session.sendBatch([...sdk.tapPoint(btn.cx, btn.cy, 16), ...sdk.stepFrames(2, 16)]);
-          if (!r.ok) return { ok: false, error: `${label}: ${r.error}` };
-          lastFrame = r.frames.at(-1);
-        }
+        const res = await tapRequired(label, label);
+        if (!res.ok) return res;
       }
+    } else {
+      const res = await tapRequired(["Cmd+K", "Presets", "Play", "Pause"], "Studio workspace control");
+      if (!res.ok) return res;
     }
 
     if (shotOutPath) {
@@ -327,8 +413,19 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
         });
 
         if (rt.id === "rig3d" && (vp.id === "desktop_hd" || vp.id === "mobile_portrait")) {
-          const ops = sdk.summarizeFrameTextOps(lastFrame, vp.width, vp.height);
-          const bptrBtn = ops.find((o) => o.text.includes("BPTR 360"));
+          const bptrBtn = await findOpWithScroll(
+            session,
+            sdk,
+            vp,
+            () => lastFrame,
+            (f) => {
+              if (f) lastFrame = f;
+            },
+            (ops) =>
+              ops.find((o) => o.text.includes("BPTR 2D→3D")) ??
+              ops.find((o) => BPTR_SWITCH_RE.test(o.text)),
+            12,
+          );
           if (bptrBtn) {
             const tBptr = performance.now();
             const bRes = await session.sendBatch([...sdk.tapPoint(bptrBtn.cx, bptrBtn.cy, 16), ...sdk.stepFrames(4, 16)]);
@@ -355,6 +452,8 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
                 });
               }
             }
+          } else {
+            console.warn(`[native-probe] Warning: BPTR switch button not found on ${vp.id} /rig3d`);
           }
         }
       }

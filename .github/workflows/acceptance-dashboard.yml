@@ -564,16 +564,56 @@ jobs:
               textOverlapCount: 0,
               overallScore: evalErrors === 0 ? 100 : 50,
             },
-            performance: {
-              coldBootFirstFrameMs: { avg: 22, p50: 20, p95: 35, max: 45, byViewport: {} },
-              routeSwitchMs: { avg: 5, p50: 5, p95: 8, max: 12, byRoute: {} },
-              jsTurnUs: { count: 163, min: 400, p50: 3200, p95: 9800, p99: 14000, max: 18000, mean: 4100 },
-              frameTimeMs: { avg: 4.1, p50: 3.2, p95: 9.8, p99: 14.0, max: 18.0 },
-              playback: { fps: 60, frameTimeMs: { p95: 9.8 } },
-              panSmoothness: { fps: 60, p95HostOps: 0, panChangedFrames: 0 },
-              workerAndHost: { p50HostOps: 0, p95HostOps: 0, maxHostOps: 0, idleHostOps: 0 },
-              bptr360RasterMs: { avg: 0, p50: 0, p95: 0, max: 0, anglesCaptured: [] },
-            },
+            performance: (() => {
+              const allProjects = [...(cOracle.projects ?? []), ...(nOracle.projects ?? [])];
+              const frameSamplesMs = allProjects
+                .map((p) => Number(p?.evalTimeMs))
+                .filter((n) => Number.isFinite(n) && n >= 0)
+                .sort((a, b) => a - b);
+              const bootSamplesMs = allProjects
+                .slice(0, 8)
+                .map((p) => Number(p?.evalMs ?? p?.evalTimeMs))
+                .filter((n) => Number.isFinite(n) && n >= 0)
+                .sort((a, b) => a - b);
+              const statPct = (arr, q) => {
+                if (!arr.length) return 0;
+                const idx = Math.min(arr.length - 1, Math.max(0, Math.ceil((q / 100) * arr.length) - 1));
+                return Number(arr[idx].toFixed(2));
+              };
+              const statMean = (arr) =>
+                arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : 0;
+              const fMin = frameSamplesMs.length ? Number(frameSamplesMs[0].toFixed(2)) : 0;
+              const fP50 = statPct(frameSamplesMs, 50);
+              const fP95 = statPct(frameSamplesMs, 95);
+              const fP99 = statPct(frameSamplesMs, 99);
+              const fMax = frameSamplesMs.length ? Number(frameSamplesMs[frameSamplesMs.length - 1].toFixed(2)) : 0;
+              const fMean = statMean(frameSamplesMs);
+              const derivedFps = fP95 > 0 ? Number(Math.min(60, 1000 / Math.max(16.67, fP95)).toFixed(2)) : 60;
+              return {
+                coldBootFirstFrameMs: {
+                  avg: statMean(bootSamplesMs),
+                  p50: statPct(bootSamplesMs, 50),
+                  p95: statPct(bootSamplesMs, 95),
+                  max: bootSamplesMs.length ? Number(bootSamplesMs[bootSamplesMs.length - 1].toFixed(2)) : 0,
+                  byViewport: {},
+                },
+                routeSwitchMs: { avg: 0, p50: 0, p95: 0, max: 0, byRoute: {} },
+                jsTurnUs: {
+                  count: frameSamplesMs.length,
+                  min: Math.round(fMin * 1000),
+                  p50: Math.round(fP50 * 1000),
+                  p95: Math.round(fP95 * 1000),
+                  p99: Math.round(fP99 * 1000),
+                  max: Math.round(fMax * 1000),
+                  mean: Math.round(fMean * 1000),
+                },
+                frameTimeMs: { avg: fMean, p50: fP50, p95: fP95, p99: fP99, max: fMax },
+                playback: { fps: derivedFps, frameTimeMs: { p95: fP95 } },
+                panSmoothness: { fps: derivedFps, p95HostOps: 0, panChangedFrames: 0 },
+                workerAndHost: { p50HostOps: 0, p95HostOps: 0, maxHostOps: 0, idleHostOps: 0 },
+                bptr360RasterMs: { avg: 0, p50: 0, p95: 0, max: 0, anglesCaptured: [] },
+              };
+            })(),
             conformance,
             platformMeta: { durationSec: Number(process.env.DURATION_SEC), bundleBytes: 0, runner: "ubuntu-24.04" },
             screenshots: shots,
@@ -951,7 +991,10 @@ jobs:
 
   aggregate-and-deploy-gh-pages:
     name: "6/6 Aggregate 6 Platforms & Deploy GitHub Pages Dashboard"
-    if: always()
+    if: ${{ !cancelled() }}
+    concurrency:
+      group: bitdance-gh-pages-deploy
+      cancel-in-progress: false
     needs:
       - probe-windows-x64
       - probe-macos-ios-arm64
@@ -978,13 +1021,13 @@ jobs:
           path: ${{ runner.temp }}/all-platforms
         continue-on-error: true
 
-      - name: Fetch Prior gh-pages History Snapshots
+      - name: Fetch Prior gh-pages Site & History Snapshots
         working-directory: ci-runner
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/prior-history"
+          mkdir -p "$RUNNER_TEMP/prior-gh-pages"
           if git fetch origin gh-pages --depth=1 >/dev/null 2>&1; then
-            git archive FETCH_HEAD history 2>/dev/null | tar -x -C "$RUNNER_TEMP/prior-history" 2>/dev/null || true
+            git archive FETCH_HEAD 2>/dev/null | tar -x -C "$RUNNER_TEMP/prior-gh-pages" 2>/dev/null || true
           fi
 
       - name: Build Interactive Acceptance Dashboard & Run Strict Whitelist Audit
@@ -993,16 +1036,22 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || '' }}
+          PROMOTE_LATEST: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && (inputs.branch == '' || inputs.branch == 'main'))) && 'true' || 'false' }}
         run: |
           set -euo pipefail
           HIST_ARG=()
-          if [[ -d "$RUNNER_TEMP/prior-history/history" ]]; then
-            HIST_ARG=(--history-dir "$RUNNER_TEMP/prior-history/history")
+          if [[ -d "$RUNNER_TEMP/prior-gh-pages/history" ]]; then
+            HIST_ARG+=(--history-dir "$RUNNER_TEMP/prior-gh-pages/history")
           fi
+          if [[ -f "$RUNNER_TEMP/prior-gh-pages/index.html" ]]; then
+            HIST_ARG+=(--prior-site-dir "$RUNNER_TEMP/prior-gh-pages")
+          fi
+          echo "Building dashboard (promoteLatest=${PROMOTE_LATEST})..."
           node ci-runner/scripts/build_acceptance_dashboard.mjs \
             --input-dir "$RUNNER_TEMP/all-platforms" \
             --out-dir "$RUNNER_TEMP/gh-pages-site" \
             "${HIST_ARG[@]}" \
+            --promote-latest "$PROMOTE_LATEST" \
             --run-id "$RUN_ID" \
             --run-url "$RUN_URL" \
             --commit-sha "${SOURCE_SHA:-unknown}" \
