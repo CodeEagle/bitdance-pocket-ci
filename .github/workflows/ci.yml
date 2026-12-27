@@ -448,6 +448,7 @@ jobs:
           persist-credentials: false
           show-progress: false
 
+
       - name: Checkout Private Source Repo
         uses: actions/checkout@v4
         with:
@@ -683,6 +684,9 @@ jobs:
           path: pocket-open-sdk
           persist-credentials: false
           show-progress: false
+
+      - name: Patch Pocket Open-SDK Swift 6 & Android JVM 17 Compat
+        run: python3 ci-runner/scripts/patch_open_sdk_compat.py --sdk-dir "${{ github.workspace }}/pocket-open-sdk"
 
       - name: Checkout Private Source Repo
         uses: actions/checkout@v4
@@ -1235,6 +1239,9 @@ jobs:
           persist-credentials: false
           show-progress: false
 
+      - name: Patch Pocket Open-SDK Swift 6 & Android JVM 17 Compat
+        run: python3 ci-runner/scripts/patch_open_sdk_compat.py --sdk-dir "${{ github.workspace }}/pocket-open-sdk"
+
       - name: Checkout Private Flutter Host Scaffold
         uses: actions/checkout@v4
         with:
@@ -1350,6 +1357,8 @@ jobs:
                   pf_txt,
               )
               pf_txt = pf_txt.replace("JavaVersion.VERSION_11", "JavaVersion.VERSION_17")
+              pf_txt = re.sub(r"(jvmTarget\s*=?\s*['\"])(?:1\.8|8|11)(['\"])", r"\g<1>17\g<2>", pf_txt)
+              pf_txt = re.sub(r"\bJvmTarget\.JVM_(?:1_8|8|11)\b", "JvmTarget.JVM_17", pf_txt)
               open(pf_gradle, "w", encoding="utf-8").write(pf_txt)
               print(f"Aligned pocket_flutter AGP to {agp_ver}")
           PY_ALIGN
