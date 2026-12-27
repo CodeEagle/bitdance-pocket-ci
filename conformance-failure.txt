@@ -1,0 +1,20 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_w83e_macos_runtime_stability.mjs
+=== Running Wave 83E macOS Runtime Stability Verification ===
+  ✓ 1. Editor initial state & .pxc loaders keep isPlaying === false
+  ✓ 2. PixelGraphRuntime timeBudgetMs gracefully aborts multi-node & loop graphs without cache poisoning
+  ✓ 3. PocketRasterSurface uses <Index each={tiles()}> & accessor tile prop without <Show> callbacks
+  ✗ 4. Static scan across all 11 W83E owned files: zero unkeyed <Show> callbacks, line budgets & PocketJS rules
+AssertionError [ERR_ASSERTION]: src/runtime/graph-evaluator.ts exceeds 890 lines (919)
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w83e_macos_runtime_stability.mjs:197:12
+    at test (file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w83e_macos_runtime_stability.mjs:83:5)
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w83e_macos_runtime_stability.mjs:190:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
