@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "stage": "check:compliance",
+  "source_sha": "de8612d37451f9298b9dbbf2cc54ace638ef7398",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/52174227543",
+  "diagnostics": "\n> bitdance-pocket@1.21.9 check:compliance\n> node scripts/check_pocket_compliance.mjs\n\n[check:compliance] FAILED:\n  - src/bptr/bptr-v20-procedural-hair.ts: line count 1041 exceeds 1000\n"
+}
