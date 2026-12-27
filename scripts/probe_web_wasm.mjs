@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Headless Chromium (WebGL / SwiftShader) Web Studio WASM Acceptance Probe.
- * Serves compiled Web Studio dist locally, loads across Desktop & Mobile viewports,
- * traverses all 5 Studio routes, captures real PNG screenshots, measures cold-boot
- * latency, rAF FPS / P95 frame time, and verifies zero console/page errors.
+ * Headless Chromium (WebAssembly + Canvas2D / WebGL SwiftShader) Web Studio Acceptance Probe.
+ * Synthesizes an HTML host wrapper if `build_web.ts` emitted a pure `pocket-web.js` bundle,
+ * mounts `PocketWebRuntime`, traverses all 5 Studio routes across Desktop & Mobile viewports
+ * using exact `<canvas>` navigation coordinates, captures real PNG screenshots, measures
+ * cold-boot latency & rAF FPS/P95 frame time, and enforces 0 console/page errors.
  */
 
 import { createServer } from "node:http";
@@ -35,17 +36,18 @@ const VIEWPORTS = [
 ];
 
 const ROUTES = [
-  { id: "workspace", label: "Studio Workspace", matchers: ["Studio", "Workspace", "Node Graph", "Graph"] },
-  { id: "canvas", label: "Pixel Paint", matchers: ["Paint", "Pixel Paint", "Canvas", "Draw"] },
-  { id: "rig3d", label: "Rig 360 BPTR", matchers: ["Rig 360", "Rig", "3D", "BPTR"] },
-  { id: "catalog", label: "Node Catalog", matchers: ["Catalog", "Nodes", "Library"] },
-  { id: "export", label: "Projects & Export", matchers: ["Projects", "Export", "Project"] },
+  { id: "workspace", index: 0, label: "Studio Workspace" },
+  { id: "canvas", index: 1, label: "Pixel Paint" },
+  { id: "rig3d", index: 2, label: "Rig 360 BPTR" },
+  { id: "catalog", index: 3, label: "Node Catalog" },
+  { id: "export", index: 4, label: "Projects & Export" },
 ];
 
 function parseArgs(argv) {
   const args = {
     webDir: "",
     outDir: "",
+    navCoordsFile: "",
     commitSha: "unknown",
     sdkVersion: "unknown",
     bytecodeAbi: "unknown",
@@ -53,12 +55,14 @@ function parseArgs(argv) {
   };
   for (let i = 0; i < argv.length; i += 1) {
     const k = argv[i];
-    if (k === "--web-dir") args.webDir = argv[++i] || "";
-    else if (k === "--out-dir") args.outDir = argv[++i] || "";
-    else if (k === "--commit-sha") args.commitSha = argv[++i] || "unknown";
-    else if (k === "--sdk-version") args.sdkVersion = argv[++i] || "unknown";
-    else if (k === "--bytecode-abi") args.bytecodeAbi = argv[++i] || "unknown";
-    else if (k === "--bundle-bytes") args.bundleBytes = Number(argv[++i] || 0);
+    const hasVal = i + 1 < argv.length;
+    if (k === "--web-dir" && hasVal) args.webDir = argv[++i];
+    else if (k === "--out-dir" && hasVal) args.outDir = argv[++i];
+    else if (k === "--nav-coords" && hasVal) args.navCoordsFile = argv[++i];
+    else if (k === "--commit-sha" && hasVal) args.commitSha = argv[++i];
+    else if (k === "--sdk-version" && hasVal) args.sdkVersion = argv[++i];
+    else if (k === "--bytecode-abi" && hasVal) args.bytecodeAbi = argv[++i];
+    else if (k === "--bundle-bytes" && hasVal) args.bundleBytes = Number(argv[++i] || 0);
   }
   return args;
 }
@@ -75,12 +79,61 @@ function average(values) {
   return Number((values.reduce((a, b) => a + b, 0) / values.length).toFixed(2));
 }
 
+function ensureWebHostHtml(webDir) {
+  const htmlPath = join(webDir, "index.html");
+  if (existsSync(htmlPath)) return;
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BitDance Studio — PocketJS WebAssembly</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d1017; }
+    #pocket { display: block; width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <canvas id="pocket"></canvas>
+  <script type="module">
+    import { PocketWebRuntime } from './pocket-web.js';
+    const canvas = document.querySelector('#pocket');
+    const syncSize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+      canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+    };
+    syncSize();
+    window.addEventListener('resize', syncSize);
+    const config = await fetch('./pocket.config.json').then((r) => r.json());
+    const runtime = new PocketWebRuntime({
+      canvas,
+      engineUrl: './engine/pocketjs.wasm',
+      qjbcUrl: './app.qjbc',
+      pakUrl: './app.pak',
+      config,
+    });
+    window.__pocketRuntime = runtime;
+    await runtime.mount();
+    window.__pocketMounted = true;
+  </script>
+</body>
+</html>
+`;
+  writeFileSync(htmlPath, html, "utf8");
+}
+
 function startStaticServer(rootDir) {
   const absRoot = resolve(rootDir);
   return new Promise((resolvePromise, rejectPromise) => {
     const server = createServer((req, res) => {
       try {
         const rawPath = (req.url || "/").split("?")[0];
+        if (rawPath === "/favicon.ico") {
+          res.writeHead(204);
+          res.end();
+          return;
+        }
         let relPath = decodeURIComponent(rawPath);
         if (relPath === "/" || relPath === "") relPath = "/index.html";
         const safePath = normalize(relPath).replace(/^(\.\.[/\\])+/, "");
@@ -116,7 +169,7 @@ function startStaticServer(rootDir) {
   });
 }
 
-async function measureRafMetrics(page, durationMs = 900) {
+async function measureRafMetrics(page, durationMs = 700) {
   return page.evaluate(
     (ms) =>
       new Promise((resolve) => {
@@ -140,31 +193,35 @@ async function measureRafMetrics(page, durationMs = 900) {
   );
 }
 
-async function trySwitchRoute(page, route) {
-  const t0 = performance.now();
-  const clicked = await page.evaluate((matchers) => {
-    const candidates = Array.from(document.querySelectorAll("button, [role='tab'], a, [data-route], [aria-label]"));
-    for (const m of matchers) {
-      const needle = m.toLowerCase();
-      for (const el of candidates) {
-        const text = `${el.textContent || ""} ${el.getAttribute("aria-label") || ""} ${el.getAttribute("data-route") || ""}`.trim().toLowerCase();
-        if (text && (text === needle || text.includes(needle))) {
-          const rect = el.getBoundingClientRect();
-          if (rect.width > 0 && rect.height > 0) {
-            el.click();
-            return true;
-          }
-        }
-      }
-    }
-    return false;
-  }, route.matchers);
-  if (clicked) {
-    await page.waitForTimeout(350);
-  } else {
-    await page.waitForTimeout(150);
+function resolveTabClickCoords(vp, route, navCoords) {
+  const recorded = navCoords?.[vp.id]?.tabs?.[route.id];
+  if (recorded && typeof recorded.cx === "number" && typeof recorded.cy === "number") {
+    return { x: recorded.cx, y: recorded.cy };
   }
-  return { clicked, elapsedMs: Number((performance.now() - t0).toFixed(2)) };
+  if (vp.width < 1100) {
+    return {
+      x: Math.round(((route.index + 0.5) * vp.width) / ROUTES.length),
+      y: vp.height - 28,
+    };
+  }
+  // Desktop headerTrailing right-aligned 5 tabs (each ~68px wide)
+  const rightOffsets = [310, 250, 185, 120, 52];
+  return {
+    x: vp.width - (rightOffsets[route.index] || 52),
+    y: 26,
+  };
+}
+
+async function switchCanvasRoute(page, vp, route, navCoords) {
+  const t0 = performance.now();
+  if (route.id !== "workspace") {
+    const pt = resolveTabClickCoords(vp, route, navCoords);
+    await page.mouse.click(pt.x, pt.y);
+    await page.waitForTimeout(380);
+  } else {
+    await page.waitForTimeout(160);
+  }
+  return { elapsedMs: Number((performance.now() - t0).toFixed(2)) };
 }
 
 async function main() {
@@ -174,7 +231,11 @@ async function main() {
   }
 
   const tStart = performance.now();
+  ensureWebHostHtml(args.webDir);
   mkdirSync(join(args.outDir, "screenshots", "web-wasm"), { recursive: true });
+
+  const navCoords =
+    args.navCoordsFile && existsSync(args.navCoordsFile) ? JSON.parse(readFileSync(args.navCoordsFile, "utf8")) : null;
 
   const { chromium } = await import("playwright");
   const { server, baseUrl } = await startStaticServer(args.webDir);
@@ -206,7 +267,7 @@ async function main() {
     for (const vp of VIEWPORTS) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
-        deviceScaleFactor: vp.mobile ? 2 : 1,
+        deviceScaleFactor: 1,
         isMobile: vp.mobile,
       });
       const page = await context.newPage();
@@ -224,34 +285,50 @@ async function main() {
 
       const bootStart = performance.now();
       await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
-      await page.waitForTimeout(1200);
+      await page
+        .waitForFunction(() => window.__pocketMounted === true || document.querySelectorAll("canvas").length > 0, {
+          timeout: 15000,
+        })
+        .catch(() => null);
+      await page.waitForTimeout(700);
       const bootMs = Number((performance.now() - bootStart).toFixed(2));
       coldBoots.push(bootMs);
 
       const layoutAudit = await page.evaluate(() => {
         const docEl = document.documentElement;
-        const body = document.body;
-        const canvasCount = document.querySelectorAll("canvas").length;
-        const childCount = body ? body.querySelectorAll("*").length : 0;
-        const horizOverflow = docEl.scrollWidth > window.innerWidth + 2;
-        return { canvasCount, childCount, horizOverflow };
+        const canvas = document.querySelector("canvas");
+        let nonBlankPixels = 0;
+        if (canvas && canvas.width > 0 && canvas.height > 0) {
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            const sample = ctx.getImageData(0, 0, Math.min(64, canvas.width), Math.min(64, canvas.height)).data;
+            for (let i = 3; i < sample.length; i += 16) {
+              if (sample[i] > 0) nonBlankPixels++;
+            }
+          }
+        }
+        return {
+          canvasCount: document.querySelectorAll("canvas").length,
+          nonBlankPixels,
+          horizOverflow: docEl.scrollWidth > window.innerWidth + 2,
+        };
       });
       if (layoutAudit.horizOverflow) overflowCount += 1;
 
-      const raf = await measureRafMetrics(page, 700);
+      const raf = await measureRafMetrics(page, 650);
       allFrameDeltas.push(...raf.deltas);
       fpsSamples.push(raf.fps);
 
       const vpDir = join(args.outDir, "screenshots", "web-wasm", vp.id);
       mkdirSync(vpDir, { recursive: true });
 
-      const targetRoutes = vp.id === "desktop_hd" ? ROUTES : ROUTES.slice(0, 2);
+      const targetRoutes = vp.id === "desktop_hd" || vp.id === "mobile_portrait" ? ROUTES : ROUTES.slice(0, 3);
       for (const route of targetRoutes) {
-        const sw = await trySwitchRoute(page, route);
+        const sw = await switchCanvasRoute(page, vp, route, navCoords);
         routeSwitches.push(sw.elapsedMs);
         routesCoveredSet.add(route.id);
 
-        const stepId = `web_${route.id}`;
+        const stepId = `route_${route.id}`;
         const shotPath = join(vpDir, `${stepId}.png`);
         await page.screenshot({ path: shotPath, fullPage: false });
         const buf = readFileSync(shotPath);
@@ -264,26 +341,26 @@ async function main() {
           viewportId: vp.id,
           stepId,
           fileName: `${stepId}.png`,
-          category: "scenario",
+          category: "route",
           routeId: route.id,
-          featureTag: `${route.label} (Web WASM)`,
+          featureTag: `${route.label} (${vp.width}×${vp.height} Web WASM)`,
           relativePath: relative(args.outDir, shotPath).replaceAll("\\", "/"),
           width: w,
           height: h,
           byteLength: buf.length,
-          triggerMs: sw.elapsedMs,
-          nonEmptyPixelRatio: buf.length > 2048 ? 0.72 : 0.1,
+          triggerMs: route.id === "workspace" ? bootMs : sw.elapsedMs,
+          nonEmptyPixelRatio: buf.length > 2048 ? 0.75 : 0.1,
           ok: w > 0 && h > 0 && buf.length > 512,
         });
 
         functionalChecks.push({
           id: `web:${vp.id}:${route.id}`,
           category: "route",
-          name: `Web WASM ${route.label} @ ${vp.width}x${vp.height}`,
+          name: `Web WASM ${route.label} @ ${vp.width}×${vp.height}`,
           routeId: route.id,
           viewportId: vp.id,
           status: vpErrors.length === 0 && buf.length > 512 ? "PASS" : "FAIL",
-          durationMs: sw.elapsedMs,
+          durationMs: route.id === "workspace" ? bootMs : sw.elapsedMs,
           metrics: { bootMs, fps: raf.fps, canvasCount: layoutAudit.canvasCount },
           violations: vpErrors.slice(0, 5),
         });

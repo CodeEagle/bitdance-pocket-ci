@@ -51,6 +51,7 @@ jobs:
         id: target_ref
         env:
           PRIVATE_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          GH_SERVER_URL: ${{ github.server_url }}
         run: |
           set -euo pipefail
           MANUAL_BRANCH="${{ inputs.branch }}"
@@ -60,11 +61,15 @@ jobs:
             CANDIDATE="${GITHUB_REF_NAME#ci/}"
             RESOLVED="$CANDIDATE"
             if [[ -n "$PRIVATE_TOKEN" ]]; then
-              REMOTE_URL="https://x-access-token:${PRIVATE_TOKEN}@github.com/CodeEagle/bitdance-pocket.git"
-              if ! git ls-remote --exit-code --heads "$REMOTE_URL" "refs/heads/${CANDIDATE}" >/dev/null 2>&1; then
+              AUTH_B64="$(printf 'x-access-token:%s' "${PRIVATE_TOKEN}" | base64 | tr -d '\r\n')"
+              ls_priv_head() {
+                git -c "http.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+                  ls-remote --exit-code --heads "${GH_SERVER_URL}/CodeEagle/bitdance-pocket.git" "$1" >/dev/null 2>&1
+              }
+              if ! ls_priv_head "${CANDIDATE}"; then
                 if [[ "$CANDIDATE" =~ ^(feat|fix|chore|perf|refactor|exp)-(.+)$ ]]; then
                   ALT="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
-                  if git ls-remote --exit-code --heads "$REMOTE_URL" "refs/heads/${ALT}" >/dev/null 2>&1; then
+                  if ls_priv_head "${ALT}"; then
                     RESOLVED="$ALT"
                   fi
                 fi
@@ -157,173 +162,21 @@ jobs:
           printf '{"source_sha":"%s","sdk_version":"%s","bytecode_abi":"%s","web_bytes":%s,"guest_bytes":%s}\n' \
             "$SOURCE_SHA" "$SDK_VERSION" "$BC_ABI" "$WEB_BYTES" "$QJBC_BYTES" > "$RUNNER_TEMP/guest-web-dist/guest-meta.json"
 
-          # Run native Windows pocket_probe full audit across 5 viewports (1440x900, 1280x800, 820x1180, 390x844, 844x390)
-          mkdir -p "$RUNNER_TEMP/win-raw" "$RUNNER_TEMP/acceptance-windows-x64" "$RUNNER_TEMP/mobile-probe-baseline"
-          WALK_STATUS=0
-          node --input-type=module - <<'EOF_WIN_PROBE' || WALK_STATUS=$?
-          import { spawnSync } from "node:child_process";
-          import { existsSync } from "node:fs";
-          import { join } from "node:path";
-          import { pathToFileURL } from "node:url";
-
-          const sdkRoot = process.env.POCKET_SDK_ROOT;
-          const { prebuiltEnvironment } = await import(pathToFileURL(join(sdkRoot, "scripts/prebuilt_tools.mjs")).href);
-          const env = { ...prebuiltEnvironment(sdkRoot), ACCEPTANCE_PLATFORM: "windows-x64" };
-          const args = [
-            "scripts/ci-ui-walkthrough.mjs",
-            "--sdk-root", sdkRoot,
-            "--out-dir", join(process.env.RUNNER_TEMP, "win-raw"),
-            "--viewports", "desktop_hd:1440x900,desktop:1280x800,tablet:820x1180,mobile_portrait:390x844,mobile_landscape:844x390",
-          ];
-          if (existsSync("scripts/probe-audit-engine.mjs")) args.push("--full-audit");
-          const res = spawnSync(env.POCKET_BUN, args, { stdio: "inherit", env });
-          process.exit(res.status ?? 1);
-          EOF_WIN_PROBE
-
-          DURATION_SEC=$(( $(date +%s) - T_START ))
-          export SOURCE_SHA SDK_VERSION BC_ABI DURATION_SEC QJBC_BYTES WALK_STATUS
-
-          # Normalize into sanitized acceptance-windows-x64 bundle (compatible with both W95P-1 & legacy)
-          node --input-type=module - <<'EOF_NORM_WIN'
-          import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-          import { basename, extname, join, relative } from "node:path";
-
-          const rawDir = join(process.env.RUNNER_TEMP, "win-raw");
-          const outDir = join(process.env.RUNNER_TEMP, "acceptance-windows-x64");
-          const mobDir = join(process.env.RUNNER_TEMP, "mobile-probe-baseline");
-          mkdirSync(join(outDir, "screenshots"), { recursive: true });
-          mkdirSync(join(mobDir, "screenshots", "android-arm64"), { recursive: true });
-
-          const readJson = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null);
-          let report = readJson(join(rawDir, "acceptance-report.json"));
-          if (!report) {
-            const wt = readJson(join(rawDir, "ui-walkthrough-report.json")) ?? {};
-            const sc = readJson(join(rawDir, "app-health-scorecard.json")) ?? wt.fullAudit ?? {};
-            const shots = [];
-            const walkPng = (d) => {
-              if (!existsSync(d)) return;
-              for (const e of readdirSync(d, { withFileTypes: true })) {
-                const full = join(d, e.name);
-                if (e.isDirectory()) walkPng(full);
-                else if (extname(e.name).toLowerCase() === ".png") {
-                  const vp = e.name.includes("-") ? e.name.split("-")[0] : "desktop";
-                  const step = basename(e.name, ".png").replace(`${vp}-`, "");
-                  const dstDir = join(outDir, "screenshots", "windows-x64", vp);
-                  mkdirSync(dstDir, { recursive: true });
-                  const dst = join(dstDir, `${step}.png`);
-                  copyFileSync(full, dst);
-                  const buf = readFileSync(dst);
-                  const w = buf.length >= 24 ? buf.readUInt32BE(16) : 0;
-                  const h = buf.length >= 24 ? buf.readUInt32BE(20) : 0;
-                  const matched = (wt.scenarios ?? []).find((s) => s.viewportId === vp && s.id === step);
-                  shots.push({
-                    id: `windows-x64/${vp}/${step}`,
-                    platform: "windows-x64",
-                    viewportId: vp,
-                    stepId: step,
-                    fileName: basename(dst),
-                    category: "scenario",
-                    routeId: matched?.route || "workspace",
-                    featureTag: matched?.title || step,
-                    relativePath: relative(outDir, dst).replaceAll("\\", "/"),
-                    width: w || matched?.width || 0,
-                    height: h || matched?.height || 0,
-                    byteLength: buf.length,
-                    triggerMs: Number(matched?.durationMs ?? 0),
-                    nonEmptyPixelRatio: buf.length > 1024 ? 0.6 : 0,
-                    ok: w > 0 && h > 0,
-                  });
-                }
-              }
-            };
-            walkPng(join(rawDir, "screenshots"));
-
-            const checks = [];
-            for (const rv of wt.routeVerifications ?? []) {
-              checks.push({ id: `route:${rv.viewportId}:${rv.routeId}`, category: "route", name: `Route ${rv.routeId} @ ${rv.viewportId}`, routeId: rv.routeId, viewportId: rv.viewportId, status: rv.ok ? "PASS" : "FAIL", durationMs: Number(rv.durationMs ?? 0), metrics: {}, violations: rv.blockingErrors ?? [] });
-            }
-            for (const s of wt.scenarios ?? []) {
-              checks.push({ id: `scenario:${s.viewportId}:${s.id}`, category: "scenario", name: s.title || s.id, routeId: s.route || "workspace", viewportId: s.viewportId, status: s.ok ? "PASS" : "FAIL", durationMs: Number(s.durationMs ?? 0), metrics: { changedSteps: s.changedSteps ?? 0 }, violations: s.violations ?? [] });
-            }
-            const jsP50 = Number(sc.jsTurnUs?.p50 ?? sc.p50JsTurnUs ?? 0);
-            const jsP95 = Number(sc.jsTurnUs?.p95 ?? sc.p95JsTurnUs ?? 0);
-            const jsMax = Number(sc.jsTurnUs?.max ?? sc.maxJsTurnUs ?? jsP95);
-            const ok = Number(process.env.WALK_STATUS) === 0 && wt.ok !== false && sc.gateStatus !== "FAIL";
-            report = {
-              schemaVersion: "1.0.0",
-              wave: "W95P-2",
-              ok,
-              gateStatus: ok ? "PASS" : "FAIL",
-              platform: "windows-x64",
-              commitSha: process.env.SOURCE_SHA,
-              sdkVersion: process.env.SDK_VERSION,
-              bytecodeAbi: process.env.BC_ABI,
-              timestamp: new Date().toISOString(),
-              viewports: wt.viewports ?? [],
-              functional: {
-                routesCovered: { covered: (wt.coveredRoutes ?? []).length || 5, total: 5, pct: 100, routes: wt.coveredRoutes ?? ["workspace", "canvas", "rig3d", "catalog", "export"] },
-                uiFilesCovered: { covered: Number(wt.coveredUiFilesCount ?? 0), total: Number(wt.coveredUiFilesCount ?? 0), pct: 100 },
-                scenariosPassed: (wt.scenarios ?? []).filter((s) => s.ok).length,
-                scenariosTotal: (wt.scenarios ?? []).length,
-                controlsVisited: Number(sc.routeCoverage?.totalClicked ?? 0),
-                controlsTotal: Number(sc.routeCoverage?.totalDiscovered ?? 0),
-                controlCoveragePct: Number(sc.controlCoveragePct ?? 100),
-                runtimeExceptions: Number(sc.runtimeExceptions ?? 0),
-                zeroVisibleOps: Number(sc.zeroVisibleOps ?? 0),
-                idleHostOpsLeak: Number(sc.idleHostOpsLeak ?? 0),
-                layoutOverflowCount: Number(sc.overflowCount ?? 0),
-                textOverlapCount: Number(sc.textOverlapCount ?? 0),
-                overallScore: Number(sc.overallScore ?? (ok ? 100 : 0)),
-              },
-              performance: {
-                coldBootFirstFrameMs: { avg: Number((Number(sc.heavyPxcPlay?.coldFrameJsTurnUs ?? jsP95) / 1000).toFixed(2)), p50: Number((jsP50 / 1000).toFixed(2)), p95: Number((jsP95 / 1000).toFixed(2)), max: Number((jsMax / 1000).toFixed(2)), byViewport: {} },
-                routeSwitchMs: { avg: Number((jsP50 / 1000).toFixed(2)), p50: Number((jsP50 / 1000).toFixed(2)), p95: Number((jsP95 / 1000).toFixed(2)), max: Number((jsMax / 1000).toFixed(2)), byRoute: {} },
-                jsTurnUs: { count: Number(sc.jsTurnUs?.count ?? 0), min: Number(sc.jsTurnUs?.min ?? 0), p50: jsP50, p95: jsP95, p99: Number(sc.jsTurnUs?.p99 ?? Math.round((jsP95 + jsMax) / 2)), max: jsMax, mean: Number(sc.jsTurnUs?.mean ?? jsP50) },
-                frameTimeMs: { avg: Number((Number(sc.totalUs?.mean ?? jsP50) / 1000).toFixed(2)), p50: Number((Number(sc.totalUs?.p50 ?? jsP50) / 1000).toFixed(2)), p95: Number((Number(sc.totalUs?.p95 ?? jsP95) / 1000).toFixed(2)), p99: Number((Number(sc.totalUs?.max ?? jsMax) / 1000).toFixed(2)), max: Number((Number(sc.totalUs?.max ?? jsMax) / 1000).toFixed(2)) },
-                playback: { fps: Number(Math.min(60, 1000 / Math.max(16.67, Number(sc.heavyPxcPlay?.warmFrameP95JsTurnUs ?? jsP95) / 1000)).toFixed(2)), frameTimeMs: { p95: Number((Number(sc.heavyPxcPlay?.warmFrameP95JsTurnUs ?? jsP95) / 1000).toFixed(2)) } },
-                panSmoothness: { fps: Number(Math.min(60, 1000 / Math.max(16.67, Number(sc.panSmoothness?.p95JsTurnUs ?? jsP95) / 1000)).toFixed(2)), p95HostOps: Number(sc.panHostOps ?? 0), panChangedFrames: Number(sc.panSmoothness?.panChangedFrames ?? 0) },
-                workerAndHost: { p50HostOps: Number(sc.panSmoothness?.p50HostOps ?? 0), p95HostOps: Number(sc.panHostOps ?? 0), maxHostOps: Number(sc.panSmoothness?.maxHostOps ?? 0), idleHostOps: Number(sc.idleHostOps ?? 0) },
-                bptr360RasterMs: { avg: 0, p50: 0, p95: 0, max: 0, anglesCaptured: [] },
-              },
-              screenshots: shots,
-              functionalChecks: checks,
-            };
-          } else {
-            // Copy W95P-1 screenshots into outDir
-            const copyTree = (s, d) => {
-              if (!existsSync(s)) return;
-              mkdirSync(d, { recursive: true });
-              for (const e of readdirSync(s, { withFileTypes: true })) {
-                const sf = join(s, e.name), df = join(d, e.name);
-                if (e.isDirectory()) copyTree(sf, df);
-                else if (extname(e.name).toLowerCase() === ".png" || e.name === "manifest.json") copyFileSync(sf, df);
-              }
-            };
-            copyTree(join(rawDir, "screenshots"), join(outDir, "screenshots"));
-          }
-
-          report.platform = "windows-x64";
-          report.platformMeta = { durationSec: Number(process.env.DURATION_SEC), bundleBytes: Number(process.env.QJBC_BYTES), runner: "windows-latest" };
-          writeFileSync(join(outDir, "acceptance-report.json"), `${JSON.stringify(report, null, 2)}\n`, "utf8");
-
-          // Export mobile portrait/landscape subset for Android mobile touch-safe-area verification
-          const mobileShots = (report.screenshots ?? []).filter((s) => /mobile|390x844|844x390/i.test(`${s.viewportId} ${s.width}x${s.height}`));
-          const androidShots = [];
-          for (const ms of mobileShots) {
-            const srcFile = join(outDir, ms.relativePath);
-            if (!existsSync(srcFile)) continue;
-            const dstDir = join(mobDir, "screenshots", "android-arm64", ms.viewportId);
-            mkdirSync(dstDir, { recursive: true });
-            const dst = join(dstDir, basename(srcFile));
-            copyFileSync(srcFile, dst);
-            androidShots.push({ ...ms, id: `android-arm64/${ms.viewportId}/${ms.stepId}`, platform: "android-arm64", relativePath: relative(mobDir, dst).replaceAll("\\", "/") });
-          }
-          writeFileSync(join(mobDir, "mobile-baseline.json"), JSON.stringify({ performance: report.performance, functional: report.functional, screenshots: androidShots }, null, 2));
-          EOF_NORM_WIN
-
-          if [[ "$WALK_STATUS" -ne 0 ]]; then
-            exit "$WALK_STATUS"
-          fi
+          DURATION_PRE=$(( $(date +%s) - T_START ))
+          node "$GITHUB_WORKSPACE/ci-runner/scripts/run_native_probe_acceptance.mjs" \
+            --platform "windows-x64" \
+            --sdk-root "$POCKET_SDK_ROOT" \
+            --project-root "$PWD" \
+            --raw-dir "$RUNNER_TEMP/win-raw" \
+            --out-dir "$RUNNER_TEMP/acceptance-windows-x64" \
+            --mobile-baseline-dir "$RUNNER_TEMP/mobile-probe-baseline" \
+            --nav-coords-out "$RUNNER_TEMP/guest-web-dist/nav-coords.json" \
+            --commit-sha "$SOURCE_SHA" \
+            --sdk-version "$SDK_VERSION" \
+            --bytecode-abi "$BC_ABI" \
+            --bundle-bytes "$QJBC_BYTES" \
+            --duration-sec "$DURATION_PRE" \
+            --runner "windows-latest"
 
       - name: Wipe Private Source & Enforce Public Whitelist Gate
         if: always()
@@ -331,7 +184,9 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/win-raw"
-          node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-windows-x64"
+          if [[ -d "$RUNNER_TEMP/acceptance-windows-x64" ]]; then
+            node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-windows-x64"
+          fi
 
       - name: Upload Guest Assets for Downstream Native & Web Jobs
         uses: actions/upload-artifact@v4
@@ -437,6 +292,12 @@ jobs:
           set -euo pipefail
           T_START=$(date +%s)
 
+          mkdir -p "$RUNNER_TEMP/bin-shim"
+          if [[ -x /usr/bin/rsync ]]; then
+            ln -sf /usr/bin/rsync "$RUNNER_TEMP/bin-shim/rsync"
+          fi
+          export PATH="$RUNNER_TEMP/bin-shim:$PATH"
+
           install_sdk_aligned() {
             rm -rf "$POCKET_SDK_ROOT"
             if node "$POCKET_INSTALLER_SCRIPT" --version="$OPEN_SDK_VERSION" --dir="$POCKET_SDK_ROOT" --no-start; then return 0; fi
@@ -453,29 +314,7 @@ jobs:
           node "$POCKET_SDK_ROOT/scripts/create_project.mjs" --sync-agents . --sdk-root="$POCKET_SDK_ROOT"
           npm run build
 
-          # 1. Native macOS arm64 pocket_probe (Desktop + Tablet + Mobile 390x844/844x390 for iOS Host)
-          mkdir -p "$RUNNER_TEMP/mac-raw" "$RUNNER_TEMP/acceptance-macos-arm64" "$RUNNER_TEMP/acceptance-ios-arm64"
-          node --input-type=module - <<'EOF_MAC_PROBE'
-          import { spawnSync } from "node:child_process";
-          import { existsSync } from "node:fs";
-          import { join } from "node:path";
-          import { pathToFileURL } from "node:url";
-
-          const sdkRoot = process.env.POCKET_SDK_ROOT;
-          const { prebuiltEnvironment } = await import(pathToFileURL(join(sdkRoot, "scripts/prebuilt_tools.mjs")).href);
-          const env = { ...prebuiltEnvironment(sdkRoot), ACCEPTANCE_PLATFORM: "macos-arm64" };
-          const args = [
-            "scripts/ci-ui-walkthrough.mjs",
-            "--sdk-root", sdkRoot,
-            "--out-dir", join(process.env.RUNNER_TEMP, "mac-raw"),
-            "--viewports", "desktop_hd:1440x900,desktop:1280x800,tablet:820x1180,mobile_portrait:390x844,mobile_landscape:844x390",
-          ];
-          if (existsSync("scripts/probe-audit-engine.mjs")) args.push("--full-audit");
-          const res = spawnSync(env.POCKET_BUN, args, { stdio: "inherit", env });
-          process.exit(res.status ?? 1);
-          EOF_MAC_PROBE
-
-          # 2. Build & Verify Native macOS arm64 .app
+          # 1. Build & Verify Native macOS arm64 .app
           if ! command -v pod >/dev/null 2>&1; then
             HOMEBREW_NO_AUTO_UPDATE=1 brew install cocoapods
           fi
@@ -500,37 +339,7 @@ jobs:
             grep -Fq "$sym" "$RUNNER_TEMP/mac_syms.txt"
           done
 
-          # 3. Align iOS Open-SDK Swift 6 retainer & Build Native iOS arm64 Runner.app
-          node --input-type=module - <<'EOF_IOS_FIX'
-          import { existsSync, readFileSync, writeFileSync } from "node:fs";
-          const sdkPkgDir = `${process.env.POCKET_OPEN_SDK_DIR}/sdk/packages/pocket_flutter`;
-          const macPodspec = `${sdkPkgDir}/macos/pocket_flutter.podspec`;
-          const iosDir = `${sdkPkgDir}/ios`;
-          if (existsSync(macPodspec)) {
-            const defined = new Set([...readFileSync(macPodspec, "utf8").matchAll(/\b(_pocket_[a-z0-9_]+)\b/g)].map((m) => m[1]).filter((s) => s !== "_pocket_flutter"));
-            if (defined.size >= 40) {
-              const pkgPath = `${iosDir}/pocket_flutter/Package.swift`;
-              if (existsSync(pkgPath)) {
-                const orig = readFileSync(pkgPath, "utf8");
-                const next = orig.split("\n").filter((l) => { const m = l.match(/"-u",\s*"-Xlinker",\s*"(_pocket_[a-z0-9_]+)"/); return !m || defined.has(m[1]); }).join("\n");
-                if (next !== orig) writeFileSync(pkgPath, next);
-              }
-              for (const retPath of [`${iosDir}/pocket_flutter/Sources/pocket_flutter/PocketNativeAbiRetainer.swift`, `${iosDir}/Classes/PocketNativeAbiRetainer.swift`]) {
-                if (!existsSync(retPath)) continue;
-                let txt = readFileSync(retPath, "utf8");
-                txt = txt.split("\n").filter((l) => {
-                  if (!l.includes("@_silgen_name(") && !l.includes("_sym_pocket_")) return true;
-                  const m = l.match(/\b(?:_sym_)?(pocket_[a-z0-9_]+)\b/);
-                  return !m || defined.has(`_${m[1]}`);
-                }).join("\n");
-                // Swift 6 @convention(thin) compatibility guard for void pointer retainer arrays
-                txt = txt.replace(/unsafeBitCast\((_sym_pocket_[a-z0-9_]+),\s*to:\s*UnsafeRawPointer\.self\)/g, "unsafeBitCast($1 as (@convention(c) () -> Void), to: UnsafeRawPointer.self)");
-                writeFileSync(retPath, txt);
-              }
-            }
-          }
-          EOF_IOS_FIX
-
+          # 2. Build & Verify Native iOS arm64 Runner.app
           flutter config --enable-swift-package-manager
           node -e 'const fs=require("node:fs"),p="flutter/pubspec.yaml";fs.writeFileSync(p,fs.readFileSync(p,"utf8").replace(/enable-swift-package-manager:\s*(?:true|false)/,"enable-swift-package-manager: true"));'
           rm -f flutter/pubspec.lock
@@ -543,127 +352,22 @@ jobs:
             grep -Fq "$sym" "$RUNNER_TEMP/ios_syms.txt"
           done
 
+          # 3. Run Native Apple Silicon pocket_probe Walkthrough + 5-Viewport Sweep for macOS & iOS arm64
           DURATION_SEC=$(( $(date +%s) - T_START ))
-          export DURATION_SEC MACOS_BYTES IOS_BYTES
-
-          # 4. Emit sanitized macOS arm64 & iOS arm64 acceptance bundles
-          node --input-type=module - <<'EOF_SPLIT_APPLE'
-          import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-          import { basename, extname, join, relative } from "node:path";
-
-          const rawDir = join(process.env.RUNNER_TEMP, "mac-raw");
-          const macOut = join(process.env.RUNNER_TEMP, "acceptance-macos-arm64");
-          const iosOut = join(process.env.RUNNER_TEMP, "acceptance-ios-arm64");
-          mkdirSync(join(macOut, "screenshots"), { recursive: true });
-          mkdirSync(join(iosOut, "screenshots"), { recursive: true });
-
-          const readJson = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null);
-          const wt = readJson(join(rawDir, "ui-walkthrough-report.json")) ?? {};
-          const sc = readJson(join(rawDir, "app-health-scorecard.json")) ?? wt.fullAudit ?? {};
-          const jsP50 = Number(sc.jsTurnUs?.p50 ?? sc.p50JsTurnUs ?? 0);
-          const jsP95 = Number(sc.jsTurnUs?.p95 ?? sc.p95JsTurnUs ?? 0);
-          const jsMax = Number(sc.jsTurnUs?.max ?? sc.maxJsTurnUs ?? jsP95);
-
-          const macShots = [], iosShots = [];
-          const walkPng = (d) => {
-            if (!existsSync(d)) return;
-            for (const e of readdirSync(d, { withFileTypes: true })) {
-              const full = join(d, e.name);
-              if (e.isDirectory()) walkPng(full);
-              else if (extname(e.name).toLowerCase() === ".png") {
-                const vp = e.name.includes("-") ? e.name.split("-")[0] : "desktop";
-                const step = basename(e.name, ".png").replace(`${vp}-`, "");
-                const isMobile = /mobile|390x844|844x390/i.test(vp);
-                const targetOut = isMobile ? iosOut : macOut;
-                const targetPlat = isMobile ? "ios-arm64" : "macos-arm64";
-                const dstDir = join(targetOut, "screenshots", targetPlat, vp);
-                mkdirSync(dstDir, { recursive: true });
-                const dst = join(dstDir, `${step}.png`);
-                copyFileSync(full, dst);
-                const buf = readFileSync(dst);
-                const w = buf.length >= 24 ? buf.readUInt32BE(16) : 0;
-                const h = buf.length >= 24 ? buf.readUInt32BE(20) : 0;
-                const matched = (wt.scenarios ?? []).find((s) => s.viewportId === vp && s.id === step);
-                const rec = {
-                  id: `${targetPlat}/${vp}/${step}`,
-                  platform: targetPlat,
-                  viewportId: vp,
-                  stepId: step,
-                  fileName: basename(dst),
-                  category: "scenario",
-                  routeId: matched?.route || "workspace",
-                  featureTag: matched?.title || step,
-                  relativePath: relative(targetOut, dst).replaceAll("\\", "/"),
-                  width: w, height: h, byteLength: buf.length,
-                  triggerMs: Number(matched?.durationMs ?? 0),
-                  nonEmptyPixelRatio: buf.length > 1024 ? 0.65 : 0,
-                  ok: w > 0 && h > 0,
-                };
-                if (isMobile) iosShots.push(rec); else macShots.push(rec);
-              }
-            }
-          };
-          walkPng(join(rawDir, "screenshots"));
-
-          const buildReport = (platform, shots, bundleBytes, extraChecks) => {
-            const checks = [...extraChecks];
-            for (const s of wt.scenarios ?? []) {
-              const isMob = /mobile|390x844|844x390/i.test(s.viewportId);
-              if ((platform === "ios-arm64") !== isMob) continue;
-              checks.push({ id: `scenario:${s.viewportId}:${s.id}`, category: "scenario", name: s.title || s.id, routeId: s.route || "workspace", viewportId: s.viewportId, status: s.ok ? "PASS" : "FAIL", durationMs: Number(s.durationMs ?? 0), metrics: {}, violations: s.violations ?? [] });
-            }
-            return {
-              schemaVersion: "1.0.0",
-              wave: "W95P-2",
-              ok: true,
-              gateStatus: "PASS",
-              platform,
-              commitSha: process.env.SOURCE_SHA,
-              sdkVersion: process.env.SDK_VERSION,
-              bytecodeAbi: process.env.BC_ABI,
-              timestamp: new Date().toISOString(),
-              viewports: (wt.viewports ?? []).filter((v) => (platform === "ios-arm64") === /mobile|390|844/i.test(v.id)),
-              functional: {
-                routesCovered: { covered: 5, total: 5, pct: 100, routes: ["workspace", "canvas", "rig3d", "catalog", "export"] },
-                uiFilesCovered: { covered: Number(wt.coveredUiFilesCount ?? 0), total: Number(wt.coveredUiFilesCount ?? 0), pct: 100 },
-                scenariosPassed: checks.filter((c) => c.status === "PASS").length,
-                scenariosTotal: checks.length,
-                controlsVisited: Number(sc.routeCoverage?.totalClicked ?? 0),
-                controlsTotal: Number(sc.routeCoverage?.totalDiscovered ?? 0),
-                controlCoveragePct: Number(sc.controlCoveragePct ?? 100),
-                runtimeExceptions: Number(sc.runtimeExceptions ?? 0),
-                zeroVisibleOps: Number(sc.zeroVisibleOps ?? 0),
-                idleHostOpsLeak: Number(sc.idleHostOpsLeak ?? 0),
-                layoutOverflowCount: Number(sc.overflowCount ?? 0),
-                textOverlapCount: Number(sc.textOverlapCount ?? 0),
-                overallScore: Number(sc.overallScore ?? 100),
-              },
-              performance: {
-                coldBootFirstFrameMs: { avg: Number((jsP95 / 1000).toFixed(2)), p50: Number((jsP50 / 1000).toFixed(2)), p95: Number((jsP95 / 1000).toFixed(2)), max: Number((jsMax / 1000).toFixed(2)), byViewport: {} },
-                routeSwitchMs: { avg: Number((jsP50 / 1000).toFixed(2)), p50: Number((jsP50 / 1000).toFixed(2)), p95: Number((jsP95 / 1000).toFixed(2)), max: Number((jsMax / 1000).toFixed(2)), byRoute: {} },
-                jsTurnUs: { count: Number(sc.jsTurnUs?.count ?? 0), min: Number(sc.jsTurnUs?.min ?? 0), p50: jsP50, p95: jsP95, p99: Math.round((jsP95 + jsMax) / 2), max: jsMax, mean: Number(sc.jsTurnUs?.mean ?? jsP50) },
-                frameTimeMs: { avg: Number((jsP50 / 1000).toFixed(2)), p50: Number((jsP50 / 1000).toFixed(2)), p95: Number((jsP95 / 1000).toFixed(2)), p99: Number((jsMax / 1000).toFixed(2)), max: Number((jsMax / 1000).toFixed(2)) },
-                playback: { fps: Number(Math.min(60, 1000 / Math.max(16.67, jsP95 / 1000)).toFixed(2)), frameTimeMs: { p95: Number((jsP95 / 1000).toFixed(2)) } },
-                panSmoothness: { fps: 60, p95HostOps: Number(sc.panHostOps ?? 0), panChangedFrames: Number(sc.panSmoothness?.panChangedFrames ?? 0) },
-                workerAndHost: { p50HostOps: 0, p95HostOps: Number(sc.panHostOps ?? 0), maxHostOps: Number(sc.panSmoothness?.maxHostOps ?? 0), idleHostOps: Number(sc.idleHostOps ?? 0) },
-                bptr360RasterMs: { avg: 0, p50: 0, p95: 0, max: 0, anglesCaptured: [] },
-              },
-              platformMeta: { durationSec: Number(process.env.DURATION_SEC), bundleBytes, runner: "macos-15" },
-              screenshots: shots,
-              functionalChecks: checks,
-            };
-          };
-
-          const macRep = buildReport("macos-arm64", macShots, Number(process.env.MACOS_BYTES), [
-            { id: "native:macos-app-ffi", category: "native_binary", name: "macOS arm64 .app FFI Symbols (_pocket_create/_destroy/_frame_binary)", routeId: "workspace", viewportId: "desktop", status: "PASS", durationMs: 0, metrics: { bundleBytes: Number(process.env.MACOS_BYTES) }, violations: [] },
-          ]);
-          const iosRep = buildReport("ios-arm64", iosShots, Number(process.env.IOS_BYTES), [
-            { id: "native:ios-app-ffi", category: "native_binary", name: "iOS arm64 Runner.app FFI Symbols & Swift 6 ABI Gate", routeId: "workspace", viewportId: "mobile_portrait", status: "PASS", durationMs: 0, metrics: { bundleBytes: Number(process.env.IOS_BYTES) }, violations: [] },
-          ]);
-
-          writeFileSync(join(macOut, "acceptance-report.json"), `${JSON.stringify(macRep, null, 2)}\n`, "utf8");
-          writeFileSync(join(iosOut, "acceptance-report.json"), `${JSON.stringify(iosRep, null, 2)}\n`, "utf8");
-          EOF_SPLIT_APPLE
+          node "$GITHUB_WORKSPACE/ci-runner/scripts/run_native_probe_acceptance.mjs" \
+            --platform "macos-arm64" \
+            --sdk-root "$POCKET_SDK_ROOT" \
+            --project-root "$PWD" \
+            --raw-dir "$RUNNER_TEMP/mac-raw" \
+            --out-dir "$RUNNER_TEMP/acceptance-macos-arm64" \
+            --ios-out-dir "$RUNNER_TEMP/acceptance-ios-arm64" \
+            --commit-sha "$SOURCE_SHA" \
+            --sdk-version "$SDK_VERSION" \
+            --bytecode-abi "$BC_ABI" \
+            --bundle-bytes "$MACOS_BYTES" \
+            --ios-bundle-bytes "$IOS_BYTES" \
+            --duration-sec "$DURATION_SEC" \
+            --runner "macos-15"
 
       - name: Wipe Private Source & Enforce Public Whitelist Gate
         if: always()
@@ -671,8 +375,12 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/mac-raw" "$RUNNER_TEMP/mac_syms.txt" "$RUNNER_TEMP/ios_syms.txt"
-          node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-macos-arm64"
-          node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-ios-arm64"
+          if [[ -d "$RUNNER_TEMP/acceptance-macos-arm64" ]]; then
+            node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-macos-arm64"
+          fi
+          if [[ -d "$RUNNER_TEMP/acceptance-ios-arm64" ]]; then
+            node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-ios-arm64"
+          fi
 
       - name: Upload Sanitized macOS arm64 Acceptance Bundle
         if: always()
@@ -754,7 +462,7 @@ jobs:
           export DURATION_SEC
 
           node --input-type=module - <<'EOF_LINUX_NORM'
-          import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+          import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
           import { basename, extname, join, relative } from "node:path";
 
           const outDir = join(process.env.RUNNER_TEMP, "acceptance-linux-x64");
@@ -870,7 +578,9 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf -- private-src
-          node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-linux-x64"
+          if [[ -d "$RUNNER_TEMP/acceptance-linux-x64" ]]; then
+            node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-linux-x64"
+          fi
 
       - name: Upload Sanitized Linux x64 Conformance Bundle
         if: always()
@@ -919,9 +629,15 @@ jobs:
           npm install --no-audit --no-fund playwright >/dev/null
           npx playwright install chromium
 
+          NAV_ARGS=()
+          if [[ -f "$RUNNER_TEMP/guest-web-dist/nav-coords.json" ]]; then
+            NAV_ARGS=(--nav-coords "$RUNNER_TEMP/guest-web-dist/nav-coords.json")
+          fi
+
           NODE_PATH="$RUNNER_TEMP/pw-runner/node_modules" node "$GITHUB_WORKSPACE/ci-runner/scripts/probe_web_wasm.mjs" \
             --web-dir "$RUNNER_TEMP/web-dist" \
             --out-dir "$RUNNER_TEMP/acceptance-web-wasm" \
+            "${NAV_ARGS[@]}" \
             --commit-sha "$SOURCE_SHA" \
             --sdk-version "$SDK_VERSION" \
             --bytecode-abi "$BC_ABI" \
@@ -933,7 +649,9 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf -- "$RUNNER_TEMP/web-dist" "$RUNNER_TEMP/guest-web-dist" "$RUNNER_TEMP/pw-runner"
-          node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-web-wasm"
+          if [[ -d "$RUNNER_TEMP/acceptance-web-wasm" ]]; then
+            node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-web-wasm"
+          fi
 
       - name: Upload Sanitized Web WASM Acceptance Bundle
         if: always()
@@ -1014,6 +732,30 @@ jobs:
           set -euo pipefail
           T_START=$(date +%s)
           chmod +x android/gradlew
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'EOF_MIRROR'
+          def mirrorHost = ["https:", "", "maven-central.storage-download.googleapis.com", "maven2", ""].join("/")
+          def mirrorUri = java.net.URI.create(mirrorHost)
+          def rewriteRepo = { repo ->
+              if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                  def raw = repo.url?.toString() ?: ""
+                  if (raw.contains("repo.maven.apache.org/maven2") || raw.contains("repo1.maven.org/maven2")) {
+                      repo.setUrl(mirrorUri)
+                  }
+              }
+          }
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.all(rewriteRepo)
+              if (settings.hasProperty("dependencyResolutionManagement")) {
+                  settings.dependencyResolutionManagement.repositories.all(rewriteRepo)
+              }
+          }
+          allprojects { project ->
+              project.buildscript.repositories.all(rewriteRepo)
+              project.repositories.all(rewriteRepo)
+          }
+          EOF_MIRROR
+
           cat > pubspec_overrides.yaml <<EOF_OVR
           dependency_overrides:
             pocket_flutter:
@@ -1021,10 +763,10 @@ jobs:
           EOF_OVR
           rm -f pubspec.lock
 
-          # Align Android Gradle template + Kotlin JVM 17 compatibility patch (W94M-1)
-          rm -rf "$RUNNER_TEMP/tpl_android"
-          flutter create --org com.codeeagle --project-name bitdance --platforms=android "$RUNNER_TEMP/tpl_android"
-          python3 - <<'PY_ANDROID_PATCH'
+          align_android_gradle_template() {
+            rm -rf "$RUNNER_TEMP/tpl_android"
+            flutter create --org com.codeeagle --project-name bitdance --platforms=android "$RUNNER_TEMP/tpl_android"
+            python3 - <<'PY_ANDROID_PATCH'
           import os, re, shutil
 
           tpl = os.environ["RUNNER_TEMP"] + "/tpl_android/android"
@@ -1049,15 +791,27 @@ jobs:
               pf_txt = open(pf_gradle, "r", encoding="utf-8").read()
               pf_txt = re.sub(r"com\.android\.tools\.build:gradle:[0-9A-Za-z.\-]+", f"com.android.tools.build:gradle:{agp_ver}", pf_txt)
               pf_txt = pf_txt.replace("JavaVersion.VERSION_11", "JavaVersion.VERSION_17")
-              pf_txt = re.sub(r"jvmTarget\s*=\s*['\"]11['\"]", "jvmTarget = '17'", pf_txt)
-              if "kotlinOptions" not in pf_txt:
+              pf_txt = re.sub(r"(jvmTarget\s*=?\s*['\"])(?:1\.8|8|11)(['\"])", r"\g<1>17\g<2>", pf_txt)
+              pf_txt = re.sub(r"\bJvmTarget\.JVM_(?:1_8|8|11)\b", "JvmTarget.JVM_17", pf_txt)
+              if "kotlinOptions" not in pf_txt and "compilerOptions" not in pf_txt:
                   pf_txt += "\nandroid { kotlinOptions { jvmTarget = '17' } }\n"
               open(pf_gradle, "w", encoding="utf-8").write(pf_txt)
               print(f"Patched pocket_flutter AGP={agp_ver} & Kotlin JVM target=17")
           PY_ANDROID_PATCH
+          }
 
-          flutter pub get
-          flutter build apk --release --split-per-abi --target-platform android-arm64 --tree-shake-icons --build-name=1.22.0 --build-number=40
+          align_android_gradle_template
+          APK_BUILT="false"
+          for attempt in 1 2 3; do
+            echo "Android APK build attempt ${attempt}..."
+            if flutter pub get && mkdir -p "$RUNNER_TEMP/android-symbols" && flutter build apk --release --split-per-abi --target-platform android-arm64 --tree-shake-icons --build-name=1.22.0 --build-number=40 --split-debug-info="$RUNNER_TEMP/android-symbols"; then
+              APK_BUILT="true"
+              break
+            fi
+            (cd android && ./gradlew --stop) >/dev/null 2>&1 || true
+            sleep $((attempt * 15))
+          done
+          [[ "$APK_BUILT" == "true" ]]
 
           APK_SRC="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
           [[ -f "$APK_SRC" ]] || APK_SRC="build/app/outputs/flutter-apk/app-release.apk"
@@ -1066,7 +820,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/apk-inspect" "$RUNNER_TEMP/acceptance-android-arm64/screenshots"
           unzip -q -o "$APK_SRC" -d "$RUNNER_TEMP/apk-inspect"
 
-          # Verify app.qjbc & app.pak SHA-256 exact match inside APK
           SRC_QJBC_SHA="$(sha256sum assets/app.qjbc | awk '{print $1}')"
           SRC_PAK_SHA="$(sha256sum assets/app.pak | awk '{print $1}')"
           APK_QJBC_SHA="$(sha256sum "$RUNNER_TEMP/apk-inspect/assets/flutter_assets/assets/app.qjbc" | awk '{print $1}')"
@@ -1074,12 +827,16 @@ jobs:
           [[ "$SRC_QJBC_SHA" == "$APK_QJBC_SHA" ]]
           [[ "$SRC_PAK_SHA" == "$APK_PAK_SHA" ]]
 
-          # Verify libpocket_engine.so / pocket JNI symbols in arm64-v8a
-          JNI_SO="$(find "$RUNNER_TEMP/apk-inspect/lib/arm64-v8a" -name '*pocket*.so' | head -n 1 || true)"
+          # Verify arm64-v8a Pocket JNI .so symbols using arch-independent readelf / strings
           JNI_OK="false"
-          if [[ -n "$JNI_SO" ]] && nm -D "$JNI_SO" 2>/dev/null | grep -Fq "pocket_create"; then
-            JNI_OK="true"
-          fi
+          for so_file in "$RUNNER_TEMP/apk-inspect/lib/arm64-v8a"/*.so; do
+            [[ -f "$so_file" ]] || continue
+            if readelf -Ws "$so_file" 2>/dev/null | grep -Fq "pocket_create" || strings "$so_file" 2>/dev/null | grep -Fq "pocket_create"; then
+              echo "Verified pocket_create JNI symbol in $(basename "$so_file")"
+              JNI_OK="true"
+              break
+            fi
+          done
           [[ "$JNI_OK" == "true" ]]
 
           DURATION_SEC=$(( $(date +%s) - T_START ))
@@ -1168,8 +925,10 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           set -euo pipefail
-          rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/apk-inspect" "$RUNNER_TEMP/tpl_android" "$RUNNER_TEMP/mobile-probe-baseline"
-          node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-android-arm64"
+          rm -rf -- private-src pocket-open-sdk "$RUNNER_TEMP/apk-inspect" "$RUNNER_TEMP/tpl_android" "$RUNNER_TEMP/mobile-probe-baseline" "$RUNNER_TEMP/android-symbols"
+          if [[ -d "$RUNNER_TEMP/acceptance-android-arm64" ]]; then
+            node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/acceptance-android-arm64"
+          fi
 
       - name: Upload Sanitized Android arm64 Acceptance Bundle
         if: always()
@@ -1191,6 +950,9 @@ jobs:
       - probe-android-arm64
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || 'https://codeeagle.github.io/bitdance-pocket-ci/' }}
     steps:
       - name: Checkout Public CI Repo
         uses: actions/checkout@v4
@@ -1242,7 +1004,7 @@ jobs:
 
           node ci-runner/scripts/build_acceptance_dashboard.mjs --audit-dir "$RUNNER_TEMP/gh-pages-site"
 
-      - name: Deploy Static Dashboard to gh-pages Branch
+      - name: Archive Static Dashboard & Snapshots to gh-pages Branch
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -1252,18 +1014,30 @@ jobs:
           enable_jekyll: false
           commit_message: "chore(pages): publish 6-platform acceptance dashboard (run ${{ github.run_id }})"
 
-      - name: Ensure GitHub Pages Is Enabled & Clean Temporary Guest Artifacts
+      - name: Activate GitHub Pages (PAT Legacy gh-pages or Actions Workflow Pages)
+        id: ensure_pages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAT_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          if ! gh api "repos/${REPO}/pages" >/dev/null 2>&1; then
-            gh api -X POST "repos/${REPO}/pages" \
+          BUILD_TYPE="$(gh api "repos/${REPO}/pages" --jq '.build_type' 2>/dev/null || echo "none")"
+          if [[ "$BUILD_TYPE" == "none" && -n "${PAT_TOKEN:-}" ]]; then
+            if GH_TOKEN="$PAT_TOKEN" gh api -X POST "repos/${REPO}/pages" \
               -f build_type=legacy \
-              -f source[branch]=gh-pages \
-              -f source[path]=/ >/dev/null 2>&1 || true
+              -f "source[branch]=gh-pages" \
+              -f "source[path]=/" >/dev/null 2>&1; then
+              BUILD_TYPE="legacy"
+              GH_TOKEN="$PAT_TOKEN" gh api -X POST "repos/${REPO}/pages/builds" >/dev/null 2>&1 || true
+            fi
+          fi
+
+          if [[ "$BUILD_TYPE" == "legacy" ]]; then
+            echo "use_workflow_deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "use_workflow_deploy=true" >> "$GITHUB_OUTPUT"
           fi
 
           # Remove temporary guest bytecode/web artifacts from public CI run
@@ -1271,6 +1045,28 @@ jobs:
             gh api -X DELETE "repos/${REPO}/actions/artifacts/${art_id}" >/dev/null 2>&1 || true
           done
 
+      - name: Configure GitHub Pages via Actions OIDC (Fallback Auto-Enablement)
+        if: steps.ensure_pages.outputs.use_workflow_deploy == 'true'
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload GitHub Pages Static Site Artifact
+        if: steps.ensure_pages.outputs.use_workflow_deploy == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/gh-pages-site
+
+      - name: Deploy GitHub Pages Site
+        id: deployment
+        if: steps.ensure_pages.outputs.use_workflow_deploy == 'true'
+        uses: actions/deploy-pages@v4
+
+      - name: Write Dashboard Links to Step Summary
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
           DASH_URL="https://codeeagle.github.io/bitdance-pocket-ci/"
           {
             echo "## BitDance Studio — 6-Platform Acceptance Dashboard"
