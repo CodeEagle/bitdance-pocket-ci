@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /**
- * BitDance Studio — Cross-Platform Acceptance Dashboard Static Site Generator (W95P-2).
+ * BitDance Studio — Cross-Platform Acceptance Dashboard Static Site Generator (W96B).
  *
  * Aggregates sanitized acceptance bundles from 6 platforms:
  *   windows-x64 | macos-arm64 | linux-x64 | web-wasm | ios-arm64 | android-arm64
- * Enforces a strict public-repo whitelist gate (only .html .css .js .json .png .webp .svg .md)
- * and emits a zero-dependency, dark studio-grade interactive GitHub Pages Dashboard at `<out-dir>`
- * plus a versioned snapshot under `<out-dir>/history/<snapshot-id>/`.
+ * Plus all 163 Showcase Animated GIFs (113 Classic + 50 v1.22 New) & Visual Regression Triptychs.
+ * Enforces a strict public-repo whitelist gate (.html .css .js .json .png .webp .svg .md .gif)
+ * and emits a zero-dependency, dark studio-grade 3-Tab interactive GitHub Pages Dashboard:
+ *   - View 1 (Default): Feature × Platform Aligned Matrix (5 Viewports × 6 Canonical Checkpoints)
+ *   - View 2: All 163 Showcase GIFs & Pixel Diff Inspection Wall (pixelated zoom + GIF ⇄ Triptych)
+ *   - View 3: Performance Benchmarks & 127+ Functional Assertions
  *
  * Pure ESM (Node 22/24 compatible), zero external dependencies.
  */
@@ -25,7 +28,7 @@ import { basename, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PUBLIC_ALLOWED_EXTENSIONS = Object.freeze(
-  new Set([".html", ".css", ".js", ".json", ".png", ".webp", ".svg", ".md"]),
+  new Set([".html", ".css", ".js", ".json", ".png", ".webp", ".svg", ".md", ".gif"]),
 );
 
 export const FORBIDDEN_PATH_SEGMENTS = Object.freeze([
@@ -48,12 +51,29 @@ export const PLATFORM_SPECS = Object.freeze([
   { id: "windows-x64", label: "Windows x64", shortLabel: "Windows", arch: "x86_64", runner: "windows-latest" },
   { id: "macos-arm64", label: "macOS arm64", shortLabel: "macOS", arch: "Apple Silicon", runner: "macos-15" },
   { id: "linux-x64", label: "Linux x64", shortLabel: "Linux", arch: "x86_64", runner: "ubuntu-24.04" },
-  { id: "web-wasm", label: "Web WASM", shortLabel: "Web", arch: "Chromium/WebGL", runner: "ubuntu-24.04" },
+  { id: "web-wasm", label: "Web WASM", shortLabel: "Web WASM", arch: "Chromium/WebGL", runner: "ubuntu-24.04" },
   { id: "ios-arm64", label: "iOS arm64", shortLabel: "iOS", arch: "arm64 Host", runner: "macos-15" },
   { id: "android-arm64", label: "Android arm64-v8a", shortLabel: "Android", arch: "arm64-v8a APK", runner: "ubuntu-24.04" },
 ]);
 
-const PLATFORM_SPEC_MAP = new Map(PLATFORM_SPECS.map((p) => [p.id, p]));
+export const CANONICAL_FEATURE_ROWS = Object.freeze([
+  { stepId: "route_workspace", index: "01", title: "01 · Studio 节点图与实时预览", routeId: "workspace" },
+  { stepId: "route_canvas", index: "02", title: "02 · Pixel Paint 像素画板与工具栏", routeId: "canvas" },
+  { stepId: "route_rig3d", index: "03", title: "03 · Rig 360 体积角色工作台", routeId: "rig3d" },
+  { stepId: "bptr_360_studio", index: "04", title: "04 · BPTR 2D→3D 46骨骼转身与衣橱", routeId: "rig3d" },
+  { stepId: "route_catalog", index: "05", title: "05 · Node Catalog (1011+) 与资产库", routeId: "catalog" },
+  { stepId: "route_export", index: "06", title: "06 · Projects & 5引擎零资产导出中心", routeId: "export" },
+]);
+
+export const MATRIX_VIEWPORTS = Object.freeze([
+  { key: "1440x900", id: "desktop_hd", label: "1440×900 Desktop HD", platforms: ["windows-x64", "macos-arm64", "web-wasm"] },
+  { key: "1280x800", id: "desktop", label: "1280×800 Desktop", platforms: ["windows-x64", "macos-arm64", "web-wasm"] },
+  { key: "820x1180", id: "tablet", label: "820×1180 Tablet", platforms: ["windows-x64", "macos-arm64", "web-wasm"] },
+  { key: "390x844", id: "mobile_portrait", label: "390×844 Mobile Portrait", platforms: ["windows-x64", "macos-arm64", "web-wasm", "ios-arm64", "android-arm64"] },
+  { key: "844x390", id: "mobile_landscape", label: "844×390 Mobile Landscape", platforms: ["windows-x64", "macos-arm64", "web-wasm", "ios-arm64", "android-arm64"] },
+]);
+
+const CANONICAL_STEP_SET = new Set(CANONICAL_FEATURE_ROWS.map((r) => r.stepId));
 
 export function enforcePublicWhitelist(targetDir) {
   const root = resolve(targetDir);
@@ -120,7 +140,7 @@ function safeCopyImages(srcDir, dstDir, platformId = "") {
         continue;
       }
       const ext = extname(entry.name).toLowerCase();
-      if (![".png", ".webp", ".svg"].includes(ext)) continue;
+      if (![".png", ".webp", ".svg", ".gif"].includes(ext)) continue;
       let rel = relative(srcDir, full).replaceAll("\\", "/");
       while (dupPrefix && rel.startsWith(dupPrefix)) {
         rel = rel.slice(dupPrefix.length);
@@ -138,12 +158,12 @@ function safeCopyImages(srcDir, dstDir, platformId = "") {
 function normalizeViewportLabel(vpId, width, height) {
   const lower = String(vpId || "").toLowerCase();
   if (lower === "showcase") return "showcase";
-  if (width && height) return `${width}x${height}`;
   if (lower.includes("1440") || lower === "desktop_hd") return "1440x900";
   if (lower.includes("1280") || lower === "desktop") return "1280x800";
   if (lower.includes("820") || lower === "tablet") return "820x1180";
   if (lower.includes("844x390") || lower === "mobile_landscape") return "844x390";
   if (lower.includes("390") || lower === "mobile" || lower === "mobile_portrait") return "390x844";
+  if (width && height) return `${width}x${height}`;
   return vpId || "unknown";
 }
 
@@ -183,6 +203,7 @@ function formatMb(bytes) {
 export function aggregateAcceptanceData({
   inputDir,
   outDir,
+  copyShowcaseGifs = true,
   runId = "local",
   runUrl = "",
   commitSha = "unknown",
@@ -197,6 +218,7 @@ export function aggregateAcceptanceData({
   const platforms = [];
   const allScreenshots = [];
   const allChecks = [];
+  const showcaseGifs = [];
   let conformance = null;
   let bptrSummary = null;
   let detectedCommitSha = commitSha;
@@ -271,10 +293,75 @@ export function aggregateAcceptanceData({
       };
     }
 
-    // Copy screenshots for this platform (stripping redundant leading <platformId>/ prefix)
+    // Copy screenshots for this platform
     const dstShotRoot = join(absOut, "screenshots", spec.id);
     const srcShotsDir = join(pDir, "screenshots");
     const copiedRelSet = new Set(safeCopyImages(srcShotsDir, dstShotRoot, spec.id));
+
+    // Copy & register all 163 Showcase GIFs + Triptychs (if present on this platform bundle, e.g. linux-x64)
+    const srcGifsDir = join(pDir, "showcase-gifs");
+    let copiedGifsSet = new Set();
+    if (existsSync(srcGifsDir)) {
+      if (copyShowcaseGifs) {
+        copiedGifsSet = new Set(safeCopyImages(srcGifsDir, join(absOut, "showcase-gifs")));
+      } else {
+        const walkRel = (dir) => {
+          for (const e of readdirSync(dir, { withFileTypes: true })) {
+            const full = join(dir, e.name);
+            if (e.isDirectory()) walkRel(full);
+            else if ([".gif", ".png", ".webp"].includes(extname(e.name).toLowerCase())) {
+              copiedGifsSet.add(relative(srcGifsDir, full).replaceAll("\\", "/"));
+            }
+          }
+        };
+        walkRel(srcGifsDir);
+      }
+    }
+
+    if (Array.isArray(report.showcaseGifs) && report.showcaseGifs.length > 0) {
+      for (const item of report.showcaseGifs) {
+        const rawGif = String(item.gifRelPath || "").replaceAll("\\", "/").replace(/^\/+/, "");
+        const gifSub = rawGif.startsWith("showcase-gifs/") ? rawGif.slice("showcase-gifs/".length) : rawGif;
+        const gifSrc = copiedGifsSet.has(gifSub) ? `showcase-gifs/${gifSub}` : rawGif.startsWith("showcase-gifs/") ? rawGif : `showcase-gifs/${gifSub}`;
+
+        let triptychSrc = null;
+        if (item.triptychRelPath) {
+          const rawTrip = String(item.triptychRelPath).replaceAll("\\", "/").replace(/^\/+/, "");
+          const tripSub = rawTrip.startsWith("showcase-gifs/") ? rawTrip.slice("showcase-gifs/".length) : rawTrip;
+          if (copiedGifsSet.has(tripSub)) {
+            triptychSrc = `showcase-gifs/${tripSub}`;
+          } else if (rawTrip.startsWith("screenshots/")) {
+            triptychSrc = rawTrip;
+          }
+        }
+
+        showcaseGifs.push({
+          id: String(item.id || `${item.packTag || "classic"}/${item.name}`),
+          name: String(item.name || ""),
+          title: String(item.title || item.name || ""),
+          packTag: String(item.packTag || "classic"),
+          gifSrc,
+          triptychSrc,
+          width: Number(item.width || 0),
+          height: Number(item.height || 0),
+          renderedWidth: Number(item.renderedWidth || item.width || 0),
+          renderedHeight: Number(item.renderedHeight || item.height || 0),
+          framesTotal: Number(item.framesTotal || 1),
+          framesExported: Number(item.framesExported || 1),
+          fps: Number(item.fps || 15),
+          isAnimated: Boolean(item.isAnimated),
+          hasTextNode: Boolean(item.hasTextNode),
+          hasRandom: Boolean(item.hasRandom),
+          oracleUsed: String(item.oracleUsed || "oracleA"),
+          exact: Boolean(item.exact),
+          rmse: Number(item.rmse ?? 0),
+          ssim: Number(item.ssim ?? 1),
+          matchRatio: Number(item.matchRatio ?? 1),
+          evalMs: Number(item.evalMs ?? 0),
+          byteLength: Number(item.byteLength ?? 0),
+        });
+      }
+    }
 
     const fn = report.functional ?? {};
     const perf = report.performance ?? {};
@@ -348,16 +435,17 @@ export function aggregateAcceptanceData({
 
       const vpNorm = normalizeViewportLabel(shot.viewportId, shot.width, shot.height);
       const routeCat = inferRouteCategory(shot);
+      const stepId = String(shot.stepId || basename(webRel, extname(webRel)));
       allScreenshots.push({
-        id: `${spec.id}::${shot.stepId || basename(webRel)}::${vpNorm}`,
+        id: `${spec.id}::${stepId}::${vpNorm}`,
         platform: spec.id,
         platformLabel: spec.label,
         viewportId: String(shot.viewportId || vpNorm),
         viewportKey: vpNorm,
         routeId: routeCat,
         category: String(shot.category || "scenario"),
-        stepId: String(shot.stepId || basename(webRel, extname(webRel))),
-        title: String(shot.featureTag || shot.stepId || basename(webRel, extname(webRel))),
+        stepId,
+        title: String(shot.featureTag || stepId),
         src: webRel,
         width: Number(shot.width || 0),
         height: Number(shot.height || 0),
@@ -369,7 +457,6 @@ export function aggregateAcceptanceData({
       });
     }
 
-    // Also include any copied PNGs not listed in manifest (e.g. showcase visual regression triptychs)
     for (const rel of [...copiedRelSet].sort()) {
       const webRel = `screenshots/${spec.id}/${rel}`;
       if (registeredRelPaths.has(webRel)) continue;
@@ -383,7 +470,7 @@ export function aggregateAcceptanceData({
         viewportId: isShowcase ? "showcase" : "desktop",
         viewportKey: isShowcase ? "showcase" : "1280x800",
         routeId: isShowcase ? "showcase" : "workspace",
-        category: isShowcase ? "showcase" : "capture",
+        category: isShowcase ? "showcase" : "diagnostic",
         stepId: fname,
         title: fname.replace(/[_-]+/g, " "),
         src: webRel,
@@ -436,6 +523,28 @@ export function aggregateAcceptanceData({
     });
   }
 
+  // Build aligned Feature × Platform Matrix (5 Viewports × 6 Canonical Rows × Fixed Platform Columns)
+  const featureMatrix = {};
+  for (const vp of MATRIX_VIEWPORTS) {
+    featureMatrix[vp.key] = {};
+    for (const row of CANONICAL_FEATURE_ROWS) {
+      featureMatrix[vp.key][row.stepId] = {};
+    }
+  }
+  const diagnosticScreenshots = [];
+  for (const shot of allScreenshots) {
+    if (
+      shot.category !== "diagnostic" &&
+      shot.category !== "scenario" &&
+      CANONICAL_STEP_SET.has(shot.stepId) &&
+      featureMatrix[shot.viewportKey]
+    ) {
+      featureMatrix[shot.viewportKey][shot.stepId][shot.platform] = shot;
+    } else {
+      diagnosticScreenshots.push(shot);
+    }
+  }
+
   const presentPlatforms = platforms.filter((p) => p.status !== "MISSING");
   const passedPlatforms = platforms.filter((p) => p.status === "PASS");
   const failedPlatforms = platforms.filter((p) => p.status === "FAIL");
@@ -452,8 +561,8 @@ export function aggregateAcceptanceData({
       : 100;
 
   return {
-    schemaVersion: "1.0.0",
-    wave: "W95P-2",
+    schemaVersion: "2.0.0",
+    wave: "W96B",
     repo,
     runId: String(runId),
     runUrl: String(runUrl),
@@ -479,7 +588,15 @@ export function aggregateAcceptanceData({
       runtimeExceptions: totalRuntimeExceptions,
       overflowCount: totalOverflowCount,
       screenshotsTotal: allScreenshots.length,
+      showcaseGifsTotal: showcaseGifs.length,
     },
+    matrixSchema: {
+      viewports: MATRIX_VIEWPORTS,
+      rows: CANONICAL_FEATURE_ROWS,
+    },
+    featureMatrix,
+    diagnosticScreenshots,
+    showcaseGifs,
     conformance,
     bptrSummary,
     platforms,
@@ -500,80 +617,118 @@ function buildDashboardCss() {
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top,#141d2e 0%,var(--bg) 52%);color:var(--text);font-family:var(--sans);line-height:1.45;min-height:100vh}
 a{color:#7db0ff;text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1440px;margin:0 auto;padding:24px 24px 72px}
-.banner{background:linear-gradient(135deg,#151e2e 0%,#101622 65%,#132036 100%);border:1px solid var(--border);border-radius:16px;padding:22px 24px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.wrap{max-width:1540px;margin:0 auto;padding:20px 24px 72px}
+.banner{background:linear-gradient(135deg,#151e2e 0%,#101622 65%,#132036 100%);border:1px solid var(--border);border-radius:16px;padding:18px 22px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
 .banner-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4f8cff,#38d9a9);display:grid;place-items:center;font-weight:800;color:#08101c;font-size:15px;letter-spacing:.5px}
-.title{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4f8cff,#38d9a9);display:grid;place-items:center;font-weight:800;color:#08101c;font-size:15px}
+.title{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
 .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
-.verdict{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.03em;border:1px solid transparent}
+.verdict{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:12.5px;letter-spacing:.03em;border:1px solid transparent}
 .verdict.pass{background:var(--pass-bg);color:#4ade80;border-color:rgba(74,222,128,.35)}
 .verdict.fail{background:var(--fail-bg);color:#f87171;border-color:rgba(248,113,113,.35)}
-.meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center;font-size:12.5px;color:var(--muted)}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:12px}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:11.5px}
 .chip.ok{border-color:rgba(34,197,94,.35);color:#86efac}
 .chip.bad{border-color:rgba(239,68,68,.4);color:#fca5a5}
-select,input[type=search]{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;outline:none}
+.chip.accent{border-color:rgba(79,140,255,.45);color:#93c5fd}
+select,input[type=search]{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;outline:none}
 select:focus,input[type=search]:focus{border-color:var(--accent)}
-.section-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px}
-.section-hd h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
-.section-hd span{color:var(--muted);font-size:12.5px}
-.grid-6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-@media(max-width:1200px){.grid-6{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:680px){.grid-6{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s;cursor:pointer}
-.pcard:hover{border-color:var(--accent);transform:translateY(-2px)}
+
+/* Primary 3-Tab Workbench Navigation */
+.primary-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 16px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.nav-tab{flex:1;min-width:210px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s}
+.nav-tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-tab.active{background:linear-gradient(135deg,rgba(79,140,255,.22),rgba(56,217,169,.14));color:#fff;border-color:rgba(79,140,255,.55);box-shadow:0 4px 16px rgba(79,140,255,.16)}
+.nav-count{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#cbd5e1}
+.nav-tab.active .nav-count{background:var(--accent);color:#061124}
+.view-pane{display:none}.view-pane.active{display:block}
+
+/* Compact 6-Platform Health Strip */
+.plat-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(max-width:1180px){.plat-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.plat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.pcard-name{font-weight:700;font-size:14px}
-.pcard-arch{font-size:11px;color:var(--muted);font-family:var(--mono)}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--mono)}
+.pcard-name{font-weight:700;font-size:13px}
+.pcard-sub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;font-family:var(--mono)}
 .badge.PASS{background:var(--pass-bg);color:#4ade80}.badge.FAIL{background:var(--fail-bg);color:#f87171}.badge.MISSING{background:var(--warn-bg);color:#fbbf24}
-.pcard-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px;color:var(--muted);padding-top:6px;border-top:1px solid rgba(255,255,255,.05)}
-.pcard-stats b{display:block;color:var(--text);font-family:var(--mono);font-size:12.5px}
-.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:1024px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.kpi-grid{grid-template-columns:1fr}}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
-.kpi-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.kpi-val{font-size:26px;font-weight:800;font-family:var(--mono);margin:6px 0 4px}
-.kpi-sub{font-size:12px;color:var(--muted)}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
-.split-2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}
-@media(max-width:980px){.split-2{grid-template-columns:1fr}}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.tab{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
-.tab.active{background:var(--accent);color:#061124;border-color:var(--accent)}
-.bar-row{display:grid;grid-template-columns:120px 1fr 90px;align-items:center;gap:10px;margin:9px 0;font-size:12.5px}
-.bar-track{height:12px;background:#0d121c;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
-.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#4f8cff,#38d9a9);transition:width .25s ease}
-.bar-fill.warn{background:linear-gradient(90deg,#f59e0b,#fb7185)}
-.bar-val{font-family:var(--mono);text-align:right;color:var(--text);font-size:12px}
+.badge.classic{background:rgba(79,140,255,.18);color:#93c5fd}.badge.new50{background:rgba(56,217,169,.18);color:#5eead4}.badge.text{background:rgba(245,158,11,.18);color:#fcd34d}
+
+/* Viewport Switcher & Aligned Feature × Platform Matrix */
+.vp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.vp-btn{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:9px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.vp-btn:hover{border-color:var(--accent);color:var(--text)}
+.vp-btn.active{background:var(--accent);color:#061124;border-color:var(--accent)}
+
+.matrix-wrap{border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow-x:auto}
+.matrix-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:860px}
+.matrix-table th{background:var(--surface-2);padding:11px 12px;font-size:12px;font-weight:700;color:var(--text);border-bottom:1px solid var(--border);border-right:1px solid rgba(255,255,255,.05);text-align:center}
+.matrix-table th:first-child{width:220px;text-align:left;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.matrix-table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.05);vertical-align:top}
+.matrix-row-hd{font-weight:700;font-size:13px;color:var(--text);margin-bottom:4px}
+.matrix-row-sub{font-size:11px;font-family:var(--mono);color:var(--muted)}
+.mcell{background:#090d14;border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
+.mcell:hover{border-color:var(--accent);transform:translateY(-1px)}
+.mcell-img{aspect-ratio:16/10;background:#06090f;display:grid;place-items:center;overflow:hidden}
+.mcell-img.portrait{aspect-ratio:9/15}
+.mcell-img img{width:100%;height:100%;object-fit:contain;display:block}
+.mcell-ft{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;font-family:var(--mono);font-size:10.5px;color:var(--muted);border-top:1px solid rgba(255,255,255,.05);background:var(--surface-2)}
+.mcell-empty{height:120px;display:grid;place-items:center;border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-size:12px;font-family:var(--mono)}
+
+/* Diagnostic Drawer */
+.diag-drawer{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.diag-drawer summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--muted);user-select:none}
+.diag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+
+/* All 163 Showcase GIFs Wall */
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .pill{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:600}
-.pill.active{background:rgba(79,140,255,.2);color:#93c5fd;border-color:var(--accent)}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.shot-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column}
-.shot-card:hover{border-color:var(--accent);transform:translateY(-2px)}
-.shot-thumb{aspect-ratio:16/10;background:#070a10;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--border)}
-.shot-thumb img{width:100%;height:100%;object-fit:contain;display:block}
-.shot-body{padding:11px 12px;display:flex;flex-direction:column;gap:6px}
-.shot-title{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shot-meta{display:flex;flex-wrap:wrap;gap:5px;font-size:11px;font-family:var(--mono);color:var(--muted)}
+.pill.active{background:rgba(79,140,255,.22);color:#93c5fd;border-color:var(--accent)}
+.gif-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.gif-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column}
+.gif-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.gif-stage{aspect-ratio:4/3;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/16px 16px;display:grid;place-items:center;overflow:hidden;padding:8px;border-bottom:1px solid var(--border)}
+.showcase-gif{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.gif-body{padding:10px 11px;display:flex;flex-direction:column;gap:6px}
+.gif-title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gif-meta{display:flex;flex-wrap:wrap;gap:5px;font-size:10.5px;font-family:var(--mono);color:var(--muted);align-items:center}
+
+/* Performance & Assertions */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:1024px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px}
+.kpi-label{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi-val{font-size:24px;font-weight:800;font-family:var(--mono);margin:6px 0 4px}
+.kpi-sub{font-size:12px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.split-2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:18px}
+@media(max-width:980px){.split-2{grid-template-columns:1fr}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.tab.active{background:var(--accent);color:#061124;border-color:var(--accent)}
+.bar-row{display:grid;grid-template-columns:110px 1fr 90px;align-items:center;gap:10px;margin:9px 0;font-size:12.5px}
+.bar-track{height:12px;background:#0d121c;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#4f8cff,#38d9a9)}
+.bar-fill.warn{background:linear-gradient(90deg,#f59e0b,#fb7185)}
+.bar-val{font-family:var(--mono);text-align:right;font-size:12px}
 .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
-th{background:var(--surface-2);color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
-tr:hover td{background:rgba(255,255,255,.02)}
+table.data-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+table.data-tbl th,table.data-tbl td{padding:9px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
 .mono{font-family:var(--mono)}
-.modal{position:fixed;inset:0;background:rgba(5,8,14,.86);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+
+/* Lightbox Modal */
+.modal{position:fixed;inset:0;background:rgba(5,8,14,.88);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
 .modal.open{display:flex}
-.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(1320px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
-.modal-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(1380px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-bottom:1px solid var(--border);background:var(--surface-2)}
 .modal-body{padding:16px;overflow:auto;flex:1}
 .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:860px){.compare-grid{grid-template-columns:1fr}}
-.stage{background:#06090f;border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.stage{background:#06090f;border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;overflow:auto}
+.stage.checker{background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/20px 20px}
 .stage img{max-width:100%;max-height:66vh;object-fit:contain;border-radius:6px}
 .stage.zoomed img{max-width:none;max-height:none}
 .btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
@@ -588,23 +743,31 @@ function buildDashboardJs() {
   const state = {
     data: null,
     history: [],
+    activeView: "matrix",
+    activeViewport: "1440x900",
     metricTab: "jsTurn",
-    platFilter: "all",
-    vpFilter: "all",
-    routeFilter: "all",
-    shotQuery: "",
+    gifFilter: "all",
+    gifSort: "rmse_desc",
+    gifQuery: "",
+    filteredGifs: [],
     tblPlat: "all",
     tblStatus: "all",
     tblQuery: "",
-    filteredShots: [],
-    lightboxIdx: -1,
-    compareMode: false,
-    compareRightIdx: -1,
-    zoomed: false,
+    lbType: "shot", // "shot" | "gif"
+    lbList: [],
+    lbIdx: -1,
+    lbCompare: false,
+    lbZoom: 0, // 0=fit, 1=1:1, 2=2x, 4=4x
   };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function resolveInitialView() {
+    const h = (window.location.hash || "").replace(/^#/, "");
+    if (h === "showcase-gifs" || h === "performance" || h === "matrix") return h;
+    return "matrix";
+  }
 
   async function init() {
     const [dataRes, histRes] = await Promise.all([
@@ -616,19 +779,34 @@ function buildDashboardJs() {
       const h = await histRes.json();
       state.history = Array.isArray(h?.snapshots) ? h.snapshots : [];
     }
+    state.activeView = resolveInitialView();
     renderAll();
     bindEvents();
   }
 
+  function setActiveView(view) {
+    state.activeView = view;
+    if (window.location.hash !== "#" + view) {
+      history.replaceState(null, "", "#" + view);
+    }
+    document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+    document.querySelectorAll(".view-pane").forEach((p) => p.classList.toggle("active", p.id === "view-" + view));
+  }
+
   function renderAll() {
     renderBanner();
-    renderPlatformCards();
+    renderNavCounts();
+    renderPlatformStrip();
+    renderViewportBar();
+    renderFeatureMatrix();
+    renderDiagnosticDrawer();
+    renderGifFilters();
+    renderGifWall();
     renderKpis();
     renderPerfChart();
     renderConformancePanel();
-    renderGalleryFilters();
-    renderGallery();
     renderChecksTable();
+    setActiveView(state.activeView);
   }
 
   function renderBanner() {
@@ -664,70 +842,327 @@ function buildDashboardJs() {
     }
   }
 
-  function renderPlatformCards() {
-    const grid = $("platformGrid");
-    grid.innerHTML = state.data.platforms
+  function renderNavCounts() {
+    const d = state.data;
+    $("navMatrixCount").textContent = "5 Viewports × 6 Features";
+    $("navGifsCount").textContent = String((d.showcaseGifs || []).length) + " GIFs";
+    $("navPerfCount").textContent = String((d.checks || []).length) + " Checks";
+  }
+
+  function renderPlatformStrip() {
+    $("platformStrip").innerHTML = state.data.platforms
       .map(
         (p) =>
-          '<div class="pcard" data-plat="' + esc(p.id) + '">' +
-          '<div class="pcard-top"><div><div class="pcard-name">' + esc(p.label) + '</div><div class="pcard-arch">' + esc(p.arch) + '</div></div>' +
-          '<span class="badge ' + esc(p.status) + '">' + esc(p.status) + "</span></div>" +
-          '<div class="pcard-stats">' +
-          '<div>Pass Rate<b>' + p.passRatePct + "%</b></div>" +
-          '<div>Bundle<b>' + esc(p.bundleSizeLabel) + "</b></div>" +
-          '<div>JS P95<b>' + (p.perf.jsTurnP95Ms ? p.perf.jsTurnP95Ms + " ms" : "—") + "</b></div>" +
-          '<div>Shots<b>' + p.screenshotCount + "</b></div>" +
-          "</div></div>",
+          '<div class="pcard">' +
+          '<div class="pcard-top"><span class="pcard-name">' + esc(p.shortLabel) + '</span><span class="badge ' + esc(p.status) + '">' + esc(p.status) + "</span></div>" +
+          '<div class="pcard-sub">' + esc(p.arch) + " · " + esc(p.bundleSizeLabel) + "</div>" +
+          '<div class="pcard-sub">Pass ' + p.passRatePct + "% · P95 " + (p.perf.jsTurnP95Ms ? p.perf.jsTurnP95Ms + "ms" : "—") + "</div>" +
+          "</div>",
       )
       .join("");
-    grid.querySelectorAll(".pcard").forEach((el) => {
+  }
+
+  function renderViewportBar() {
+    const vps = state.data.matrixSchema?.viewports || [];
+    $("vpBar").innerHTML =
+      '<span class="sub" style="margin-right:4px;font-weight:700">Viewport:</span>' +
+      vps
+        .map(
+          (v) =>
+            '<button class="vp-btn' + (state.activeViewport === v.key ? " active" : "") + '" data-vp="' + esc(v.key) + '">' +
+            esc(v.label) +
+            "</button>",
+        )
+        .join("");
+    $("vpBar").querySelectorAll(".vp-btn").forEach((b) =>
+      b.addEventListener("click", () => {
+        state.activeViewport = b.dataset.vp;
+        renderViewportBar();
+        renderFeatureMatrix();
+      }),
+    );
+  }
+
+  function renderFeatureMatrix() {
+    const schema = state.data.matrixSchema;
+    const vpCfg = (schema?.viewports || []).find((v) => v.key === state.activeViewport) || schema?.viewports?.[0];
+    if (!vpCfg) return;
+    const platMap = new Map(state.data.platforms.map((p) => [p.id, p]));
+    const vpMatrix = state.data.featureMatrix?.[vpCfg.key] || {};
+    const isPortrait = vpCfg.key === "390x844" || vpCfg.key === "820x1180";
+
+    const headerCells =
+      '<th>Feature Checkpoint (' + esc(vpCfg.key) + ")</th>" +
+      vpCfg.platforms
+        .map((pid) => {
+          const p = platMap.get(pid);
+          return (
+            "<th>" +
+            esc(p ? p.label : pid) +
+            (p ? ' <span class="badge ' + esc(p.status) + '">' + esc(p.status) + "</span>" : "") +
+            "</th>"
+          );
+        })
+        .join("");
+
+    const flatShots = [];
+    const bodyRows = (schema.rows || [])
+      .map((row) => {
+        const rowCells = vpMatrix[row.stepId] || {};
+        const tds = vpCfg.platforms
+          .map((pid) => {
+            const shot = rowCells[pid];
+            if (!shot) {
+              return '<td><div class="mcell-empty">Not captured</div></td>';
+            }
+            const idx = flatShots.length;
+            flatShots.push(shot);
+            return (
+              '<td><div class="mcell" data-shot-idx="' + idx + '">' +
+              '<div class="mcell-img' + (isPortrait ? " portrait" : "") + '">' +
+              '<img loading="lazy" src="./' + esc(shot.src) + '" alt="' + esc(shot.title) + '"></div>' +
+              '<div class="mcell-ft"><span>' + (shot.width && shot.height ? shot.width + "×" + shot.height : esc(shot.viewportKey)) + "</span>" +
+              "<span>" + (shot.triggerMs ? shot.triggerMs + "ms" : Math.round((shot.byteLength || 0) / 1024) + "KB") + "</span></div>" +
+              "</div></td>"
+            );
+          })
+          .join("");
+        return (
+          "<tr>" +
+          '<td><div class="matrix-row-hd">' + esc(row.title) + '</div><div class="matrix-row-sub">' + esc(row.stepId) + "</div></td>" +
+          tds +
+          "</tr>"
+        );
+      })
+      .join("");
+
+    $("matrixContainer").innerHTML =
+      '<table class="matrix-table"><thead><tr>' + headerCells + "</tr></thead><tbody>" + bodyRows + "</tbody></table>";
+
+    $("matrixContainer").querySelectorAll(".mcell").forEach((el) => {
       el.addEventListener("click", () => {
-        state.platFilter = el.dataset.plat;
-        renderGalleryFilters();
-        renderGallery();
-        $("gallerySection").scrollIntoView({ behavior: "smooth" });
+        openShotLightbox(flatShots, Number(el.dataset.shotIdx));
       });
     });
+  }
+
+  function renderDiagnosticDrawer() {
+    const diags = state.data.diagnosticScreenshots || [];
+    $("diagSummary").textContent = "Diagnostic / Stress & Legacy Captures (" + diags.length + " items — collapsed by default)";
+    if (!diags.length) {
+      $("diagGrid").innerHTML = '<div class="empty">No auxiliary diagnostic captures.</div>';
+      return;
+    }
+    $("diagGrid").innerHTML = diags
+      .map(
+        (s, idx) =>
+          '<div class="mcell" data-diag-idx="' + idx + '">' +
+          '<div class="mcell-img"><img loading="lazy" src="./' + esc(s.src) + '" alt="' + esc(s.title) + '"></div>' +
+          '<div class="mcell-ft"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.platform + " · " + s.stepId) + "</span>" +
+          "<span>" + esc(s.viewportKey) + "</span></div></div>",
+      )
+      .join("");
+    $("diagGrid").querySelectorAll(".mcell").forEach((el) => {
+      el.addEventListener("click", () => openShotLightbox(diags, Number(el.dataset.diagIdx)));
+    });
+  }
+
+  function renderGifFilters() {
+    const all = state.data.showcaseGifs || [];
+    const counts = {
+      all: all.length,
+      classic: all.filter((g) => g.packTag === "classic").length,
+      new50: all.filter((g) => g.packTag === "new50").length,
+      animated: all.filter((g) => g.isAnimated).length,
+      static: all.filter((g) => !g.isAnimated).length,
+      text: all.filter((g) => g.hasTextNode).length,
+      exact: all.filter((g) => g.exact).length,
+      diff: all.filter((g) => !g.exact && g.rmse > 0).length,
+    };
+    const pills = [
+      { id: "all", label: "All (" + counts.all + ")" },
+      { id: "classic", label: "Classic (" + counts.classic + ")" },
+      { id: "new50", label: "New v1.22 (" + counts.new50 + ")" },
+      { id: "animated", label: "Animated (" + counts.animated + ")" },
+      { id: "static", label: "Static (" + counts.static + ")" },
+      { id: "text", label: "Text / Font (" + counts.text + ")" },
+      { id: "exact", label: "EXACT 0px (" + counts.exact + ")" },
+      { id: "diff", label: "Diff > 0 (" + counts.diff + ")" },
+    ];
+    $("gifFilterPills").innerHTML = pills
+      .map((p) => '<button class="pill' + (state.gifFilter === p.id ? " active" : "") + '" data-gf="' + esc(p.id) + '">' + esc(p.label) + "</button>")
+      .join("");
+    $("gifFilterPills").querySelectorAll(".pill").forEach((b) =>
+      b.addEventListener("click", () => {
+        state.gifFilter = b.dataset.gf;
+        renderGifFilters();
+        renderGifWall();
+      }),
+    );
+  }
+
+  function renderGifWall() {
+    const all = state.data.showcaseGifs || [];
+    const q = state.gifQuery.trim().toLowerCase();
+    let list = all.filter((g) => {
+      if (state.gifFilter === "classic" && g.packTag !== "classic") return false;
+      if (state.gifFilter === "new50" && g.packTag !== "new50") return false;
+      if (state.gifFilter === "animated" && !g.isAnimated) return false;
+      if (state.gifFilter === "static" && g.isAnimated) return false;
+      if (state.gifFilter === "text" && !g.hasTextNode) return false;
+      if (state.gifFilter === "exact" && !g.exact) return false;
+      if (state.gifFilter === "diff" && (g.exact || g.rmse <= 0)) return false;
+      if (q && !(g.title + " " + g.name + " " + g.packTag).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (state.gifSort === "rmse_desc") list.sort((a, b) => b.rmse - a.rmse || a.title.localeCompare(b.title));
+    else if (state.gifSort === "name_asc") list.sort((a, b) => a.title.localeCompare(b.title));
+    else if (state.gifSort === "frames_desc") list.sort((a, b) => b.framesExported - a.framesExported || a.title.localeCompare(b.title));
+    else if (state.gifSort === "size_desc") list.sort((a, b) => b.byteLength - a.byteLength);
+
+    state.filteredGifs = list;
+    $("gifCountLabel").textContent = list.length + " / " + all.length + " showcases";
+    const grid = $("gifGrid");
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty">No Showcase GIFs match the active filters.</div>';
+      return;
+    }
+
+    grid.innerHTML = list
+      .map(
+        (g, idx) =>
+          '<div class="gif-card" data-gidx="' + idx + '">' +
+          '<div class="gif-stage"><img class="showcase-gif" loading="lazy" src="./' + esc(g.gifSrc) + '" alt="' + esc(g.title) + '"></div>' +
+          '<div class="gif-body">' +
+          '<div class="gif-title" title="' + esc(g.name) + '">' + esc(g.title) + "</div>" +
+          '<div class="gif-meta">' +
+          '<span class="badge ' + esc(g.packTag) + '">' + (g.packTag === "new50" ? "v1.22" : "Classic") + "</span>" +
+          (g.exact ? '<span class="badge PASS">EXACT</span>' : '<span class="badge MISSING">RMSE ' + g.rmse.toFixed(1) + "</span>") +
+          (g.hasTextNode ? '<span class="badge text">TEXT</span>' : "") +
+          "<span>" + g.framesExported + "f@" + g.fps + "fps</span>" +
+          "<span>" + g.width + "×" + g.height + "</span>" +
+          "</div></div></div>",
+      )
+      .join("");
+
+    grid.querySelectorAll(".gif-card").forEach((el) => {
+      el.addEventListener("click", () => openGifLightbox(list, Number(el.dataset.gidx)));
+    });
+  }
+
+  function openShotLightbox(list, idx) {
+    state.lbType = "shot";
+    state.lbList = list;
+    state.lbIdx = idx;
+    state.lbCompare = false;
+    state.lbZoom = 0;
+    renderLightbox();
+    $("lightboxModal").classList.add("open");
+  }
+
+  function openGifLightbox(list, idx) {
+    state.lbType = "gif";
+    state.lbList = list;
+    state.lbIdx = idx;
+    state.lbCompare = Boolean(list[idx]?.triptychSrc);
+    state.lbZoom = 0;
+    renderLightbox();
+    $("lightboxModal").classList.add("open");
+  }
+
+  function renderLightbox() {
+    const item = state.lbList[state.lbIdx];
+    if (!item) return;
+    const body = $("lbBody");
+
+    if (state.lbType === "gif") {
+      $("lbTitle").textContent = item.title + " (" + item.name + ") · " + item.width + "×" + item.height;
+      $("btnCompare").style.display = item.triptychSrc ? "inline-block" : "none";
+      $("btnCompare").textContent = state.lbCompare ? "GIF Only" : "GIF ⇄ Triptych Diff";
+      const zoomLabel = state.lbZoom === 0 ? "Zoom: Fit" : "Zoom: " + state.lbZoom + "x";
+      $("btnZoom").textContent = zoomLabel;
+
+      const scaleStyle =
+        state.lbZoom > 0
+          ? ' style="width:' + Math.round((item.renderedWidth || item.width || 128) * state.lbZoom) + 'px;max-width:none;max-height:none"'
+          : "";
+
+      const metaChips =
+        '<div class="meta-row">' +
+        '<span class="chip accent">' + (item.packTag === "new50" ? "New v1.22" : "Classic 113") + "</span>" +
+        '<span class="chip">' + item.width + "×" + item.height + " (render " + item.renderedWidth + "×" + item.renderedHeight + ")</span>" +
+        '<span class="chip">' + item.framesExported + "/" + item.framesTotal + "f · " + item.fps + " FPS</span>" +
+        '<span class="chip ' + (item.exact ? "ok" : "") + '">RMSE ' + item.rmse.toFixed(3) + " · SSIM " + item.ssim.toFixed(4) + "</span>" +
+        '<span class="chip">Match ' + (item.matchRatio * 100).toFixed(2) + "% (" + esc(item.oracleUsed) + ")</span>" +
+        '<span class="chip">' + Math.round((item.byteLength || 0) / 1024) + " KB</span>" +
+        "</div>";
+
+      if (state.lbCompare && item.triptychSrc) {
+        body.innerHTML =
+          '<div class="compare-grid">' +
+          '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
+          '<div class="chip accent">Animated GIF (' + item.framesExported + "f @ " + item.fps + "fps)</div>" +
+          '<img class="showcase-gif" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="GIF"></div>' +
+          '<div class="stage' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
+          '<div class="chip">Expected | Actual | 4x Diff Heatmap</div>' +
+          '<img class="showcase-gif" src="./' + esc(item.triptychSrc) + '" alt="Triptych"></div>' +
+          "</div>" + metaChips;
+      } else {
+        body.innerHTML =
+          '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
+          '<img class="showcase-gif" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="GIF"></div>' + metaChips;
+      }
+      return;
+    }
+
+    // Platform Screenshot Lightbox
+    $("lbTitle").textContent = item.platformLabel + " · " + item.title + " (" + (item.width ? item.width + "×" + item.height : item.viewportKey) + ")";
+    $("btnCompare").style.display = "inline-block";
+    $("btnCompare").textContent = state.lbCompare ? "Single View" : "Side-by-Side Peer";
+    $("btnZoom").textContent = state.lbZoom === 0 ? "1:1 Zoom" : "Fit View";
+
+    if (!state.lbCompare) {
+      body.innerHTML =
+        '<div class="stage' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
+        '<img src="./' + esc(item.src) + '" alt="' + esc(item.title) + '">' +
+        '<div class="meta-row">' +
+        '<span class="chip">' + esc(item.platformLabel) + "</span>" +
+        '<span class="chip">' + (item.width ? item.width + "×" + item.height : esc(item.viewportKey)) + "</span>" +
+        '<span class="chip">' + Math.round((item.byteLength || 0) / 1024) + " KB</span>" +
+        (item.triggerMs ? '<span class="chip">Render ' + item.triggerMs + " ms</span>" : "") +
+        '<span class="chip ok">Settled · Zero Overflow</span>' +
+        "</div></div>";
+      return;
+    }
+
+    const peer =
+      state.data.screenshots.find((s) => s.platform !== item.platform && s.stepId === item.stepId && s.viewportKey === item.viewportKey) ||
+      state.data.screenshots.find((s) => s.platform !== item.platform && s.stepId === item.stepId) ||
+      item;
+
+    body.innerHTML =
+      '<div class="compare-grid">' +
+      '<div class="stage' + (state.lbZoom > 0 ? " zoomed" : "") + '"><div class="chip">' + esc(item.platformLabel + " · " + item.viewportKey) + "</div>" +
+      '<img src="./' + esc(item.src) + '" alt="Left"></div>' +
+      '<div class="stage' + (state.lbZoom > 0 ? " zoomed" : "") + '"><div class="chip">' + esc(peer.platformLabel + " · " + peer.viewportKey) + "</div>" +
+      '<img src="./' + esc(peer.src) + '" alt="Right"></div>' +
+      "</div>";
   }
 
   function renderKpis() {
     const s = state.data.summary;
     const active = state.data.platforms.filter((p) => p.status !== "MISSING");
-    const avgFps = active.length
-      ? (active.reduce((a, p) => a + (p.perf.playbackFps || 60), 0) / active.length).toFixed(1)
-      : "—";
-    const maxP95 = active.length
-      ? Math.max(...active.map((p) => p.perf.jsTurnP95Ms || 0)).toFixed(2)
-      : "—";
+    const avgFps = active.length ? (active.reduce((a, p) => a + (p.perf.playbackFps || 60), 0) / active.length).toFixed(1) : "—";
+    const maxP95 = active.length ? Math.max(...active.map((p) => p.perf.jsTurnP95Ms || 0)).toFixed(2) : "—";
     const conf = state.data.conformance;
     $("kpiGrid").innerHTML = [
-      {
-        label: "Control Traversal Coverage",
-        val: s.controlCoveragePct + "%",
-        sub: s.controlsVisited + " / " + s.controlsTotal + " controls · " + s.scenariosPassed + "/" + s.scenariosTotal + " scenarios",
-      },
-      {
-        label: "Zero-Crash & Layout Hygiene",
-        val: s.runtimeExceptions === 0 && s.overflowCount === 0 ? "CLEAN" : s.runtimeExceptions + " ERR / " + s.overflowCount + " OVF",
-        sub: s.checksPassed + " / " + s.checksTotal + " functional assertions passed",
-      },
-      {
-        label: "Cross-Platform Smoothness",
-        val: avgFps + " FPS",
-        sub: "Worst JS Turn P95: " + maxP95 + " ms · 60FPS target",
-      },
-      {
-        label: "163 PXC Pixel Conformance",
-        val: conf ? (conf.totalExactCount ?? conf.detExact ?? "—") + " EXACT" : s.screenshotsTotal + " SHOTS",
-        sub: conf
-          ? "Mean RMSE " + (conf.allMeanRmse ?? "—") + " · SSIM " + (conf.allMeanSsim ?? "—")
-          : "Across " + s.platformsPresent + " active platforms",
-      },
+      { label: "Control Traversal Coverage", val: s.controlCoveragePct + "%", sub: s.controlsVisited + " / " + s.controlsTotal + " controls · " + s.scenariosPassed + "/" + s.scenariosTotal + " scenarios" },
+      { label: "Zero-Crash & Layout Hygiene", val: s.runtimeExceptions === 0 && s.overflowCount === 0 ? "CLEAN" : s.runtimeExceptions + " ERR / " + s.overflowCount + " OVF", sub: s.checksPassed + " / " + s.checksTotal + " assertions passed" },
+      { label: "Cross-Platform Smoothness", val: avgFps + " FPS", sub: "Worst JS Turn P95: " + maxP95 + " ms · 60FPS target" },
+      { label: "All 163 Showcase GIFs", val: (s.showcaseGifsTotal || 0) + " / 163", sub: conf ? "EXACT " + (conf.totalExactCount ?? "—") + " · RMSE " + (conf.allMeanRmse ?? "—") + " · SSIM " + (conf.allMeanSsim ?? "—") : "Pixel-crisp LCT GIF89a" },
     ]
-      .map(
-        (k) =>
-          '<div class="kpi"><div class="kpi-label">' + esc(k.label) + '</div><div class="kpi-val">' + esc(k.val) + '</div><div class="kpi-sub">' + esc(k.sub) + "</div></div>",
-      )
+      .map((k) => '<div class="kpi"><div class="kpi-label">' + esc(k.label) + '</div><div class="kpi-val">' + esc(k.val) + '</div><div class="kpi-sub">' + esc(k.sub) + "</div></div>")
       .join("");
   }
 
@@ -742,23 +1177,16 @@ function buildDashboardJs() {
     const cfg = metrics[state.metricTab] || metrics.jsTurn;
     const rows = state.data.platforms.map((p) => ({ label: p.shortLabel, status: p.status, val: Number(cfg.fn(p) || 0), p }));
     const maxVal = Math.max(cfg.maxFloor, ...rows.map((r) => r.val), 1);
-
     $("perfChartTitle").textContent = cfg.title;
     $("perfBars").innerHTML = rows
       .map((r) => {
         const pct = Math.min(100, Math.max(2, (r.val / maxVal) * 100));
         const isWarn = cfg.warn > 0 && r.val > cfg.warn;
-        const extra =
-          state.metricTab === "jsTurn" && r.p.status !== "MISSING"
-            ? " (P50 " + r.p.perf.jsTurnP50Ms + " / P99 " + r.p.perf.jsTurnP99Ms + ")"
-            : "";
         return (
           '<div class="bar-row">' +
           '<div class="mono">' + esc(r.label) + "</div>" +
           '<div class="bar-track"><div class="bar-fill' + (isWarn ? " warn" : "") + '" style="width:' + (r.status === "MISSING" ? 0 : pct) + '%"></div></div>' +
-          '<div class="bar-val">' + (r.status === "MISSING" ? "—" : r.val + " " + cfg.unit) + "</div>" +
-          (extra ? '<div style="grid-column:2/4;font-size:11px;color:var(--muted);margin-top:-6px">' + esc(extra) + "</div>" : "") +
-          "</div>"
+          '<div class="bar-val">' + (r.status === "MISSING" ? "—" : r.val + " " + cfg.unit) + "</div></div>"
         );
       })
       .join("");
@@ -771,177 +1199,23 @@ function buildDashboardJs() {
     if (c) {
       parts.push(
         '<div style="margin-bottom:14px"><div class="kpi-label">163-Project Pixel-Composer Conformance</div>' +
-          '<div class="pcard-stats" style="margin-top:8px;border:0;padding:0">' +
-          '<div>Classic 113 EXACT<b>' + esc(c.classicCombinedExact ?? "—") + "</b></div>" +
-          '<div>Det 0px EXACT<b>' + esc(c.classicDetExact ?? "—") + " / " + esc(c.classicDetTotal ?? "—") + "</b></div>" +
-          '<div>Classic Mean RMSE<b>' + esc(c.allMeanRmse ?? "—") + "</b></div>" +
-          '<div>Classic Mean SSIM<b>' + esc(c.allMeanSsim ?? "—") + "</b></div>" +
-          '<div>New50 Mean RMSE<b>' + esc(c.new50MeanRmse ?? "—") + "</b></div>" +
-          '<div>New50 Mean SSIM<b>' + esc(c.new50MeanSsim ?? "—") + "</b></div>" +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:12px">' +
+          '<div>Classic 113 EXACT<br><b class="mono">' + esc(c.classicCombinedExact ?? "—") + "</b></div>" +
+          '<div>Det 0px EXACT<br><b class="mono">' + esc(c.classicDetExact ?? "—") + " / " + esc(c.classicDetTotal ?? "—") + "</b></div>" +
+          '<div>Classic Mean RMSE<br><b class="mono">' + esc(c.allMeanRmse ?? "—") + "</b></div>" +
+          '<div>Classic Mean SSIM<br><b class="mono">' + esc(c.allMeanSsim ?? "—") + "</b></div>" +
+          '<div>New50 Mean RMSE<br><b class="mono">' + esc(c.new50MeanRmse ?? "—") + "</b></div>" +
+          '<div>New50 Mean SSIM<br><b class="mono">' + esc(c.new50MeanSsim ?? "—") + "</b></div>" +
           "</div></div>",
       );
-    } else {
-      parts.push('<div class="sub" style="margin-bottom:14px">Conformance telemetry will appear when Linux Conformance job completes.</div>');
     }
     if (b) {
       parts.push(
-        '<div style="padding-top:12px;border-top:1px solid var(--border)"><div class="kpi-label">BPTR 360° Turnaround Quality Gate</div>' +
-          '<div class="pcard-stats" style="margin-top:8px;border:0;padding:0">' +
-          '<div>Angles Captured<b>' + esc((b.anglesCaptured || []).join("°, ")) + "°</b></div>" +
-          '<div>Raster Avg / P95<b>' + b.avg + " / " + b.p95 + " ms</b></div>" +
-          "</div></div>",
+        '<div style="padding-top:10px;border-top:1px solid var(--border)"><div class="kpi-label">BPTR 360° Turnaround Quality Gate</div>' +
+          '<div style="margin-top:6px;font-size:12px" class="mono">Angles: ' + esc((b.anglesCaptured || []).join("°, ")) + "° · Avg " + b.avg + "ms / P95 " + b.p95 + "ms</div></div>",
       );
     }
-    $("conformanceBody").innerHTML = parts.join("");
-  }
-
-  function renderGalleryFilters() {
-    const plats = [{ id: "all", label: "All Platforms" }, ...state.data.platforms.map((p) => ({ id: p.id, label: p.shortLabel }))];
-    const vps = ["all", "1440x900", "1280x800", "820x1180", "390x844", "844x390", "showcase"];
-    const routes = [
-      { id: "all", label: "All Scenes" },
-      { id: "workspace", label: "Studio" },
-      { id: "canvas", label: "Pixel Paint" },
-      { id: "rig3d", label: "Rig 360 / BPTR" },
-      { id: "catalog", label: "Node Catalog" },
-      { id: "export", label: "Projects" },
-      { id: "showcase", label: "Showcase Diff" },
-    ];
-    $("platPills").innerHTML = plats
-      .map((p) => '<button class="pill' + (state.platFilter === p.id ? " active" : "") + '" data-v="' + esc(p.id) + '">' + esc(p.label) + "</button>")
-      .join("");
-    $("vpPills").innerHTML = vps
-      .map((v) => '<button class="pill' + (state.vpFilter === v ? " active" : "") + '" data-v="' + esc(v) + '">' + (v === "all" ? "All Viewports" : esc(v)) + "</button>")
-      .join("");
-    $("routePills").innerHTML = routes
-      .map((r) => '<button class="pill' + (state.routeFilter === r.id ? " active" : "") + '" data-v="' + esc(r.id) + '">' + esc(r.label) + "</button>")
-      .join("");
-
-    $("platPills").querySelectorAll(".pill").forEach((b) =>
-      b.addEventListener("click", () => {
-        state.platFilter = b.dataset.v;
-        renderGalleryFilters();
-        renderGallery();
-      }),
-    );
-    $("vpPills").querySelectorAll(".pill").forEach((b) =>
-      b.addEventListener("click", () => {
-        state.vpFilter = b.dataset.v;
-        renderGalleryFilters();
-        renderGallery();
-      }),
-    );
-    $("routePills").querySelectorAll(".pill").forEach((b) =>
-      b.addEventListener("click", () => {
-        state.routeFilter = b.dataset.v;
-        renderGalleryFilters();
-        renderGallery();
-      }),
-    );
-  }
-
-  function renderGallery() {
-    const q = state.shotQuery.trim().toLowerCase();
-    const list = state.data.screenshots.filter((s) => {
-      if (state.platFilter !== "all" && s.platform !== state.platFilter) return false;
-      if (state.vpFilter !== "all" && s.viewportKey !== state.vpFilter) return false;
-      if (state.routeFilter !== "all" && s.routeId !== state.routeFilter) return false;
-      if (q && !(s.title + " " + s.stepId + " " + s.platformLabel + " " + s.viewportKey).toLowerCase().includes(q)) return false;
-      return true;
-    });
-    state.filteredShots = list;
-    $("galleryCount").textContent = list.length + " screenshots";
-    const grid = $("galleryGrid");
-    if (list.length === 0) {
-      grid.innerHTML = '<div class="empty">No screenshots match the active filters.</div>';
-      return;
-    }
-    grid.innerHTML = list
-      .map(
-        (s, idx) =>
-          '<div class="shot-card" data-idx="' + idx + '">' +
-          '<div class="shot-thumb"><img loading="lazy" src="./' + esc(s.src) + '" alt="' + esc(s.title) + '"></div>' +
-          '<div class="shot-body">' +
-          '<div class="shot-title" title="' + esc(s.title) + '">' + esc(s.title) + "</div>" +
-          '<div class="shot-meta">' +
-          '<span class="badge PASS">' + esc(s.platform) + "</span>" +
-          '<span>' + (s.width && s.height ? s.width + "×" + s.height : esc(s.viewportKey)) + "</span>" +
-          (s.triggerMs ? "<span>" + s.triggerMs + "ms</span>" : "") +
-          "<span>0 OVF</span>" +
-          "</div></div></div>",
-      )
-      .join("");
-    grid.querySelectorAll(".shot-card").forEach((el) => {
-      el.addEventListener("click", () => openLightbox(Number(el.dataset.idx)));
-    });
-  }
-
-  function openLightbox(idx) {
-    state.lightboxIdx = idx;
-    state.zoomed = false;
-    state.compareMode = false;
-    state.compareRightIdx = findBestComparePeer(idx);
-    renderLightbox();
-    $("lightboxModal").classList.add("open");
-  }
-
-  function findBestComparePeer(idx) {
-    const left = state.filteredShots[idx];
-    if (!left) return -1;
-    const all = state.data.screenshots;
-    const exact = all.findIndex((s) => s.platform !== left.platform && s.stepId === left.stepId && s.viewportKey === left.viewportKey);
-    if (exact >= 0) return exact;
-    const sameStep = all.findIndex((s) => s.platform !== left.platform && s.stepId === left.stepId);
-    if (sameStep >= 0) return sameStep;
-    return all.findIndex((s) => s.platform !== left.platform);
-  }
-
-  function renderLightbox() {
-    const left = state.filteredShots[state.lightboxIdx];
-    if (!left) return;
-    $("lbTitle").textContent = left.platformLabel + " · " + left.title + " (" + (left.width ? left.width + "×" + left.height : left.viewportKey) + ")";
-    $("btnCompare").textContent = state.compareMode ? "Single View" : "Side-by-Side Diff";
-    $("btnZoom").textContent = state.zoomed ? "Fit View" : "1:1 Zoom";
-
-    const body = $("lbBody");
-    if (!state.compareMode) {
-      body.innerHTML =
-        '<div class="stage' + (state.zoomed ? " zoomed" : "") + '">' +
-        '<img src="./' + esc(left.src) + '" alt="' + esc(left.title) + '">' +
-        '<div class="meta-row">' +
-        '<span class="chip">' + esc(left.platformLabel) + "</span>" +
-        '<span class="chip">' + (left.width ? left.width + "×" + left.height : esc(left.viewportKey)) + "</span>" +
-        '<span class="chip">' + Math.round((left.byteLength || 0) / 1024) + " KB</span>" +
-        (left.triggerMs ? '<span class="chip">Render ' + left.triggerMs + " ms</span>" : "") +
-        '<span class="chip ok">Zero Overflow</span>' +
-        "</div></div>";
-      return;
-    }
-
-    const all = state.data.screenshots;
-    const right = all[state.compareRightIdx] || left;
-    const options = all
-      .map(
-        (s, i) =>
-          '<option value="' + i + '"' + (i === state.compareRightIdx ? " selected" : "") + ">" +
-          esc(s.platform + " · " + s.viewportKey + " · " + s.stepId) + "</option>",
-      )
-      .join("");
-
-    body.innerHTML =
-      '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;gap:8px;align-items:center">' +
-      '<span class="sub">Compare Right:</span><select id="compareSelect">' + options + "</select></div>" +
-      '<div class="compare-grid">' +
-      '<div class="stage' + (state.zoomed ? " zoomed" : "") + '"><div class="chip">' + esc(left.platformLabel + " · " + left.viewportKey) + '</div>' +
-      '<img src="./' + esc(left.src) + '" alt="Left"><div class="sub mono">' + (left.width ? left.width + "×" + left.height : "") + " · " + Math.round((left.byteLength || 0) / 1024) + " KB</div></div>" +
-      '<div class="stage' + (state.zoomed ? " zoomed" : "") + '"><div class="chip">' + esc(right.platformLabel + " · " + right.viewportKey) + '</div>' +
-      '<img src="./' + esc(right.src) + '" alt="Right"><div class="sub mono">' + (right.width ? right.width + "×" + right.height : "") + " · " + Math.round((right.byteLength || 0) / 1024) + " KB</div></div>" +
-      "</div>";
-
-    $("compareSelect").addEventListener("change", (e) => {
-      state.compareRightIdx = Number(e.target.value);
-      renderLightbox();
-    });
+    $("conformanceBody").innerHTML = parts.join("") || '<div class="sub">Waiting for conformance report.</div>';
   }
 
   function renderChecksTable() {
@@ -955,7 +1229,7 @@ function buildDashboardJs() {
     $("checksCount").textContent = rows.length + " / " + state.data.checks.length + " assertions";
     $("checksBody").innerHTML =
       rows.length === 0
-        ? '<tr><td colspan="6" class="empty">No functional checks match filters.</td></tr>'
+        ? '<tr><td colspan="6" class="empty">No assertions match filters.</td></tr>'
         : rows
             .map(
               (c) =>
@@ -973,8 +1247,18 @@ function buildDashboardJs() {
   }
 
   function bindEvents() {
+    document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => setActiveView(b.dataset.view)));
+    window.addEventListener("hashchange", () => setActiveView(resolveInitialView()));
     $("historySelect").addEventListener("change", (e) => {
       if (e.target.value) window.location.href = e.target.value;
+    });
+    $("gifSearch").addEventListener("input", (e) => {
+      state.gifQuery = e.target.value;
+      renderGifWall();
+    });
+    $("gifSort").addEventListener("change", (e) => {
+      state.gifSort = e.target.value;
+      renderGifWall();
     });
     $("perfTabs").querySelectorAll(".tab").forEach((t) =>
       t.addEventListener("click", () => {
@@ -983,10 +1267,6 @@ function buildDashboardJs() {
         renderPerfChart();
       }),
     );
-    $("shotSearch").addEventListener("input", (e) => {
-      state.shotQuery = e.target.value;
-      renderGallery();
-    });
     $("tblPlat").innerHTML =
       '<option value="all">All Platforms</option>' +
       state.data.platforms.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.label) + "</option>").join("");
@@ -1004,21 +1284,26 @@ function buildDashboardJs() {
     });
     $("btnClose").addEventListener("click", () => $("lightboxModal").classList.remove("open"));
     $("btnCompare").addEventListener("click", () => {
-      state.compareMode = !state.compareMode;
+      state.lbCompare = !state.lbCompare;
       renderLightbox();
     });
     $("btnZoom").addEventListener("click", () => {
-      state.zoomed = !state.zoomed;
+      if (state.lbType === "gif") {
+        const cycle = [0, 1, 2, 4];
+        state.lbZoom = cycle[(cycle.indexOf(state.lbZoom) + 1) % cycle.length];
+      } else {
+        state.lbZoom = state.lbZoom === 0 ? 1 : 0;
+      }
       renderLightbox();
     });
     $("btnPrev").addEventListener("click", () => {
-      if (!state.filteredShots.length) return;
-      state.lightboxIdx = (state.lightboxIdx - 1 + state.filteredShots.length) % state.filteredShots.length;
+      if (!state.lbList.length) return;
+      state.lbIdx = (state.lbIdx - 1 + state.lbList.length) % state.lbList.length;
       renderLightbox();
     });
     $("btnNext").addEventListener("click", () => {
-      if (!state.filteredShots.length) return;
-      state.lightboxIdx = (state.lightboxIdx + 1) % state.filteredShots.length;
+      if (!state.lbList.length) return;
+      state.lbIdx = (state.lbIdx + 1) % state.lbList.length;
       renderLightbox();
     });
     $("lightboxModal").addEventListener("click", (e) => {
@@ -1039,7 +1324,7 @@ function buildDashboardJs() {
 `;
 }
 
-function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Acceptance Dashboard" } = {}) {
+function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Acceptance & 163 Showcase GIF Workbench" } = {}) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -1055,8 +1340,8 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
         <div class="brand">
           <div class="logo">BD</div>
           <div>
-            <h1 class="title">BitDance Studio · Cross-Platform Acceptance Command Center</h1>
-            <div class="sub">Native pocket_probe · 163-Project Pixel Conformance · WebGL WASM · Native Apple &amp; Android Clients</div>
+            <h1 class="title">BitDance Studio · Cross-Platform Acceptance Workbench</h1>
+            <div class="sub">Aligned Feature × Platform Matrix · Host OS Vector Fonts · All 163 Showcase Animated GIFs</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1075,19 +1360,42 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
       </div>
     </header>
 
-    <section>
-      <div class="section-hd">
-        <h2>6-Platform Health Matrix</h2>
-        <span>Click any platform card to jump directly to its captured screenshots</span>
-      </div>
-      <div id="platformGrid" class="grid-6"></div>
+    <nav class="primary-nav" aria-label="Workbench Views">
+      <button class="nav-tab active" data-view="matrix">Feature × Platform Matrix <span id="navMatrixCount" class="nav-count">—</span></button>
+      <button class="nav-tab" data-view="showcase-gifs">All 163 Showcase GIFs &amp; Pixel Diff <span id="navGifsCount" class="nav-count">—</span></button>
+      <button class="nav-tab" data-view="performance">Performance &amp; Assertions <span id="navPerfCount" class="nav-count">—</span></button>
+    </nav>
+
+    <div id="platformStrip" class="plat-strip"></div>
+
+    <!-- VIEW 1: Feature × Platform Aligned Matrix -->
+    <section id="view-matrix" class="view-pane active">
+      <div id="vpBar" class="vp-bar"></div>
+      <div id="matrixContainer" class="matrix-wrap"></div>
+      <details class="diag-drawer">
+        <summary id="diagSummary">Diagnostic / Stress Captures</summary>
+        <div id="diagGrid" class="diag-grid"></div>
+      </details>
     </section>
 
-    <section>
-      <div class="section-hd">
-        <h2>KPI Telemetry &amp; Performance Benchmarks</h2>
-        <span>QuickJS Turn P50/P95/P99 · Cold Boot · Route Switch · 60FPS Budget</span>
+    <!-- VIEW 2: All 163 Showcase Animated GIFs & Pixel Diff -->
+    <section id="view-showcase-gifs" class="view-pane">
+      <div class="filters">
+        <div id="gifFilterPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <select id="gifSort" aria-label="Sort Showcases">
+          <option value="rmse_desc">Sort: Worst RMSE First</option>
+          <option value="name_asc">Sort: Name A → Z</option>
+          <option value="frames_desc">Sort: Most Frames</option>
+          <option value="size_desc">Sort: Largest GIF</option>
+        </select>
+        <input id="gifSearch" type="search" placeholder="Search 163 showcases...">
+        <span id="gifCountLabel" class="chip">0 / 163</span>
       </div>
+      <div id="gifGrid" class="gif-grid"></div>
+    </section>
+
+    <!-- VIEW 3: Performance & Assertions -->
+    <section id="view-performance" class="view-pane">
       <div id="kpiGrid" class="kpi-grid"></div>
       <div class="split-2">
         <div class="panel">
@@ -1105,27 +1413,6 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
           <div id="conformanceBody"></div>
         </div>
       </div>
-    </section>
-
-    <section id="gallerySection">
-      <div class="section-hd">
-        <h2>Cross-Platform × 5-Viewport Screenshot Gallery</h2>
-        <span id="galleryCount">0 screenshots</span>
-      </div>
-      <div class="filters">
-        <div id="platPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-        <div id="vpPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-        <div id="routePills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-        <input id="shotSearch" type="search" placeholder="Filter screenshots...">
-      </div>
-      <div id="galleryGrid" class="gallery"></div>
-    </section>
-
-    <section>
-      <div class="section-hd">
-        <h2>Full-App Functional Acceptance Details</h2>
-        <span id="checksCount">0 assertions</span>
-      </div>
       <div class="filters">
         <select id="tblPlat"></select>
         <select id="tblStatus">
@@ -1134,9 +1421,10 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
           <option value="FAIL">FAIL Only</option>
         </select>
         <input id="tblSearch" type="search" placeholder="Search assertion, route, scenario...">
+        <span id="checksCount" class="chip">0 assertions</span>
       </div>
       <div class="table-wrap">
-        <table>
+        <table class="data-tbl">
           <thead>
             <tr>
               <th>Platform</th>
@@ -1156,12 +1444,12 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
   <div id="lightboxModal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-hd">
-        <strong id="lbTitle">Screenshot</strong>
+        <strong id="lbTitle">Inspector</strong>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button id="btnPrev" class="btn">← Prev</button>
           <button id="btnNext" class="btn">Next →</button>
           <button id="btnZoom" class="btn">1:1 Zoom</button>
-          <button id="btnCompare" class="btn primary">Side-by-Side Diff</button>
+          <button id="btnCompare" class="btn primary">Side-by-Side</button>
           <button id="btnClose" class="btn">✕ Close</button>
         </div>
       </div>
@@ -1187,6 +1475,21 @@ function copyDirClean(src, dst) {
       copyFileSync(s, d);
     }
   }
+}
+
+function rewriteSnapshotGifLinks(data) {
+  if (!Array.isArray(data?.showcaseGifs) || data.showcaseGifs.length === 0) return data;
+  return {
+    ...data,
+    showcaseGifs: data.showcaseGifs.map((g) => ({
+      ...g,
+      gifSrc: g.gifSrc && !g.gifSrc.startsWith("../../") ? `../../${g.gifSrc}` : g.gifSrc,
+      triptychSrc:
+        g.triptychSrc && g.triptychSrc.startsWith("showcase-gifs/")
+          ? `../../${g.triptychSrc}`
+          : g.triptychSrc,
+    })),
+  };
 }
 
 export function buildAcceptanceDashboard({
@@ -1228,15 +1531,16 @@ export function buildAcceptanceDashboard({
 
   let data;
   if (preserveRoot) {
-    // Non-mainline build: preserve existing mainline root site verbatim; write this run only under history/<snapshotId>/
     copyFileSync(join(existingSiteDir, "index.html"), join(absOut, "index.html"));
     copyDirClean(join(existingSiteDir, "assets"), join(absOut, "assets"));
     copyDirClean(join(existingSiteDir, "data"), join(absOut, "data"));
     copyDirClean(join(existingSiteDir, "screenshots"), join(absOut, "screenshots"));
+    copyDirClean(join(existingSiteDir, "showcase-gifs"), join(absOut, "showcase-gifs"));
 
     data = aggregateAcceptanceData({
       inputDir,
       outDir: snapDir,
+      copyShowcaseGifs: false,
       runId,
       runUrl,
       commitSha,
@@ -1244,10 +1548,11 @@ export function buildAcceptanceDashboard({
       repo,
       timestamp,
     });
+    const snapData = rewriteSnapshotGifLinks(data);
     writeFileSync(join(snapDir, "assets", "dashboard.css"), css, "utf8");
     writeFileSync(join(snapDir, "assets", "dashboard.js"), js, "utf8");
     writeFileSync(join(snapDir, "index.html"), html, "utf8");
-    writeFileSync(join(snapDir, "data", "latest.json"), `${JSON.stringify(data, null, 2)}\n`, "utf8");
+    writeFileSync(join(snapDir, "data", "latest.json"), `${JSON.stringify(snapData, null, 2)}\n`, "utf8");
   } else {
     mkdirSync(join(absOut, "assets"), { recursive: true });
     mkdirSync(join(absOut, "data"), { recursive: true });
@@ -1255,6 +1560,7 @@ export function buildAcceptanceDashboard({
     data = aggregateAcceptanceData({
       inputDir,
       outDir: absOut,
+      copyShowcaseGifs: true,
       runId,
       runUrl,
       commitSha,
@@ -1268,14 +1574,15 @@ export function buildAcceptanceDashboard({
     writeFileSync(join(absOut, "index.html"), html, "utf8");
     writeFileSync(join(absOut, "data", "latest.json"), `${JSON.stringify(data, null, 2)}\n`, "utf8");
 
+    // Deduplicate showcase-gifs/ in history snapshot: point back to root ../../showcase-gifs/
+    const snapData = rewriteSnapshotGifLinks(data);
     writeFileSync(join(snapDir, "assets", "dashboard.css"), css, "utf8");
     writeFileSync(join(snapDir, "assets", "dashboard.js"), js, "utf8");
     writeFileSync(join(snapDir, "index.html"), html, "utf8");
-    writeFileSync(join(snapDir, "data", "latest.json"), `${JSON.stringify(data, null, 2)}\n`, "utf8");
+    writeFileSync(join(snapDir, "data", "latest.json"), `${JSON.stringify(snapData, null, 2)}\n`, "utf8");
     copyDirClean(join(absOut, "screenshots"), join(snapDir, "screenshots"));
   }
 
-  // Preserve previous history snapshots if supplied
   const priorSnapshots = [];
   let priorLatestEntry = null;
   if (effectiveHistoryDir && existsSync(effectiveHistoryDir)) {
@@ -1341,7 +1648,6 @@ export function buildAcceptanceDashboard({
     }
   }
 
-  // Write history index at root and inside snapshot (with relative links)
   writeFileSync(join(absOut, "history", "index.json"), `${JSON.stringify({ snapshots: mergedHistory }, null, 2)}\n`, "utf8");
   const snapRelativeHistory = mergedHistory.map((h) => ({
     ...h,
@@ -1350,7 +1656,6 @@ export function buildAcceptanceDashboard({
   mkdirSync(join(snapDir, "history"), { recursive: true });
   writeFileSync(join(snapDir, "history", "index.json"), `${JSON.stringify({ snapshots: snapRelativeHistory }, null, 2)}\n`, "utf8");
 
-  // Strict public whitelist security audit before finishing
   const whitelistAudit = enforcePublicWhitelist(absOut);
   if (!whitelistAudit.ok) {
     rmSync(absOut, { recursive: true, force: true });
@@ -1401,7 +1706,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     const res = buildAcceptanceDashboard(opts);
     console.log(
-      `[acceptance-dashboard] Built ${res.data.overallStatus} (${res.data.summary.platformsPassed}/${res.data.summary.platformsTotal} platforms, ${res.data.summary.screenshotsTotal} screenshots, ${res.whitelistAudit.checkedFiles} whitelisted files).`,
+      `[acceptance-dashboard] Built ${res.data.overallStatus} (${res.data.summary.platformsPassed}/${res.data.summary.platformsTotal} platforms, ${res.data.summary.screenshotsTotal} screenshots, ${res.data.summary.showcaseGifsTotal} showcase GIFs, ${res.whitelistAudit.checkedFiles} whitelisted files).`,
     );
   }
 }

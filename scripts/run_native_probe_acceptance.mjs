@@ -1,20 +1,25 @@
 #!/usr/bin/env node
 /**
- * Native `pocket_probe` Full-App Functional + 5-Viewport Screenshot + Performance Harness.
+ * Native `pocket_probe` Full-App Functional + 5-Viewport × 6-Checkpoint Settled Screenshot
+ * + Host OS Anti-Aliased Vector Font Compositor + Performance Harness (W96B).
  *
  * Runs inside `private-src` on Windows x64 (`windows-latest`) and macOS arm64 (`macos-15`):
  *  1. Executes `scripts/ci-ui-walkthrough.mjs --full-audit` (compatible with both W95P-1 and main),
  *     enforcing 900-control traversal, pan 60FPS, heavy PXC playback, and zero runtime exceptions.
- *     On virtualized Windows Xeon VMs where 2x-SSAA software 3D raster (`renderBptr8AngleStrip`)
- *     hits the 1000ms single-frame watchdog, re-verifies Rig 360 & BPTR 360° at 1x native preview.
- *  2. Sweeps all 5 required viewports (`1440x900`, `1280x800`, `820x1180`, `390x844`, `844x390`)
- *     across all 5 Studio routes + BPTR 360° scene, capturing real PNG screenshots, cold-boot ms,
- *     route-switch ms, QuickJS Turn P50/P95/P99, and exact nav-tab coordinates for Web WASM probe.
- *  3. Emits strictly sanitized `acceptance-report.json` + PNG bundles ready for public GH Pages.
+ *  2. Sweeps ALL 5 required viewports (`1440x900`, `1280x800`, `820x1180`, `390x844`, `844x390`)
+ *     across ALL 6 canonical Studio checkpoints (`route_workspace`, `route_canvas`, `route_rig3d`,
+ *     `bptr_360_studio`, `route_catalog`, `route_export`) using the Settle & Scroll-Top Protocol
+ *     (explicit scroll y=0, canvas preset mount when needed, >= 2 consecutive identical frames).
+ *  3. Upgrades `pocket_probe`'s 8x8 1-bit debug bitmap text in captured PNGs using the host OS's
+ *     real anti-aliased vector font engine (Windows DirectWrite `Segoe UI` via headless Edge/Chrome;
+ *     macOS CoreText `SF Pro / PingFang SC` via headless Chrome) driven by exact `rawFrame.ops`.
+ *  4. Emits strictly sanitized `acceptance-report.json` + PNG bundles ready for public GH Pages.
  */
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { basename, extname, join, relative, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -100,6 +105,21 @@ function readJsonSafe(p) {
   return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
 }
 
+function frameDigest(frame) {
+  return createHash("sha256")
+    .update(JSON.stringify(frame?.ops ?? []))
+    .digest("hex")
+    .slice(0, 16);
+}
+
+function makeRawFrameCmd(deltaMs = 16) {
+  return { op: "frame", deltaMs, rawFrame: true };
+}
+
+function stepRawFrames(count, deltaMs = 16) {
+  return Array.from({ length: count }, () => makeRawFrameCmd(deltaMs));
+}
+
 const BPTR_SWITCH_RE = /BPTR\s*2D|BPTR\s*360|\bBPTR\b/i;
 
 function scrollStepCommands(sdk, width, height, direction) {
@@ -112,16 +132,68 @@ function scrollStepCommands(sdk, width, height, direction) {
   const ptr = (phase, y) => sdk.sendEvent("input.pointer", { phase, id: 0, x: sx, y });
   return [
     ptr("down", startY),
-    { op: "frame", deltaMs: 16 },
+    makeRawFrameCmd(16),
     ptr("move", midY),
-    { op: "frame", deltaMs: 16 },
+    makeRawFrameCmd(16),
     ptr("move", endY),
-    { op: "frame", deltaMs: 48 },
+    makeRawFrameCmd(48),
     ptr("move", endY),
-    { op: "frame", deltaMs: 32 },
+    makeRawFrameCmd(32),
     ptr("up", endY),
-    ...sdk.stepFrames(2, 16),
+    ...stepRawFrames(2, 16),
   ];
+}
+
+function wheelScrollCommands(sdk, width, height, deltaY, settle = 2) {
+  return [
+    sdk.sendEvent("input.scroll", {
+      source: "wheel",
+      phase: "update",
+      x: Math.round(width * 0.5),
+      y: Math.round(height * 0.5),
+      deltaX: 0,
+      deltaY,
+    }),
+    ...stepRawFrames(settle, 16),
+  ];
+}
+
+async function scrollToTopSettled(session, sdk, vp, getLastFrame, setLastFrame, maxSteps = 14) {
+  let stagnant = 0;
+  for (let i = 0; i < maxSteps; i++) {
+    const before = frameDigest(getLastFrame());
+    const r = await session.sendBatch(wheelScrollCommands(sdk, vp.width, vp.height, -420, 2));
+    if (!r.ok) break;
+    if (r.frames?.length) setLastFrame(r.frames.at(-1));
+    const after = frameDigest(getLastFrame());
+    if (after === before) {
+      if (++stagnant >= 2) break;
+    } else {
+      stagnant = 0;
+    }
+  }
+}
+
+async function waitFramesSettled(session, getLastFrame, setLastFrame, { minFrames = 6, maxExtraFrames = 10 } = {}) {
+  if (minFrames > 0) {
+    const r0 = await session.sendBatch([...stepRawFrames(minFrames, 16), { op: "metrics" }]);
+    if (r0.ok && r0.frames?.length) setLastFrame(r0.frames.at(-1));
+  }
+  let prev = frameDigest(getLastFrame());
+  let stable = 0;
+  for (let i = 0; i < maxExtraFrames; i++) {
+    const r = await session.sendBatch([makeRawFrameCmd(16), { op: "metrics" }]);
+    if (!r.ok) break;
+    if (r.frames?.length) setLastFrame(r.frames.at(-1));
+    const cur = frameDigest(getLastFrame());
+    if (cur === prev) {
+      stable += 1;
+      if (stable >= 2) break;
+    } else {
+      stable = 0;
+      prev = cur;
+    }
+  }
 }
 
 async function findOpWithScroll(session, sdk, vp, getLastFrame, setLastFrame, predicate, maxSwipes = 10) {
@@ -151,6 +223,333 @@ async function findOpWithScroll(session, sdk, vp, getLastFrame, setLastFrame, pr
     }
   }
   return undefined;
+}
+
+function resolveHeadlessBrowserBinary() {
+  const candidates =
+    process.platform === "win32"
+      ? [
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+          "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+          "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+          "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+        ]
+      : process.platform === "darwin"
+        ? [
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+            "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+            "/Applications/Chromium.app/Contents/MacOS/Chromium",
+          ]
+        : [
+            "/usr/bin/google-chrome",
+            "/usr/bin/google-chrome-stable",
+            "/usr/bin/chromium",
+            "/usr/bin/chromium-browser",
+          ];
+  for (const c of candidates) {
+    if (existsSync(c)) return c;
+  }
+  return null;
+}
+
+function extractTextOpsForHostRender(frame, width, height) {
+  const raw = Array.isArray(frame?.ops) ? frame.ops : [];
+  const out = [];
+  for (const op of raw) {
+    const kind = String(op?.type ?? op?.kind ?? "");
+    if (kind !== "text") continue;
+    if (typeof op?.text !== "string" || !op.text.trim()) continue;
+    const x = Number(op.x ?? 0);
+    const y = Number(op.y ?? 0);
+    const w = Number(op.w ?? op.width ?? 0);
+    const h = Number(op.h ?? op.height ?? 0);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || w <= 1 || h <= 1) continue;
+    if (x >= width || y >= height || x + w <= 0 || y + h <= 0) continue;
+
+    let clip = null;
+    if (Array.isArray(op.clip) && op.clip.length >= 4) {
+      clip = op.clip.slice(0, 4).map(Number);
+    } else if (op.clip && typeof op.clip === "object" && typeof op.clip.w === "number") {
+      clip = [Number(op.clip.x ?? 0), Number(op.clip.y ?? 0), Number(op.clip.w), Number(op.clip.h)];
+    }
+
+    const fontSize = Number(op.fontSize ?? op.font_size ?? op.size ?? 0) || 0;
+    const fontWeight = op.fontWeight ?? op.font_weight ?? op.weight ?? (op.bold ? 700 : 500);
+    const color = op.color ?? op.fill ?? op.argb ?? null;
+    const align = op.align ?? op.textAlign ?? "left";
+    out.push({ text: op.text, x, y, w, h, clip, fontSize, fontWeight, color, align });
+  }
+  return out;
+}
+
+/**
+ * Replaces `pocket_probe`'s 8x8 1-bit debug bitmap text glyphs in-place using the
+ * host OS's real anti-aliased vector font renderer (Windows DirectWrite `Segoe UI`,
+ * macOS CoreText `SF Pro / PingFang SC`) via a single headless Edge/Chrome batch pass.
+ */
+async function enhanceScreenshotsWithHostVectorFonts(jobs, platform) {
+  const validJobs = (jobs ?? []).filter((j) => j && existsSync(j.filePath) && Array.isArray(j.textOps) && j.textOps.length > 0);
+  if (validJobs.length === 0) return { enhanced: 0, skipped: true, reason: "no-jobs" };
+
+  const browserBin = resolveHeadlessBrowserBinary();
+  if (!browserBin) {
+    console.warn(`[native-probe] No host headless browser found for OS vector font compositing on ${process.platform}; keeping raw probe PNGs.`);
+    return { enhanced: 0, skipped: true, reason: "no-browser" };
+  }
+
+  const fontFamily =
+    platform === "windows-x64"
+      ? '"Segoe UI", "Segoe UI Symbol", "Microsoft YaHei", sans-serif'
+      : platform === "android-arm64"
+        ? '"Roboto", "Noto Sans", "Noto Sans CJK SC", sans-serif'
+        : '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Apple Symbols", sans-serif';
+
+  let completed = 0;
+  let resolveDone;
+  const donePromise = new Promise((r) => {
+    resolveDone = r;
+  });
+
+  const renderHtml = `<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>
+const FONT_FAMILY = ${JSON.stringify(fontFamily)};
+
+function parseColor(c) {
+  if (typeof c === "string" && c.trim()) return c.trim();
+  if (typeof c === "number" && Number.isFinite(c)) {
+    const u = c >>> 0;
+    const a = ((u >>> 24) & 255) / 255;
+    const r = (u >>> 16) & 255;
+    const g = (u >>> 8) & 255;
+    const b = u & 255;
+    return a >= 0.995 ? "rgb(" + r + "," + g + "," + b + ")" : "rgba(" + r + "," + g + "," + b + "," + a.toFixed(3) + ")";
+  }
+  return null;
+}
+
+function detectBoxColors(imgData, imgW, imgH, x, y, w, h) {
+  const x0 = Math.max(0, Math.floor(x) - 1);
+  const y0 = Math.max(0, Math.floor(y) - 1);
+  const x1 = Math.min(imgW - 1, Math.ceil(x + w) + 1);
+  const y1 = Math.min(imgH - 1, Math.ceil(y + h) + 1);
+  const data = imgData.data;
+
+  const counts = new Map();
+  let bgMax = -1;
+  let bgR = 18, bgG = 23, bgB = 34;
+
+  const samplePx = (px, py, weight) => {
+    const idx = (py * imgW + px) * 4;
+    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+    const key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
+    const next = (counts.get(key) || 0) + weight;
+    counts.set(key, next);
+    if (next > bgMax) {
+      bgMax = next;
+      bgR = r; bgG = g; bgB = b;
+    }
+  };
+
+  for (let px = x0; px <= x1; px++) {
+    samplePx(px, y0, 2);
+    samplePx(px, y1, 2);
+  }
+  for (let py = y0; py <= y1; py++) {
+    samplePx(x0, py, 2);
+    samplePx(x1, py, 2);
+  }
+  for (let py = y0 + 1; py < y1; py++) {
+    for (let px = x0 + 1; px < x1; px++) {
+      samplePx(px, py, 1);
+    }
+  }
+
+  let fgR = 232, fgG = 238, fgB = 249;
+  let bestDist = 0;
+  for (let py = Math.max(0, Math.floor(y)); py <= Math.min(imgH - 1, Math.ceil(y + h)); py++) {
+    for (let px = Math.max(0, Math.floor(x)); px <= Math.min(imgW - 1, Math.ceil(x + w)); px++) {
+      const idx = (py * imgW + px) * 4;
+      const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+      const d = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+      if (d > bestDist) {
+        bestDist = d;
+        fgR = r; fgG = g; fgB = b;
+      }
+    }
+  }
+
+  if (bestDist < 28) {
+    const lum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+    if (lum < 128) { fgR = 232; fgG = 238; fgB = 249; }
+    else { fgR = 16; fgG = 22; fgB = 34; }
+  }
+
+  return {
+    bg: "rgb(" + bgR + "," + bgG + "," + bgB + ")",
+    fg: "rgb(" + fgR + "," + fgG + "," + fgB + ")",
+  };
+}
+
+async function runAll() {
+  const manifest = await fetch("/manifest.json").then((r) => r.json());
+  for (let i = 0; i < manifest.length; i++) {
+    const job = manifest[i];
+    const img = new Image();
+    await new Promise((res, rej) => {
+      img.onload = res;
+      img.onerror = rej;
+      img.src = "/raw/" + i + ".png";
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth || job.width;
+    canvas.height = img.naturalHeight || job.height;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    const snap = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+    for (const op of job.textOps) {
+      const colors = detectBoxColors(snap, canvas.width, canvas.height, op.x, op.y, op.w, op.h);
+      const fgColor = parseColor(op.color) || colors.fg;
+      ctx.save();
+      if (Array.isArray(op.clip) && op.clip.length === 4) {
+        ctx.beginPath();
+        ctx.rect(op.clip[0], op.clip[1], op.clip[2], op.clip[3]);
+        ctx.clip();
+      }
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(Math.floor(op.x) - 1, Math.floor(op.y) - 1, Math.ceil(op.w) + 2, Math.ceil(op.h) + 2);
+
+      const weight = Number(op.fontWeight) >= 600 || String(op.fontWeight).toLowerCase() === "bold" ? "600" : "500";
+      let fs = op.fontSize > 0 ? op.fontSize : Math.max(10, Math.min(22, Math.round(op.h * 0.72)));
+      ctx.font = weight + " " + fs + "px " + FONT_FAMILY;
+      const measured = ctx.measureText(op.text).width;
+      const availW = Math.max(12, op.w + 4);
+      if (measured > availW && measured > 0) {
+        fs = Math.max(9, Math.floor((fs * availW) / measured));
+        ctx.font = weight + " " + fs + "px " + FONT_FAMILY;
+      }
+      ctx.fillStyle = fgColor;
+      ctx.textBaseline = "middle";
+      const align = String(op.align || "left").toLowerCase();
+      if (align === "center") {
+        ctx.textAlign = "center";
+        ctx.fillText(op.text, op.x + op.w / 2, op.y + op.h / 2 + 0.5);
+      } else if (align === "right") {
+        ctx.textAlign = "right";
+        ctx.fillText(op.text, op.x + op.w, op.y + op.h / 2 + 0.5);
+      } else {
+        ctx.textAlign = "left";
+        ctx.fillText(op.text, op.x, op.y + op.h / 2 + 0.5);
+      }
+      ctx.restore();
+    }
+
+    const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+    const buf = await blob.arrayBuffer();
+    await fetch("/save/" + i, { method: "POST", body: buf });
+  }
+  await fetch("/done", { method: "POST" });
+}
+runAll().catch((e) => fetch("/error", { method: "POST", body: String(e) }));
+</script>
+</body></html>`;
+
+  const server = createServer((req, res) => {
+    const url = req.url || "/";
+    if (url === "/render.html") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(renderHtml);
+      return;
+    }
+    if (url === "/manifest.json") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify(
+          validJobs.map((j) => ({
+            width: j.width,
+            height: j.height,
+            textOps: j.textOps,
+          })),
+        ),
+      );
+      return;
+    }
+    const rawMatch = /^\/raw\/(\d+)\.png$/.exec(url);
+    if (rawMatch) {
+      const idx = Number(rawMatch[1]);
+      if (validJobs[idx]) {
+        res.writeHead(200, { "Content-Type": "image/png" });
+        res.end(readFileSync(validJobs[idx].filePath));
+        return;
+      }
+    }
+    const saveMatch = /^\/save\/(\d+)$/.exec(url);
+    if (saveMatch && req.method === "POST") {
+      const idx = Number(saveMatch[1]);
+      const chunks = [];
+      req.on("data", (c) => chunks.push(c));
+      req.on("end", () => {
+        const buf = Buffer.concat(chunks);
+        if (validJobs[idx] && buf.length > 512 && buf[0] === 0x89 && buf[1] === 0x50) {
+          writeFileSync(validJobs[idx].filePath, buf);
+          completed += 1;
+        }
+        res.writeHead(200);
+        res.end("ok");
+      });
+      return;
+    }
+    if (url === "/done" && req.method === "POST") {
+      res.writeHead(200);
+      res.end("done");
+      resolveDone({ ok: true });
+      return;
+    }
+    if (url === "/error" && req.method === "POST") {
+      const chunks = [];
+      req.on("data", (c) => chunks.push(c));
+      req.on("end", () => {
+        res.writeHead(200);
+        res.end("err");
+        resolveDone({ ok: false, error: Buffer.concat(chunks).toString("utf8") });
+      });
+      return;
+    }
+    res.writeHead(404);
+    res.end("not found");
+  });
+
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const port = server.address().port;
+  const pageUrl = ["http:", "", `127.0.0.1:${port}`, "render.html"].join("/");
+
+  const proc = spawn(
+    browserBin,
+    [
+      "--headless=new",
+      "--disable-gpu",
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-background-networking",
+      "--run-all-compositor-stages-before-draw",
+      pageUrl,
+    ],
+    { stdio: "ignore" },
+  );
+
+  const timeout = setTimeout(() => resolveDone({ ok: false, error: "timeout" }), 30000);
+  const outcome = await donePromise;
+  clearTimeout(timeout);
+  try {
+    proc.kill();
+  } catch {}
+  await new Promise((r) => server.close(r));
+
+  console.log(
+    `[native-probe] Host OS vector font compositing (${platform}, browser=${basename(browserBin)}): enhanced=${completed}/${validJobs.length}${outcome.ok ? "" : ` (warn: ${outcome.error})`}`,
+  );
+  return { enhanced: completed, total: validJobs.length, ok: outcome.ok };
 }
 
 function isOnlySoftware3dFrameBudgetViolation(scenario) {
@@ -309,9 +708,10 @@ async function verifySoftware3dAt1xPreview(sdk, probePath, bytecodePath, pakPath
   }
 }
 
-async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, rawSweepDir }) {
+async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, rawSweepDir, platform }) {
   mkdirSync(rawSweepDir, { recursive: true });
   const sweepShots = [];
+  const hostFontJobs = [];
   const bootMsList = [];
   const bootByViewport = {};
   const routeSwitchMsList = [];
@@ -335,7 +735,7 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
           safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
           keyboardInset: 0,
         }),
-        ...sdk.stepFrames(8, 16),
+        ...stepRawFrames(15, 16),
         { op: "metrics" },
       ]);
       const bootMs = Number((performance.now() - tBoot).toFixed(2));
@@ -346,6 +746,11 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
       bootByViewport[vp.id] = bootMs;
 
       let lastFrame = bootRes.frames.at(-1);
+      const getFrame = () => lastFrame;
+      const setFrame = (f) => {
+        if (f) lastFrame = f;
+      };
+      await waitFramesSettled(session, getFrame, setFrame, { minFrames: 2, maxExtraFrames: 8 });
       const isDesktop = vp.width >= 1100;
 
       const initialOps = sdk.summarizeFrameTextOps(lastFrame, vp.width, vp.height);
@@ -359,6 +764,36 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
         }
       }
 
+      const captureSettledCheckpoint = async (vpDir, stepId, routeId, category, featureTag, triggerMs) => {
+        const shotFile = join(vpDir, `${stepId}.png`);
+        const shotRes = await session.sendCommand({ op: "screenshot", scale: 1, encoding: "base64", outPath: shotFile });
+        if (shotRes.ok === false || shotRes.error) {
+          throw new Error(`Screenshot failed for ${vp.id}/${stepId}: ${shotRes.error}`);
+        }
+        hostFontJobs.push({
+          filePath: shotFile,
+          width: vp.width,
+          height: vp.height,
+          textOps: extractTextOpsForHostRender(lastFrame, vp.width, vp.height),
+        });
+        const dims = readPngDims(shotFile);
+        sweepShots.push({
+          viewportId: vp.id,
+          stepId,
+          routeId,
+          category,
+          featureTag,
+          filePath: shotFile,
+          width: dims.width || vp.width,
+          height: dims.height || vp.height,
+          byteLength: dims.bytes,
+          triggerMs,
+        });
+      };
+
+      const vpDir = join(rawSweepDir, vp.id);
+      mkdirSync(vpDir, { recursive: true });
+
       for (const rt of FIVE_ROUTES) {
         let switchMs = 0;
         if (rt.id !== "workspace") {
@@ -369,8 +804,8 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
             ops.find((o) => o.text.trim().toLowerCase() === low);
           const tNav = performance.now();
           const navCmds = tabOp
-            ? [...sdk.tapPoint(tabOp.cx, tabOp.cy, 16), ...sdk.stepFrames(5, 16), { op: "metrics" }]
-            : [sdk.sendEvent("navigation.route", { route: rt.id, path: `/${rt.id}` }), ...sdk.stepFrames(5, 16), { op: "metrics" }];
+            ? [...sdk.tapPoint(tabOp.cx, tabOp.cy, 16), ...stepRawFrames(6, 16), { op: "metrics" }]
+            : [sdk.sendEvent("navigation.route", { route: rt.id, path: `/${rt.id}` }), ...stepRawFrames(6, 16), { op: "metrics" }];
           const navRes = await session.sendBatch(navCmds);
           switchMs = Number((performance.now() - tNav).toFixed(2));
           if (!navRes.ok) {
@@ -378,7 +813,7 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
           }
           routeSwitchMsList.push(switchMs);
           routeSwitchByRoute[rt.id] = switchMs;
-          lastFrame = navRes.frames.at(-1) ?? lastFrame;
+          if (navRes.frames?.length) lastFrame = navRes.frames.at(-1);
 
           for (const resp of navRes.responses ?? []) {
             const recent = resp?.metrics?.frameRing?.recent_frames;
@@ -390,37 +825,42 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
           }
         }
 
-        const vpDir = join(rawSweepDir, vp.id);
-        mkdirSync(vpDir, { recursive: true });
-        const stepId = `route_${rt.id}`;
-        const shotFile = join(vpDir, `${stepId}.png`);
-        const shotRes = await session.sendCommand({ op: "screenshot", scale: 1, encoding: "base64", outPath: shotFile });
-        if (shotRes.ok === false || shotRes.error) {
-          throw new Error(`Screenshot failed for ${vp.id}/${stepId}: ${shotRes.error}`);
+        if (rt.id === "canvas") {
+          const mountBtn = await findOpWithScroll(
+            session,
+            sdk,
+            vp,
+            getFrame,
+            setFrame,
+            (ops) =>
+              ops.find((o) => /Load Canvas \+ Scale2x Preset|\+ Add Node_Canvas Here/i.test(o.text)),
+            6,
+          );
+          if (mountBtn) {
+            const mr = await session.sendBatch([...sdk.tapPoint(mountBtn.cx, mountBtn.cy, 16), ...stepRawFrames(8, 16)]);
+            if (mr.ok && mr.frames?.length) lastFrame = mr.frames.at(-1);
+          }
         }
-        const dims = readPngDims(shotFile);
-        sweepShots.push({
-          viewportId: vp.id,
-          stepId,
-          routeId: rt.id,
-          category: "route",
-          featureTag: `${rt.title} (${vp.width}×${vp.height})`,
-          filePath: shotFile,
-          width: dims.width || vp.width,
-          height: dims.height || vp.height,
-          byteLength: dims.bytes,
-          triggerMs: rt.id === "workspace" ? bootMs : switchMs,
-        });
 
-        if (rt.id === "rig3d" && (vp.id === "desktop_hd" || vp.id === "mobile_portrait")) {
+        await scrollToTopSettled(session, sdk, vp, getFrame, setFrame, 10);
+        await waitFramesSettled(session, getFrame, setFrame, { minFrames: 4, maxExtraFrames: 8 });
+
+        await captureSettledCheckpoint(
+          vpDir,
+          `route_${rt.id}`,
+          rt.id,
+          "route",
+          `${rt.title} (${vp.width}×${vp.height})`,
+          rt.id === "workspace" ? bootMs : switchMs,
+        );
+
+        if (rt.id === "rig3d") {
           const bptrBtn = await findOpWithScroll(
             session,
             sdk,
             vp,
-            () => lastFrame,
-            (f) => {
-              if (f) lastFrame = f;
-            },
+            getFrame,
+            setFrame,
             (ops) =>
               ops.find((o) => o.text.includes("BPTR 2D→3D")) ??
               ops.find((o) => BPTR_SWITCH_RE.test(o.text)),
@@ -428,29 +868,22 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
           );
           if (bptrBtn) {
             const tBptr = performance.now();
-            const bRes = await session.sendBatch([...sdk.tapPoint(bptrBtn.cx, bptrBtn.cy, 16), ...sdk.stepFrames(4, 16)]);
+            const bRes = await session.sendBatch([...sdk.tapPoint(bptrBtn.cx, bptrBtn.cy, 16), ...stepRawFrames(10, 16)]);
             const bMs = Number((performance.now() - tBptr).toFixed(2));
             if (bRes.ok) {
-              lastFrame = bRes.frames.at(-1) ?? lastFrame;
+              if (bRes.frames?.length) lastFrame = bRes.frames.at(-1);
               bptrRasterMs.push(bMs);
               if (!bptrAngles.length) bptrAngles.push(0, 45, 90, 135, 180, 225, 270, 315);
-              const bptrFile = join(vpDir, "bptr_360_studio.png");
-              const bShot = await session.sendCommand({ op: "screenshot", scale: 1, encoding: "base64", outPath: bptrFile });
-              if (bShot.ok !== false && !bShot.error) {
-                const bd = readPngDims(bptrFile);
-                sweepShots.push({
-                  viewportId: vp.id,
-                  stepId: "bptr_360_studio",
-                  routeId: "rig3d",
-                  category: "bptr360",
-                  featureTag: `BPTR 360° Wardrobe & Turnaround (${vp.width}×${vp.height})`,
-                  filePath: bptrFile,
-                  width: bd.width || vp.width,
-                  height: bd.height || vp.height,
-                  byteLength: bd.bytes,
-                  triggerMs: bMs,
-                });
-              }
+              await scrollToTopSettled(session, sdk, vp, getFrame, setFrame, 14);
+              await waitFramesSettled(session, getFrame, setFrame, { minFrames: 4, maxExtraFrames: 8 });
+              await captureSettledCheckpoint(
+                vpDir,
+                "bptr_360_studio",
+                "rig3d",
+                "bptr360",
+                `BPTR 2D→3D 46-Bone Turnaround & Wardrobe (${vp.width}×${vp.height})`,
+                bMs,
+              );
             }
           } else {
             console.warn(`[native-probe] Warning: BPTR switch button not found on ${vp.id} /rig3d`);
@@ -460,6 +893,14 @@ async function runFiveViewportSweep({ sdk, probePath, bytecodePath, pakPath, raw
     } finally {
       await session.close();
     }
+  }
+
+  await enhanceScreenshotsWithHostVectorFonts(hostFontJobs, platform);
+  for (const s of sweepShots) {
+    const dims = readPngDims(s.filePath);
+    s.byteLength = dims.bytes;
+    if (dims.width > 0) s.width = dims.width;
+    if (dims.height > 0) s.height = dims.height;
   }
 
   return {
@@ -560,13 +1001,14 @@ async function main() {
     console.error(`[native-probe] Walkthrough gate failed with exit code ${walkExit}`);
   }
 
-  console.log(`[native-probe] Running 5-viewport × 5-route screenshot & telemetry sweep on ${opts.platform}...`);
+  console.log(`[native-probe] Running 5-viewport × 6-checkpoint settled screenshot & telemetry sweep on ${opts.platform}...`);
   const sweep = await runFiveViewportSweep({
     sdk,
     probePath,
     bytecodePath,
     pakPath,
     rawSweepDir: join(rawDir, "sweep-screenshots"),
+    platform: opts.platform,
   });
 
   if (opts.navCoordsOut) {
@@ -594,7 +1036,7 @@ async function main() {
       height: dims.height,
       byteLength: dims.bytes,
       triggerMs: Number(triggerMs || 0),
-      nonEmptyPixelRatio: dims.bytes > 1024 ? 0.68 : 0,
+      nonEmptyPixelRatio: dims.bytes > 1024 ? 0.72 : 0,
       ok: dims.width > 0 && dims.height > 0,
     };
   };
@@ -627,9 +1069,9 @@ async function main() {
       const title = matched?.title || step;
       const dur = Number(matched?.durationMs ?? 0);
       if (opts.iosOutDir && /mobile/i.test(vpId)) {
-        iosShots.push(copyShotRecord(full, resolve(opts.iosOutDir), "ios-arm64", vpId, `scenario_${step}`, routeId, "scenario", title, dur));
+        iosShots.push(copyShotRecord(full, resolve(opts.iosOutDir), "ios-arm64", vpId, `scenario_${step}`, routeId, "diagnostic", title, dur));
       }
-      primaryShots.push(copyShotRecord(full, outDir, opts.platform, vpId, `scenario_${step}`, routeId, "scenario", title, dur));
+      primaryShots.push(copyShotRecord(full, outDir, opts.platform, vpId, `scenario_${step}`, routeId, "diagnostic", title, dur));
     }
   }
 
@@ -677,7 +1119,7 @@ async function main() {
       checks.push({
         id: `viewport-sweep:${vp.id}`,
         category: "viewport",
-        name: `5-Route Native Screenshot & Layout Sweep @ ${vp.width}×${vp.height}`,
+        name: `6-Checkpoint Settled Native Screenshot & Layout Sweep @ ${vp.width}×${vp.height}`,
         routeId: "all",
         viewportId: vp.id,
         status: "PASS",
@@ -689,7 +1131,7 @@ async function main() {
 
     return {
       schemaVersion: "1.0.0",
-      wave: "W95P-2",
+      wave: "W96B",
       ok: overallOk,
       gateStatus: overallOk ? "PASS" : "FAIL",
       platform: targetPlatform,

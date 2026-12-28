@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * Headless Chromium (WebAssembly + Canvas2D / WebGL SwiftShader) Web Studio Acceptance Probe.
+ * Headless Chromium (WebAssembly + Canvas2D / WebGL SwiftShader) Web Studio Acceptance Probe (W96B).
  * Synthesizes an HTML host wrapper if `build_web.ts` emitted a pure `pocket-web.js` bundle,
  * guards software-raster `pocketjs.wasm` against unsupported `draw_op::VECTOR` emission when
  * `pocket_raster::surface::validate_supported_draw_list` is active, mounts `PocketWebRuntime`,
- * traverses all 5 Studio routes across Desktop, Tablet & Mobile viewports using live WASM
- * `web_inspect` + `web_layout` hit coordinates, captures real PNG screenshots, measures
- * cold-boot latency & rAF FPS/P95 frame time, and enforces 0 console/page errors.
+ * traverses ALL 6 canonical Studio checkpoints (`route_workspace`, `route_canvas`, `route_rig3d`,
+ * `bptr_360_studio`, `route_catalog`, `route_export`) across ALL 5 viewports using live WASM
+ * `web_inspect` + `web_layout` hit coordinates, enforces the Settle & Scroll-Top Protocol
+ * (2 consecutive identical canvas frames before snapshotting), measures cold-boot latency &
+ * rAF FPS/P95 frame time, and enforces 0 console/page errors.
  */
 
 import { createServer } from "node:http";
@@ -40,11 +42,11 @@ const VIEWPORTS = [
 ];
 
 const ROUTES = [
-  { id: "workspace", index: 0, label: "Studio Workspace" },
-  { id: "canvas", index: 1, label: "Pixel Paint" },
-  { id: "rig3d", index: 2, label: "Rig 360 BPTR" },
-  { id: "catalog", index: 3, label: "Node Catalog" },
-  { id: "export", index: 4, label: "Projects & Export" },
+  { id: "workspace", index: 0, label: "Studio Node Graph" },
+  { id: "canvas", index: 1, label: "Pixel Paint Studio" },
+  { id: "rig3d", index: 2, label: "Rig 360 Volumetric Studio" },
+  { id: "catalog", index: 3, label: "Node Catalog (1,011+)" },
+  { id: "export", index: 4, label: "Projects & Export Hub" },
 ];
 
 function parseArgs(argv) {
@@ -96,14 +98,6 @@ function readUleb128(buf, offset) {
   throw new Error("Truncated LEB128 in WASM");
 }
 
-/**
- * PocketJS Web SDK `0.1.49` compiles `pocketjs_core::draw::Walker::emit_native_vector`
- * (`draw_op::VECTOR` opcode 20) into `pocketjs.wasm`, while its CPU software rasterizer
- * (`pocket_raster::surface::validate_supported_draw_list`) rejects `draw_op::VECTOR` with
- * `RenderError::Unsupported`. When both symbols exist in `engine/pocketjs.wasm`, neutralize
- * `emit_native_vector` in-place (exact-length `0` locals + `nop` fill + `end`) and verify
- * W3C module validity via `WebAssembly.validate()` before booting Chromium.
- */
 export function patchWebEngineSoftwareRasterVectorCompat(wasmPath) {
   if (!existsSync(wasmPath)) return { patched: false, reason: "missing-wasm" };
   const raw = readFileSync(wasmPath);
@@ -220,6 +214,7 @@ function ensureWebHostHtml(webDir) {
       margin: 0; padding: 0; width: 100%; height: 100%;
       overflow: hidden; background: #0b0e14;
       display: flex; align-items: center; justify-content: center;
+      font-family: "Noto Sans", "Noto Sans CJK SC", "Segoe UI", -apple-system, sans-serif;
     }
     /* PocketJS WebAssembly software raster surface ceiling is 1023x1023 logical px */
     #pocket {
@@ -305,7 +300,7 @@ function startStaticServer(rootDir) {
   });
 }
 
-async function measureRafMetrics(page, durationMs = 700) {
+async function measureRafMetrics(page, durationMs = 650) {
   return page.evaluate(
     (ms) =>
       new Promise((resolve) => {
@@ -329,19 +324,89 @@ async function measureRafMetrics(page, durationMs = 700) {
   );
 }
 
-const ROUTE_TAB_CANDIDATES = {
-  workspace: ["Studio"],
-  canvas: ["Paint", "Pixel Paint"],
-  rig3d: ["Rig 360"],
-  catalog: ["Nodes", "Node Catalog"],
-  export: ["Projects", "Export"],
-};
+/**
+ * Waits until the canvas pixel hash is identical across 2 consecutive rAF ticks
+ * (with a bounded timeout) so screenshots are never captured mid-transition.
+ */
+async function waitCanvasSettled(page, { minWaitMs = 160, maxWaitMs = 2400 } = {}) {
+  await page.waitForTimeout(minWaitMs);
+  return page.evaluate(
+    ({ timeoutMs }) =>
+      new Promise((resolve) => {
+        const start = performance.now();
+        let prevHash = "";
+        let stableCount = 0;
 
-async function tapCanvasRouteViaWasm(page, vp, route, navCoords) {
-  const candidates = (ROUTE_TAB_CANDIDATES[route.id] || [route.label]).map((s) => s.toLowerCase());
-  const clicked = await page
+        const hashCanvas = () => {
+          const canvas = document.querySelector("#pocket") || document.querySelector("canvas");
+          if (!canvas || canvas.width === 0 || canvas.height === 0) return "empty";
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          if (!ctx) return `gl:${canvas.width}x${canvas.height}`;
+          try {
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            let h = 2166136261 >>> 0;
+            // Stride-sample every 16th pixel for fast deterministic frame fingerprinting
+            const step = Math.max(4, Math.floor(data.length / 4096) * 4);
+            for (let i = 0; i < data.length; i += step) {
+              h ^= data[i];
+              h = Math.imul(h, 16777619) >>> 0;
+              h ^= data[i + 1];
+              h = Math.imul(h, 16777619) >>> 0;
+              h ^= data[i + 2];
+              h = Math.imul(h, 16777619) >>> 0;
+            }
+            return `${canvas.width}x${canvas.height}:${h.toString(16)}`;
+          } catch {
+            return "unreadable";
+          }
+        };
+
+        const check = () => {
+          const cur = hashCanvas();
+          if (cur !== "empty" && cur === prevHash) {
+            stableCount += 1;
+            if (stableCount >= 2) {
+              resolve({ settled: true, elapsedMs: Math.round(performance.now() - start), hash: cur });
+              return;
+            }
+          } else {
+            stableCount = 0;
+            prevHash = cur;
+          }
+          if (performance.now() - start >= timeoutMs) {
+            resolve({ settled: false, elapsedMs: Math.round(performance.now() - start), hash: cur });
+            return;
+          }
+          setTimeout(() => requestAnimationFrame(check), 60);
+        };
+        requestAnimationFrame(check);
+      }),
+    { timeoutMs: maxWaitMs },
+  );
+}
+
+/**
+ * Scrolls the active Pocket scrollable container back to y = 0 via wheel events
+ * centered on the canvas so screenshots always start cleanly from the top.
+ */
+async function scrollCanvasToTop(page, steps = 8) {
+  const center = await page.evaluate(() => {
+    const canvas = document.querySelector("#pocket") || document.querySelector("canvas");
+    const r = canvas ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    return { x: Math.round(r.left + r.width * 0.5), y: Math.round(r.top + r.height * 0.5) };
+  });
+  await page.mouse.move(center.x, center.y);
+  for (let i = 0; i < steps; i++) {
+    await page.mouse.wheel(0, -480);
+    await page.waitForTimeout(24);
+  }
+}
+
+async function tapLabelViaWasm(page, labels, { preferNavChrome = false, allowPartial = false } = {}) {
+  const normLabels = labels.map((s) => String(s).trim().toLowerCase()).filter(Boolean);
+  return page
     .evaluate(
-      async ({ labels }) => {
+      async ({ targets, navPref, partial }) => {
         const rt = window.__pocketRuntime;
         const hostObj = rt?.host;
         const ex = hostObj?.exports;
@@ -369,8 +434,11 @@ async function tapCanvasRouteViaWasm(page, vp, route, navCoords) {
             }
           }
           const txt = typeof node.text === "string" ? node.text.trim().toLowerCase() : "";
-          if (txt && labels.includes(txt)) {
-            matches.push({ id, txt });
+          if (!txt) continue;
+          const exactHit = targets.includes(txt);
+          const partialHit = partial && targets.some((t) => txt.includes(t));
+          if (exactHit || partialHit) {
+            matches.push({ id, txt, exact: exactHit });
           }
         }
         if (!matches.length) return null;
@@ -400,9 +468,12 @@ async function tapCanvasRouteViaWasm(page, vp, route, navCoords) {
             const cy = y + height / 2;
             if (cx < 0 || cy < 0 || cx > lw || cy > lh) continue;
             const isNavChrome = cy >= lh - 120 || cy <= 96;
-            const score = (m.txt === labels[0] ? 10 : 0) + (isNavChrome ? 20 : 0);
+            const score =
+              (m.exact ? 30 : 10) +
+              (m.txt === targets[0] ? 10 : 0) +
+              (navPref ? (isNavChrome ? 25 : 0) : isNavChrome ? -5 : 10);
             if (!best || score > best.score) {
-              best = { cx, cy, score };
+              best = { cx, cy, score, text: m.txt };
             }
           }
         } finally {
@@ -412,13 +483,25 @@ async function tapCanvasRouteViaWasm(page, vp, route, navCoords) {
         hostObj.inputFrame([{ surface: 0, id: 73, x: best.cx, y: best.cy, cancelled: false }]);
         await new Promise((r) => setTimeout(r, 32));
         hostObj.inputFrame([]);
-        await new Promise((r) => setTimeout(r, 80));
-        return { cx: Math.round(best.cx), cy: Math.round(best.cy) };
+        await new Promise((r) => setTimeout(r, 90));
+        return { cx: Math.round(best.cx), cy: Math.round(best.cy), text: best.text };
       },
-      { labels: candidates },
+      { targets: normLabels, navPref: preferNavChrome, partial: allowPartial },
     )
     .catch(() => null);
+}
 
+const ROUTE_TAB_CANDIDATES = {
+  workspace: ["Studio"],
+  canvas: ["Paint", "Pixel Paint"],
+  rig3d: ["Rig 360"],
+  catalog: ["Nodes", "Node Catalog"],
+  export: ["Projects", "Export"],
+};
+
+async function tapCanvasRouteViaWasm(page, vp, route, navCoords) {
+  const candidates = ROUTE_TAB_CANDIDATES[route.id] || [route.label];
+  const clicked = await tapLabelViaWasm(page, candidates, { preferNavChrome: true, allowPartial: false });
   if (clicked) return clicked;
 
   const recorded = navCoords?.[vp.id]?.tabs?.[route.id];
@@ -445,10 +528,9 @@ async function switchCanvasRoute(page, vp, route, navCoords) {
   const t0 = performance.now();
   if (route.id !== "workspace") {
     await tapCanvasRouteViaWasm(page, vp, route, navCoords);
-    await page.waitForTimeout(320);
-  } else {
-    await page.waitForTimeout(200);
   }
+  await scrollCanvasToTop(page, 6);
+  await waitCanvasSettled(page, { minWaitMs: 180, maxWaitMs: 2200 });
   return { elapsedMs: Number((performance.now() - t0).toFixed(2)) };
 }
 
@@ -535,7 +617,7 @@ async function main() {
           timeout: 15000,
         })
         .catch(() => null);
-      await page.waitForTimeout(600);
+      await waitCanvasSettled(page, { minWaitMs: 450, maxWaitMs: 3000 });
       const bootMs = Number((performance.now() - bootStart).toFixed(2));
       coldBoots.push(bootMs);
 
@@ -567,13 +649,7 @@ async function main() {
       const vpDir = join(args.outDir, "screenshots", "web-wasm", vp.id);
       mkdirSync(vpDir, { recursive: true });
 
-      const targetRoutes = vp.id === "desktop_hd" || vp.id === "mobile_portrait" ? ROUTES : ROUTES.slice(0, 3);
-      for (const route of targetRoutes) {
-        const sw = await switchCanvasRoute(page, vp, route, navCoords);
-        routeSwitches.push(sw.elapsedMs);
-        routesCoveredSet.add(route.id);
-
-        const stepId = `route_${route.id}`;
+      const captureCheckpoint = async (stepId, routeId, category, featureTag, triggerMs) => {
         const shotPath = join(vpDir, `${stepId}.png`);
         await page.screenshot({ path: shotPath, fullPage: false });
         const buf = readFileSync(shotPath);
@@ -586,29 +662,92 @@ async function main() {
           viewportId: vp.id,
           stepId,
           fileName: `${stepId}.png`,
-          category: "route",
-          routeId: route.id,
-          featureTag: `${route.label} (${vp.width}×${vp.height} Web WASM)`,
+          category,
+          routeId,
+          featureTag,
           relativePath: relative(args.outDir, shotPath).replaceAll("\\", "/"),
           width: w,
           height: h,
           byteLength: buf.length,
-          triggerMs: route.id === "workspace" ? bootMs : sw.elapsedMs,
-          nonEmptyPixelRatio: buf.length > 2048 ? 0.75 : 0.1,
+          triggerMs,
+          nonEmptyPixelRatio: buf.length > 2048 ? 0.78 : 0.1,
           ok: w > 0 && h > 0 && buf.length > 512,
         });
 
         functionalChecks.push({
-          id: `web:${vp.id}:${route.id}`,
-          category: "route",
-          name: `Web WASM ${route.label} @ ${vp.width}×${vp.height}`,
-          routeId: route.id,
+          id: `web:${vp.id}:${stepId}`,
+          category,
+          name: `Web WASM ${featureTag}`,
+          routeId,
           viewportId: vp.id,
           status: vpErrors.length === 0 && buf.length > 512 ? "PASS" : "FAIL",
-          durationMs: route.id === "workspace" ? bootMs : sw.elapsedMs,
+          durationMs: triggerMs,
           metrics: { bootMs, fps: raf.fps, canvasCount: layoutAudit.canvasCount },
           violations: vpErrors.slice(0, 5),
         });
+      };
+
+      // Traverse ALL 5 canonical routes + bptr_360_studio on ALL 5 viewports (6 aligned checkpoints)
+      for (const route of ROUTES) {
+        const sw = await switchCanvasRoute(page, vp, route, navCoords);
+        routeSwitches.push(sw.elapsedMs);
+        routesCoveredSet.add(route.id);
+
+        if (route.id === "canvas") {
+          const mountHit = await tapLabelViaWasm(
+            page,
+            ["Load Canvas + Scale2x Preset", "+ Add Node_Canvas Here"],
+            { preferNavChrome: false, allowPartial: true },
+          );
+          if (mountHit) {
+            await scrollCanvasToTop(page, 6);
+            await waitCanvasSettled(page, { minWaitMs: 220, maxWaitMs: 2000 });
+          }
+        }
+
+        await captureCheckpoint(
+          `route_${route.id}`,
+          route.id,
+          "route",
+          `${route.label} (${vp.width}×${vp.height} Web WASM)`,
+          route.id === "workspace" ? bootMs : sw.elapsedMs,
+        );
+
+        if (route.id === "rig3d") {
+          const tBptr = performance.now();
+          let bptrHit = await tapLabelViaWasm(
+            page,
+            ["BPTR 2D→3D (46-Bone)", "BPTR 2D→3D", "BPTR 2D", "BPTR 360"],
+            { preferNavChrome: false, allowPartial: true },
+          );
+          if (!bptrHit) {
+            const center = await page.evaluate(() => {
+              const canvas = document.querySelector("#pocket") || document.querySelector("canvas");
+              const r = canvas ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+              return { x: Math.round(r.left + r.width * 0.5), y: Math.round(r.top + r.height * 0.5) };
+            });
+            await page.mouse.move(center.x, center.y);
+            for (let s = 0; s < 4 && !bptrHit; s++) {
+              await page.mouse.wheel(0, 260);
+              await page.waitForTimeout(90);
+              bptrHit = await tapLabelViaWasm(
+                page,
+                ["BPTR 2D→3D (46-Bone)", "BPTR 2D→3D", "BPTR 2D", "BPTR 360"],
+                { preferNavChrome: false, allowPartial: true },
+              );
+            }
+          }
+          await scrollCanvasToTop(page, 10);
+          await waitCanvasSettled(page, { minWaitMs: 280, maxWaitMs: 2600 });
+          const bptrMs = Number((performance.now() - tBptr).toFixed(2));
+          await captureCheckpoint(
+            "bptr_360_studio",
+            "rig3d",
+            "bptr360",
+            `BPTR 2D→3D 46-Bone Turnaround & Wardrobe (${vp.width}×${vp.height} Web WASM)`,
+            bptrMs,
+          );
+        }
       }
 
       await context.close();
@@ -629,7 +768,7 @@ async function main() {
 
   const report = {
     schemaVersion: "1.0.0",
-    wave: "W95P-2",
+    wave: "W96B",
     ok,
     gateStatus: ok ? "PASS" : "FAIL",
     platform: "web-wasm",

@@ -17,6 +17,11 @@ on:
         required: false
         default: ''
         type: string
+      promote_latest:
+        description: Promote workflow_dispatch run to root latest dashboard (even for feature branches)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -404,7 +409,7 @@ jobs:
     name: "3/6 Linux x64 · 163-Project Pixel Conformance & Visual Regression"
     needs: probe-windows-x64
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Checkout Public CI Repo
         uses: actions/checkout@v4
@@ -441,9 +446,9 @@ jobs:
 
           node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs --json-out build/showcase-oracle-a-report.json
           node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_visual_regression.mjs \
+            --all \
             --report build/showcase-oracle-a-report.json \
-            --out-dir build/visual-regression \
-            --max-images 24
+            --out-dir build/visual-regression
 
           if [[ -f "fixtures/showcase-new50.pack" ]]; then
             node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs \
@@ -456,6 +461,26 @@ jobs:
               --ref-pack build/__empty_ref.pack \
               --report build/showcase-new50-oracle-a-report.json \
               --out-dir build/visual-regression-new50
+          fi
+
+          if [[ -f "tests/generate_showcase_gifs.mjs" ]]; then
+            node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_showcase_gifs.mjs \
+              --pack fixtures/showcase-113.pack \
+              --ref-pack fixtures/showcase-ref-frame01.pack \
+              --report build/showcase-oracle-a-report.json \
+              --vrs-summary build/visual-regression/visual-regression-summary.json \
+              --tag classic \
+              --out-dir build/showcase-gifs/classic \
+              --max-frames 36
+            if [[ -f "fixtures/showcase-new50.pack" ]]; then
+              node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_showcase_gifs.mjs \
+                --pack fixtures/showcase-new50.pack \
+                --report build/showcase-new50-oracle-a-report.json \
+                --vrs-summary build/visual-regression-new50/visual-regression-summary.json \
+                --tag new50 \
+                --out-dir build/showcase-gifs/new50 \
+                --max-frames 36
+            fi
           fi
 
           DURATION_SEC=$(( $(date +%s) - T_START ))
@@ -512,6 +537,40 @@ jobs:
           };
           addTriptychs("build/visual-regression", "classic", 10);
           addTriptychs("build/visual-regression-new50", "new50", 6);
+
+          // Bundle all 163 Showcase Animated GIFs + Triptych Diffs
+          const showcaseGifs = [];
+          const gifsOutRoot = join(outDir, "showcase-gifs");
+          const ingestGifPack = (tag, gifDir, vrsDir) => {
+            const idx = readJson(join(gifDir, "showcase-gifs-index.json"));
+            if (!idx || !Array.isArray(idx.items)) return;
+            const dstTagDir = join(gifsOutRoot, tag);
+            const dstTripDir = join(dstTagDir, "triptychs");
+            mkdirSync(dstTripDir, { recursive: true });
+            for (const item of idx.items) {
+              const srcGif = join(gifDir, item.gifRelPath);
+              if (!existsSync(srcGif)) continue;
+              const gifFile = basename(srcGif);
+              const dstGif = join(dstTagDir, gifFile);
+              copyFileSync(srcGif, dstGif);
+              let triptychRelPath = null;
+              if (item.triptychRelPath) {
+                const srcTrip = join(vrsDir, item.triptychRelPath);
+                if (existsSync(srcTrip)) {
+                  const tripFile = basename(srcTrip);
+                  copyFileSync(srcTrip, join(dstTripDir, tripFile));
+                  triptychRelPath = `showcase-gifs/${tag}/triptychs/${tripFile}`;
+                }
+              }
+              showcaseGifs.push({
+                ...item,
+                gifRelPath: `showcase-gifs/${tag}/${gifFile}`,
+                triptychRelPath,
+              });
+            }
+          };
+          ingestGifPack("classic", "build/showcase-gifs/classic", "build/visual-regression");
+          ingestGifPack("new50", "build/showcase-gifs/new50", "build/visual-regression-new50");
 
           const classicCombinedExact = Number(cOracle.combined?.exactCount ?? 0);
           const classicDetExact = Number(cOracle.acceptanceGate?.deterministic?.exactPassCount ?? 0);
@@ -615,6 +674,7 @@ jobs:
               };
             })(),
             conformance,
+            showcaseGifs,
             platformMeta: { durationSec: Number(process.env.DURATION_SEC), bundleBytes: 0, runner: "ubuntu-24.04" },
             screenshots: shots,
             functionalChecks: checks,
@@ -663,13 +723,16 @@ jobs:
           name: guest-web-dist
           path: ${{ runner.temp }}/guest-web-dist
 
-      - name: Install Playwright Chromium & Run Web WASM Probe
+      - name: Install System Anti-Aliased Fonts & Playwright Chromium & Run Web WASM Probe
         env:
           SOURCE_SHA: ${{ needs.probe-windows-x64.outputs.source_sha }}
           SDK_VERSION: ${{ needs.probe-windows-x64.outputs.sdk_version }}
           BC_ABI: ${{ needs.probe-windows-x64.outputs.bytecode_abi }}
         run: |
           set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk fonts-noto-mono fonts-symbola
+          fc-cache -f >/dev/null 2>&1 || true
           mkdir -p "$RUNNER_TEMP/web-dist" "$RUNNER_TEMP/pw-runner" "$RUNNER_TEMP/acceptance-web-wasm"
           tar -xzf "$RUNNER_TEMP/guest-web-dist/PixelComposerPocket-web.tar.gz" -C "$RUNNER_TEMP/web-dist"
           WEB_BYTES="$(stat -c %s "$RUNNER_TEMP/guest-web-dist/PixelComposerPocket-web.tar.gz")"
@@ -1036,7 +1099,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || '' }}
-          PROMOTE_LATEST: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && (inputs.branch == '' || inputs.branch == 'main'))) && 'true' || 'false' }}
+          PROMOTE_LATEST: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && (inputs.promote_latest == true || inputs.branch == '' || inputs.branch == 'main'))) && 'true' || 'false' }}
         run: |
           set -euo pipefail
           HIST_ARG=()
