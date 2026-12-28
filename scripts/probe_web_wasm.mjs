@@ -450,14 +450,24 @@ async function tapLabelViaWasm(page, labels, { preferNavChrome = false, allowPar
           const lw = Number(hostObj.logicalWidth || 1023);
           const lh = Number(hostObj.logicalHeight || 800);
           for (const m of matches) {
-            if (ex.web_layout(h, m.id, ptr) !== 1) continue;
-            const rect = Array.from(new Float32Array(ex.memory.buffer, ptr, 4));
+            let boxId = m.id;
+            let rect = null;
+            while (boxId !== undefined) {
+              if (ex.web_layout(h, boxId, ptr) === 1) {
+                const cand = Array.from(new Float32Array(ex.memory.buffer, ptr, 4));
+                if (cand[2] > 2 && cand[3] > 2) {
+                  rect = cand;
+                  break;
+                }
+              }
+              boxId = parents.get(boxId);
+            }
+            if (!rect || boxId === undefined) continue;
             let x = rect[0];
             let y = rect[1];
             const w = rect[2];
             const height = rect[3];
-            if (!(w > 2 && height > 2)) continue;
-            for (let anc = parents.get(m.id); anc !== undefined; anc = parents.get(anc)) {
+            for (let anc = parents.get(boxId); anc !== undefined; anc = parents.get(anc)) {
               if (ex.web_layout(h, anc, ptr) === 1) {
                 const pr = new Float32Array(ex.memory.buffer, ptr, 2);
                 x += pr[0];
