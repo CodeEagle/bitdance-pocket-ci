@@ -475,6 +475,7 @@ jobs:
             if [[ -f "fixtures/showcase-new50.pack" ]]; then
               node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_showcase_gifs.mjs \
                 --pack fixtures/showcase-new50.pack \
+                --ref-pack build/__empty_ref.pack \
                 --report build/showcase-new50-oracle-a-report.json \
                 --vrs-summary build/visual-regression-new50/visual-regression-summary.json \
                 --tag new50 \
@@ -1099,7 +1100,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || '' }}
-          PROMOTE_LATEST: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && (inputs.promote_latest == true || inputs.branch == '' || inputs.branch == 'main'))) && 'true' || 'false' }}
+          PROMOTE_LATEST: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && (inputs.promote_latest == true || inputs.promote_latest == 'true' || inputs.branch == '' || inputs.branch == 'main'))) && 'true' || 'false' }}
         run: |
           set -euo pipefail
           HIST_ARG=()

@@ -1098,6 +1098,11 @@ function buildDashboardJs() {
         '<span class="chip">' + Math.round((item.byteLength || 0) / 1024) + " KB</span>" +
         "</div>";
 
+      const tripFallbackStyle =
+        state.lbZoom > 0
+          ? ' style="width:' + Math.round((item.renderedWidth || item.width || 128) * 3 * state.lbZoom) + 'px;max-width:none;max-height:none"'
+          : "";
+
       if (state.lbCompare && item.triptychSrc) {
         body.innerHTML =
           '<div class="compare-grid">' +
@@ -1106,8 +1111,22 @@ function buildDashboardJs() {
           '<img class="showcase-gif" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="GIF"></div>' +
           '<div class="stage' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
           '<div class="chip">Expected | Actual | 4x Diff Heatmap</div>' +
-          '<img class="showcase-gif" src="./' + esc(item.triptychSrc) + '" alt="Triptych"></div>' +
+          '<img id="lbTriptychImg" class="showcase-gif" src="./' + esc(item.triptychSrc) + '"' + tripFallbackStyle + ' alt="Triptych"></div>' +
           "</div>" + metaChips;
+        if (state.lbZoom > 0) {
+          const tripImg = $("lbTriptychImg");
+          if (tripImg) {
+            const applyTripZoom = () => {
+              if (tripImg.naturalWidth > 0) {
+                tripImg.style.width = Math.round(tripImg.naturalWidth * state.lbZoom) + "px";
+                tripImg.style.maxWidth = "none";
+                tripImg.style.maxHeight = "none";
+              }
+            };
+            if (tripImg.complete && tripImg.naturalWidth > 0) applyTripZoom();
+            else tripImg.addEventListener("load", applyTripZoom, { once: true });
+          }
+        }
       } else {
         body.innerHTML =
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
@@ -1463,15 +1482,17 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
 `;
 }
 
-function copyDirClean(src, dst) {
+function copyDirClean(src, dst, skipDirNames = null) {
   if (!existsSync(src)) return;
   mkdirSync(dst, { recursive: true });
   for (const entry of readdirSync(src, { withFileTypes: true })) {
     if (entry.isSymbolicLink()) continue;
     const s = join(src, entry.name);
     const d = join(dst, entry.name);
-    if (entry.isDirectory()) copyDirClean(s, d);
-    else if (PUBLIC_ALLOWED_EXTENSIONS.has(extname(entry.name).toLowerCase())) {
+    if (entry.isDirectory()) {
+      if (skipDirNames && skipDirNames.has(entry.name)) continue;
+      copyDirClean(s, d, skipDirNames);
+    } else if (PUBLIC_ALLOWED_EXTENSIONS.has(extname(entry.name).toLowerCase())) {
       copyFileSync(s, d);
     }
   }
@@ -1572,6 +1593,16 @@ export function buildAcceptanceDashboard({
       timestamp,
     });
 
+    // Preserve existing root showcase-gifs/ when a promoted build (e.g. pre-merge main) emits none,
+    // so archived snapshots referencing ../../showcase-gifs/ never 404.
+    if (
+      !existsSync(join(absOut, "showcase-gifs")) &&
+      existingSiteDir &&
+      existsSync(join(existingSiteDir, "showcase-gifs"))
+    ) {
+      copyDirClean(join(existingSiteDir, "showcase-gifs"), join(absOut, "showcase-gifs"));
+    }
+
     writeFileSync(join(absOut, "assets", "dashboard.css"), css, "utf8");
     writeFileSync(join(absOut, "assets", "dashboard.js"), js, "utf8");
     writeFileSync(join(absOut, "index.html"), html, "utf8");
@@ -1641,12 +1672,23 @@ export function buildAcceptanceDashboard({
     ...priorSnapshots.filter((s) => s.id !== snapshotId && s.id !== "latest"),
   ].slice(0, maxHistorySnapshots + 1);
 
+  const rootHasFinalShowcaseGifs = existsSync(join(absOut, "showcase-gifs"));
+  const skipOldGifDirs = rootHasFinalShowcaseGifs ? new Set(["showcase-gifs"]) : null;
   for (const old of mergedHistory) {
     if (old.id === "latest" || old.id === snapshotId) continue;
     if (effectiveHistoryDir) {
       const srcSnap = join(effectiveHistoryDir, old.id);
+      const dstSnap = join(absOut, "history", old.id);
       if (existsSync(srcSnap)) {
-        copyDirClean(srcSnap, join(absOut, "history", old.id));
+        copyDirClean(srcSnap, dstSnap, skipOldGifDirs);
+        if (rootHasFinalShowcaseGifs) {
+          const oldDataPath = join(dstSnap, "data", "latest.json");
+          const oldData = readJsonIfExists(oldDataPath);
+          if (oldData && Array.isArray(oldData.showcaseGifs) && oldData.showcaseGifs.length > 0) {
+            const rewritten = rewriteSnapshotGifLinks(oldData);
+            writeFileSync(oldDataPath, `${JSON.stringify(rewritten, null, 2)}\n`, "utf8");
+          }
+        }
       }
     }
   }
