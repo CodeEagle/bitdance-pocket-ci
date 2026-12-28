@@ -1,0 +1,22 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_w73b_rig3d_character_roster.mjs
+=== Running Wave 73B Rig3D Character Roster Tests ===
+  ✓ 1. RIG3D_CHARACTER_ROSTER & getRosterCharacterMeta contract
+  ✓ 2. buildRosterCharacterRig3D returns 11B/15B/20B rigs & propagates headPreset + shading
+  ✗ 3. Line budgets comply with Wave 73B ceilings (120 / 105 / 615)
+ AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(lineCount(readRel("src/ui/rig3d-studio-view.tsx")) <= 615)
+
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w73b_rig3d_character_roster.mjs:100:10
+    at test (file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w73b_rig3d_character_roster.mjs:29:5)
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w73b_rig3d_character_roster.mjs:97:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
