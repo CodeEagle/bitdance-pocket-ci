@@ -332,7 +332,7 @@ jobs:
           flutter config --no-enable-swift-package-manager
           node -e 'const fs=require("node:fs"),p="flutter/pubspec.yaml";fs.writeFileSync(p,fs.readFileSync(p,"utf8").replace(/enable-swift-package-manager:\s*(?:true|false)/,"enable-swift-package-manager: false"));'
           rm -f flutter/pubspec.lock
-          (cd flutter && flutter pub get && flutter analyze --no-fatal-infos && flutter build macos --release --build-name=1.22.0 --build-number=40)
+          (cd flutter && flutter pub get && flutter analyze --no-fatal-infos && flutter build macos --release --build-name=1.23.0 --build-number=230)
 
           MACOS_APP="$(find flutter/build/macos/Build/Products/Release -maxdepth 1 -name '*.app' | head -n 1)"
           MACOS_STEM="$(basename "$MACOS_APP" .app)"
@@ -348,7 +348,7 @@ jobs:
           flutter config --enable-swift-package-manager
           node -e 'const fs=require("node:fs"),p="flutter/pubspec.yaml";fs.writeFileSync(p,fs.readFileSync(p,"utf8").replace(/enable-swift-package-manager:\s*(?:true|false)/,"enable-swift-package-manager: true"));'
           rm -f flutter/pubspec.lock
-          (cd flutter && flutter pub get && flutter build ios --release --no-codesign --tree-shake-icons --build-name=1.22.0 --build-number=40)
+          (cd flutter && flutter pub get && flutter build ios --release --no-codesign --tree-shake-icons --build-name=1.23.0 --build-number=230)
 
           IOS_APP="flutter/build/ios/iphoneos/Runner.app"
           IOS_BYTES="$(du -sk "$IOS_APP" | awk '{print $1 * 1024}')"
@@ -918,7 +918,7 @@ jobs:
           APK_BUILT="false"
           for attempt in 1 2 3; do
             echo "Android APK build attempt ${attempt}..."
-            if flutter pub get && mkdir -p "$RUNNER_TEMP/android-symbols" && flutter build apk --release --split-per-abi --target-platform android-arm64 --tree-shake-icons --build-name=1.22.0 --build-number=40 --split-debug-info="$RUNNER_TEMP/android-symbols"; then
+            if flutter pub get && mkdir -p "$RUNNER_TEMP/android-symbols" && flutter build apk --release --split-per-abi --target-platform android-arm64 --tree-shake-icons --build-name=1.23.0 --build-number=230 --split-debug-info="$RUNNER_TEMP/android-symbols"; then
               APK_BUILT="true"
               break
             fi

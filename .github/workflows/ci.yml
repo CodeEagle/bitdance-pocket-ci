@@ -790,9 +790,9 @@ jobs:
             (
               cd flutter
               if [[ "$(uname -m)" == "arm64" ]]; then
-                flutter build macos --release --build-name=1.22.0 --build-number=40
+                flutter build macos --release --build-name=1.23.0 --build-number=230
               else
-                flutter build macos --config-only --release --build-name=1.22.0 --build-number=40
+                flutter build macos --config-only --release --build-name=1.23.0 --build-number=230
                 (cd macos && pod install)
                 xcodebuild \
                   -workspace macos/Runner.xcworkspace \
@@ -927,7 +927,7 @@ jobs:
                   --app "$staged_app" \
                   --zip-out "$DIST_OUT/PixelComposerPocket-macos-arm64.zip" \
                   --dmg-out "$DIST_OUT/PixelComposerPocket-macos-arm64.dmg" \
-                  --version "1.22.0"
+                  --version "1.23.0"
               )
               echo "macos_notarized=true" >> "$GITHUB_OUTPUT"
               printf 'true' > "$RUNNER_TEMP/macos_notarized.txt"
@@ -1030,7 +1030,7 @@ jobs:
           '
           rm -f flutter/pubspec.lock
           run_gate "flutter:pub-get-ios" bash -lc "cd flutter && flutter pub get"
-          run_gate "flutter:build-ios" bash -lc "cd flutter && flutter build ios --release --no-codesign --tree-shake-icons --build-name=1.22.0 --build-number=40"
+          run_gate "flutter:build-ios" bash -lc "cd flutter && flutter build ios --release --no-codesign --tree-shake-icons --build-name=1.23.0 --build-number=230"
 
           package_ios_bundle() {
             local ios_app="flutter/build/ios/iphoneos/Runner.app"
@@ -1371,8 +1371,8 @@ jobs:
               --split-per-abi \
               --target-platform android-arm64 \
               --tree-shake-icons \
-              --build-name=1.22.0 \
-              --build-number=40 \
+              --build-name=1.23.0 \
+              --build-number=230 \
               --split-debug-info="$RUNNER_TEMP/android-symbols"
           }
           retry_apk_with_backoff() {
@@ -1478,14 +1478,14 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          TAG="v1.22.0-latest"
+          TAG="v1.23.0-latest"
           if [[ "${MACOS_NOTARIZED}" == "true" ]]; then
             MACOS_SIGN_STATUS="Developer ID Signed & Apple Notarized (Gatekeeper Verified)"
           else
             MACOS_SIGN_STATUS="Ad-hoc signed (Developer ID secrets pending)"
           fi
           cat > release-notes.md <<EOF_NOTES
-          ## Pixel Composer Pocket — Native Desktop & Mobile Clients (\`v1.22.0.40\`)
+          ## Pixel Composer Pocket — Native Desktop & Mobile Clients (\`v1.23.0.230\`)
 
           Standalone cross-platform native clients built from \`CodeEagle/bitdance-pocket@${SOURCE_SHA:0:12}\` on \`PocketFlutter/pocket-open-sdk\` (\`sdk-v${SDK_VER}\`, ABI \`${ABI}\`).
 
@@ -1505,14 +1505,14 @@ jobs:
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --clobber --repo "$REPO"
             gh release edit "$TAG" \
-              --title "Pixel Composer Pocket v1.22.0.40 — Native Clients (macOS · Android · iOS · Web)" \
+              --title "Pixel Composer Pocket v1.23.0.230 — Native Clients (macOS · Android · iOS · Web)" \
               --notes-file release-notes.md \
               --latest \
               --repo "$REPO"
           else
             gh release create "$TAG" release-assets/* \
               --target "$SOURCE_SHA" \
-              --title "Pixel Composer Pocket v1.22.0.40 — Native Clients (macOS · Android · iOS · Web)" \
+              --title "Pixel Composer Pocket v1.23.0.230 — Native Clients (macOS · Android · iOS · Web)" \
               --notes-file release-notes.md \
               --latest \
               --repo "$REPO"
@@ -1553,8 +1553,8 @@ jobs:
           report["run_url"] = os.environ.get("RUN_URL", report.get("run_url", ""))
           report["source_sha"] = os.environ.get("SOURCE_SHA", report.get("source_sha", ""))
           report["release_repo"] = "CodeEagle/bitdance-pocket"
-          report["release_tag"] = "v1.22.0-latest"
-          report["release_version"] = "1.22.0.40"
+          report["release_tag"] = "v1.23.0-latest"
+          report["release_version"] = "1.23.0.230"
           report["release_assets"] = assets
           with open("latest.json", "w", encoding="utf-8") as f:
               json.dump(report, f, indent=2)
@@ -1569,8 +1569,8 @@ jobs:
               "stage": report["stage"],
               "all_4_jobs_green": True,
               "release_repo": "CodeEagle/bitdance-pocket",
-              "release_tag": "v1.22.0-latest",
-              "release_version": "1.22.0.40",
+              "release_tag": "v1.23.0-latest",
+              "release_version": "1.23.0.230",
               "release_assets": assets,
           }))
           with open("history.jsonl", "w", encoding="utf-8") as f:
@@ -1579,5 +1579,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add latest.json history.jsonl
-          git commit -m "ci: publish-native-release verified v1.22.0.40 for run ${RUN_ID}" >/dev/null 2>&1 || true
+          git commit -m "ci: publish-native-release verified v1.23.0.230 for run ${RUN_ID}" >/dev/null 2>&1 || true
           git push origin "HEAD:refs/heads/ci-status" --force >/dev/null 2>&1 || true

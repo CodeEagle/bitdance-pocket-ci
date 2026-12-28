@@ -13,7 +13,7 @@ on:
       build_number:
         description: 'CFBundleVersion / Android versionCode integer'
         required: false
-        default: '53'
+        default: '230'
       preflight_only:
         description: 'Force unsigned preflight + zero-secret TestFlight self-test mode'
         type: boolean
@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           SRC_REF="${{ inputs.source_ref || 'main' }}"
           BUILD_NUM="${{ inputs.build_number || github.run_number }}"
-          APP_VER="1.22.0"
+          APP_VER="1.23.0"
           if [[ "${GITHUB_REF_NAME}" == v*-store ]]; then
             APP_VER="${GITHUB_REF_NAME#v}"
             APP_VER="${APP_VER%-store}"
