@@ -713,6 +713,101 @@ async function main() {
           route.id === "workspace" ? bootMs : sw.elapsedMs,
         );
 
+        if (route.id === "workspace") {
+          const tPlay0 = performance.now();
+          const playViolations = [];
+          const errCountBefore = vpErrors.length;
+          const playHit = await tapLabelViaWasm(page, ["▶ Play", "Play"], { preferNavChrome: false, allowPartial: true });
+          if (!playHit) {
+            playViolations.push("PLAY_BUTTON_NOT_FOUND");
+          }
+          const playRaf = await page.evaluate(
+            () =>
+              new Promise((resolve) => {
+                const deltas = [];
+                let last = performance.now();
+                function step(now) {
+                  deltas.push(now - last);
+                  last = now;
+                  if (deltas.length >= 32) {
+                    const avgDelta = deltas.reduce((a, b) => a + b, 0) / deltas.length;
+                    resolve({
+                      frames: deltas.length,
+                      fps: Number(Math.min(60, Math.max(1, 1000 / Math.max(1, avgDelta))).toFixed(2)),
+                      maxDeltaMs: Number(Math.max(...deltas).toFixed(2)),
+                    });
+                  } else {
+                    requestAnimationFrame(step);
+                  }
+                }
+                requestAnimationFrame(step);
+              }),
+          );
+          const inspectState = await page.evaluate(() => {
+            const bodyText = (document.body?.innerText || "").toLowerCase();
+            let runtimeUnavailable = bodyText.includes("pocketjs runtime unavailable");
+            let autoPaused = bodyText.includes("playback auto-paused");
+            const rt = window.__pocketRuntime;
+            const hostObj = rt?.host;
+            const ex = hostObj?.exports;
+            const h = hostObj?.host;
+            if (hostObj && ex && h && typeof ex.web_inspect === "function") {
+              const decoder = new TextDecoder();
+              const queue = [0, 1];
+              const seen = new Set();
+              while (queue.length && seen.size < 8192) {
+                const id = queue.shift();
+                if (seen.has(id)) continue;
+                seen.add(id);
+                if (ex.web_inspect(h, id) !== 0) continue;
+                const bytes = new Uint8Array(ex.memory.buffer, ex.web_result_ptr(h), ex.web_result_len(h));
+                const node = JSON.parse(decoder.decode(bytes));
+                if (!node) continue;
+                if (Array.isArray(node.children)) {
+                  for (const c of node.children) queue.push(c);
+                }
+                if (typeof node.text === "string") {
+                  const low = node.text.toLowerCase();
+                  if (low.includes("pocketjs runtime unavailable")) runtimeUnavailable = true;
+                  if (low.includes("playback auto-paused")) autoPaused = true;
+                }
+              }
+            }
+            return { runtimeUnavailable, autoPaused };
+          });
+          if (inspectState.runtimeUnavailable) {
+            playViolations.push("POCKETJS_RUNTIME_UNAVAILABLE");
+          }
+          const pauseHit = await tapLabelViaWasm(page, ["❚❚ Pause", "Pause"], { preferNavChrome: false, allowPartial: true });
+          if (!pauseHit && playHit && !inspectState.autoPaused) {
+            playViolations.push("PAUSE_BUTTON_NOT_FOUND_AFTER_30F");
+          }
+          await waitCanvasSettled(page, { minWaitMs: 120, maxWaitMs: 1200 });
+          if (vpErrors.length > errCountBefore) {
+            playViolations.push(...vpErrors.slice(errCountBefore, errCountBefore + 5));
+          }
+          const playDurationMs = Number((performance.now() - tPlay0).toFixed(2));
+          functionalChecks.push({
+            id: `web:${vp.id}:play_continuous_30f`,
+            category: "playback",
+            name: `Web WASM Continuous 30-Frame Playback (${vp.width}×${vp.height})`,
+            routeId: "workspace",
+            viewportId: vp.id,
+            status: playViolations.length === 0 && playRaf.frames >= 30 ? "PASS" : "FAIL",
+            durationMs: playDurationMs,
+            metrics: {
+              frames: playRaf.frames,
+              fps: playRaf.fps,
+              maxDeltaMs: playRaf.maxDeltaMs,
+              playHit: Boolean(playHit),
+              pauseHit: Boolean(pauseHit),
+              autoPaused: inspectState.autoPaused,
+              runtimeUnavailable: inspectState.runtimeUnavailable,
+            },
+            violations: playViolations,
+          });
+        }
+
         if (route.id === "rig3d") {
           const tBptr = performance.now();
           let bptrHit = await tapLabelViaWasm(
@@ -759,7 +854,11 @@ async function main() {
 
   const totalErrors = consoleErrors + pageErrors;
   const durationSec = Number(((performance.now() - tStart) / 1000).toFixed(2));
-  const ok = totalErrors === 0 && screenshots.length > 0 && screenshots.every((s) => s.ok);
+  const ok =
+    totalErrors === 0 &&
+    screenshots.length > 0 &&
+    screenshots.every((s) => s.ok) &&
+    functionalChecks.every((c) => c.status === "PASS");
   const p50Frame = percentile(allFrameDeltas, 50) || 16.67;
   const p95Frame = percentile(allFrameDeltas, 95) || 16.67;
   const p99Frame = percentile(allFrameDeltas, 99) || 16.67;

@@ -135,6 +135,11 @@ jobs:
           npm run lint
           npm run build
 
+          if [[ -f "tests/test_w97a_play_all_presets_and_pxc_budget_gate.mjs" ]]; then
+            echo "=== Step 2b: W97A All-Presets & Representative .pxc Continuous Play Budget Gate ==="
+            node --experimental-strip-types tests/test_w97a_play_all_presets_and_pxc_budget_gate.mjs --require-probe
+          fi
+
           echo "=== Step 3: Native pocket_probe Full UI Walkthrough & Full-App Probe Audit (--full-audit) ==="
           mkdir -p "$RUNNER_TEMP/ui-walkthrough"
           WALK_STATUS=0
