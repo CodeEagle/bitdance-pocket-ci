@@ -1535,12 +1535,15 @@ export function buildAcceptanceDashboard({
     copyDirClean(join(existingSiteDir, "assets"), join(absOut, "assets"));
     copyDirClean(join(existingSiteDir, "data"), join(absOut, "data"));
     copyDirClean(join(existingSiteDir, "screenshots"), join(absOut, "screenshots"));
-    copyDirClean(join(existingSiteDir, "showcase-gifs"), join(absOut, "showcase-gifs"));
+    const rootHasShowcaseGifs = existsSync(join(existingSiteDir, "showcase-gifs"));
+    if (rootHasShowcaseGifs) {
+      copyDirClean(join(existingSiteDir, "showcase-gifs"), join(absOut, "showcase-gifs"));
+    }
 
     data = aggregateAcceptanceData({
       inputDir,
       outDir: snapDir,
-      copyShowcaseGifs: false,
+      copyShowcaseGifs: !rootHasShowcaseGifs,
       runId,
       runUrl,
       commitSha,
@@ -1548,7 +1551,7 @@ export function buildAcceptanceDashboard({
       repo,
       timestamp,
     });
-    const snapData = rewriteSnapshotGifLinks(data);
+    const snapData = rootHasShowcaseGifs ? rewriteSnapshotGifLinks(data) : data;
     writeFileSync(join(snapDir, "assets", "dashboard.css"), css, "utf8");
     writeFileSync(join(snapDir, "assets", "dashboard.js"), js, "utf8");
     writeFileSync(join(snapDir, "index.html"), html, "utf8");
