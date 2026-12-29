@@ -335,20 +335,61 @@ export function aggregateAcceptanceData({
           }
         }
 
+        let officialSrc = null;
+        if (item.officialRelPath) {
+          const rawOff = String(item.officialRelPath).replaceAll("\\", "/").replace(/^\/+/, "");
+          const offSub = rawOff.startsWith("showcase-gifs/") ? rawOff.slice("showcase-gifs/".length) : rawOff;
+          if (copiedGifsSet.has(offSub)) {
+            officialSrc = `showcase-gifs/${offSub}`;
+          } else if (rawOff.startsWith("showcase-gifs/")) {
+            officialSrc = rawOff;
+          }
+        }
+
+        const canonicalName = String(item.canonicalName || item.title || item.name || "");
+        const rawFps = Number(item.rawFps || item.fps || 30);
+        const framesTotal = Number(item.framesTotal || 1);
+        const framesEvaluated = Number(item.framesEvaluated ?? item.framesExported ?? framesTotal);
+        const framesUnique = Number(item.framesUnique ?? item.framesExported ?? 1);
+        const expectedDurationSec = Number(
+          item.expectedDurationSec ?? (rawFps > 0 ? Number((framesTotal / rawFps).toFixed(3)) : 0),
+        );
+        const actualDurationSec = Number(item.actualDurationSec ?? expectedDurationSec);
+        const durationDeltaSec = Number(
+          item.durationDeltaSec ?? Number(Math.abs(actualDurationSec - expectedDurationSec).toFixed(3)),
+        );
+
         showcaseGifs.push({
           id: String(item.id || `${item.packTag || "classic"}/${item.name}`),
           name: String(item.name || ""),
-          title: String(item.title || item.name || ""),
+          canonicalName,
+          title: canonicalName,
           packTag: String(item.packTag || "classic"),
           gifSrc,
           triptychSrc,
+          officialSrc,
+          officialKind: item.officialKind ? String(item.officialKind) : null,
+          officialIsAnimated: Boolean(item.officialIsAnimated),
+          officialFrames: Number(item.officialFrames || 0),
+          officialDurationSec: Number(item.officialDurationSec || 0),
+          officialWidth: Number(item.officialWidth || 0),
+          officialHeight: Number(item.officialHeight || 0),
+          officialSource: item.officialSource ? String(item.officialSource) : null,
           width: Number(item.width || 0),
           height: Number(item.height || 0),
           renderedWidth: Number(item.renderedWidth || item.width || 0),
           renderedHeight: Number(item.renderedHeight || item.height || 0),
-          framesTotal: Number(item.framesTotal || 1),
+          framesTotal,
+          framesEvaluated,
           framesExported: Number(item.framesExported || 1),
-          fps: Number(item.fps || 15),
+          framesUnique,
+          fps: Number(item.fps || rawFps),
+          rawFps,
+          expectedDurationSec,
+          actualDurationSec,
+          durationDeltaSec,
+          fullDuration: item.fullDuration !== undefined ? Boolean(item.fullDuration) : framesEvaluated >= framesTotal,
+          durationAligned: item.durationAligned !== undefined ? Boolean(item.durationAligned) : durationDeltaSec <= 0.025,
           isAnimated: Boolean(item.isAnimated),
           hasTextNode: Boolean(item.hasTextNode),
           hasRandom: Boolean(item.hasRandom),
@@ -687,12 +728,21 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .pill{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:600}
 .pill.active{background:rgba(79,140,255,.22);color:#93c5fd;border-color:var(--accent)}
 .gif-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.gif-grid.compare-mode{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
 .gif-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column}
 .gif-card:hover{border-color:var(--accent);transform:translateY(-2px)}
 .gif-stage{aspect-ratio:4/3;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/16px 16px;display:grid;place-items:center;overflow:hidden;padding:8px;border-bottom:1px solid var(--border)}
+.gif-stage-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:#0c1018;border-bottom:1px solid var(--border)}
+.gif-pane{position:relative;aspect-ratio:1/1;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/14px 14px;border:1px solid rgba(255,255,255,.06);border-radius:8px;display:grid;place-items:center;overflow:hidden;padding:6px}
+.gif-pane-label{position:absolute;top:5px;left:5px;z-index:2;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:700;font-family:var(--mono);background:rgba(11,14,20,.82);border:1px solid rgba(255,255,255,.14);color:#cbd5e1;pointer-events:none}
+.gif-pane-label.official{color:#fcd34d;border-color:rgba(245,158,11,.4)}
+.gif-pane-label.ours{color:#93c5fd;border-color:rgba(79,140,255,.45)}
 .showcase-gif{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .gif-body{padding:10px 11px;display:flex;flex-direction:column;gap:6px}
-.gif-title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gif-card-hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.gif-title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.gif-sync-btn{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.2;flex-shrink:0}
+.gif-sync-btn:hover{color:#fff;border-color:var(--accent);background:rgba(79,140,255,.22)}
 .gif-meta{display:flex;flex-wrap:wrap;gap:5px;font-size:10.5px;font-family:var(--mono);color:var(--muted);align-items:center}
 
 /* Performance & Assertions */
@@ -749,6 +799,7 @@ function buildDashboardJs() {
     gifFilter: "all",
     gifSort: "rmse_desc",
     gifQuery: "",
+    gifCompareMode: true,
     filteredGifs: [],
     tblPlat: "all",
     tblStatus: "all",
@@ -757,11 +808,40 @@ function buildDashboardJs() {
     lbList: [],
     lbIdx: -1,
     lbCompare: false,
+    lbGifMode: "official", // "official" | "triptych" | "ours"
     lbZoom: 0, // 0=fit, 1=1:1, 2=2x, 4=4x
   };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function syncReplayImgs(imgs) {
+    const list = Array.from(imgs || []).filter((img) => img && (img.dataset.baseSrc || img.getAttribute("src")));
+    if (!list.length) return;
+    const token = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6);
+    const targets = list.map((img) => {
+      const base = img.dataset.baseSrc || img.getAttribute("src").split("?")[0];
+      img.dataset.baseSrc = base;
+      return { img, url: base + "?sync=" + token };
+    });
+    const preload = targets.map(
+      ({ url }) =>
+        new Promise((resolve) => {
+          const probe = new Image();
+          probe.onload = () => resolve();
+          probe.onerror = () => resolve();
+          probe.src = url;
+        }),
+    );
+    const timeout = new Promise((resolve) => setTimeout(resolve, 350));
+    Promise.race([Promise.all(preload), timeout]).then(() => {
+      requestAnimationFrame(() => {
+        for (const { img, url } of targets) {
+          img.src = url;
+        }
+      });
+    });
+  }
 
   function resolveInitialView() {
     const h = (window.location.hash || "").replace(/^#/, "");
@@ -975,6 +1055,8 @@ function buildDashboardJs() {
       new50: all.filter((g) => g.packTag === "new50").length,
       animated: all.filter((g) => g.isAnimated).length,
       static: all.filter((g) => !g.isAnimated).length,
+      officialGif: all.filter((g) => g.officialIsAnimated).length,
+      officialStatic: all.filter((g) => !g.officialIsAnimated).length,
       text: all.filter((g) => g.hasTextNode).length,
       exact: all.filter((g) => g.exact).length,
       diff: all.filter((g) => !g.exact && g.rmse > 0).length,
@@ -983,6 +1065,8 @@ function buildDashboardJs() {
       { id: "all", label: "All (" + counts.all + ")" },
       { id: "classic", label: "Classic (" + counts.classic + ")" },
       { id: "new50", label: "New v1.22 (" + counts.new50 + ")" },
+      { id: "officialGif", label: "Official GIF (" + counts.officialGif + ")" },
+      { id: "officialStatic", label: "Official Static (" + counts.officialStatic + ")" },
       { id: "animated", label: "Animated (" + counts.animated + ")" },
       { id: "static", label: "Static (" + counts.static + ")" },
       { id: "text", label: "Text / Font (" + counts.text + ")" },
@@ -1007,48 +1091,90 @@ function buildDashboardJs() {
     let list = all.filter((g) => {
       if (state.gifFilter === "classic" && g.packTag !== "classic") return false;
       if (state.gifFilter === "new50" && g.packTag !== "new50") return false;
+      if (state.gifFilter === "officialGif" && !g.officialIsAnimated) return false;
+      if (state.gifFilter === "officialStatic" && g.officialIsAnimated) return false;
       if (state.gifFilter === "animated" && !g.isAnimated) return false;
       if (state.gifFilter === "static" && g.isAnimated) return false;
       if (state.gifFilter === "text" && !g.hasTextNode) return false;
       if (state.gifFilter === "exact" && !g.exact) return false;
       if (state.gifFilter === "diff" && (g.exact || g.rmse <= 0)) return false;
-      if (q && !(g.title + " " + g.name + " " + g.packTag).toLowerCase().includes(q)) return false;
+      if (q && !(g.title + " " + (g.canonicalName || "") + " " + g.name + " " + g.packTag).toLowerCase().includes(q)) return false;
       return true;
     });
 
     if (state.gifSort === "rmse_desc") list.sort((a, b) => b.rmse - a.rmse || a.title.localeCompare(b.title));
     else if (state.gifSort === "name_asc") list.sort((a, b) => a.title.localeCompare(b.title));
-    else if (state.gifSort === "frames_desc") list.sort((a, b) => b.framesExported - a.framesExported || a.title.localeCompare(b.title));
+    else if (state.gifSort === "frames_desc") list.sort((a, b) => (b.framesEvaluated || b.framesExported) - (a.framesEvaluated || a.framesExported) || a.title.localeCompare(b.title));
     else if (state.gifSort === "size_desc") list.sort((a, b) => b.byteLength - a.byteLength);
 
     state.filteredGifs = list;
     $("gifCountLabel").textContent = list.length + " / " + all.length + " showcases";
+    const toggleBtn = $("btnGifCompareToggle");
+    if (toggleBtn) {
+      toggleBtn.textContent = state.gifCompareMode ? "Compare: Official ⇄ Ours" : "View: Ours Only";
+      toggleBtn.className = "btn" + (state.gifCompareMode ? " primary" : "");
+    }
     const grid = $("gifGrid");
+    grid.classList.toggle("compare-mode", state.gifCompareMode);
     if (!list.length) {
       grid.innerHTML = '<div class="empty">No Showcase GIFs match the active filters.</div>';
       return;
     }
 
     grid.innerHTML = list
-      .map(
-        (g, idx) =>
+      .map((g, idx) => {
+        const displayTitle = g.canonicalName || g.title || g.name;
+        const fpsVal = g.rawFps || g.fps || 30;
+        const fEval = g.framesEvaluated || g.framesExported || 1;
+        const durStr = Number(g.actualDurationSec || 0).toFixed(2) + "s";
+        const offLabel = g.officialIsAnimated ? "Official GIF" : "Official PNG";
+        const stageHtml =
+          state.gifCompareMode && g.officialSrc
+            ? '<div class="gif-stage-pair">' +
+              '<div class="gif-pane"><span class="gif-pane-label official">' + offLabel + '</span>' +
+              '<img class="showcase-gif sync-img" loading="lazy" data-base-src="./' + esc(g.officialSrc) + '" src="./' + esc(g.officialSrc) + '" alt="Official ' + esc(displayTitle) + '"></div>' +
+              '<div class="gif-pane"><span class="gif-pane-label ours">BitDance</span>' +
+              '<img class="showcase-gif sync-img" loading="lazy" data-base-src="./' + esc(g.gifSrc) + '" src="./' + esc(g.gifSrc) + '" alt="' + esc(displayTitle) + '"></div>' +
+              "</div>"
+            : '<div class="gif-stage"><img class="showcase-gif sync-img" loading="lazy" data-base-src="./' + esc(g.gifSrc) + '" src="./' + esc(g.gifSrc) + '" alt="' + esc(displayTitle) + '"></div>';
+
+        return (
           '<div class="gif-card" data-gidx="' + idx + '">' +
-          '<div class="gif-stage"><img class="showcase-gif" loading="lazy" src="./' + esc(g.gifSrc) + '" alt="' + esc(g.title) + '"></div>' +
+          stageHtml +
           '<div class="gif-body">' +
-          '<div class="gif-title" title="' + esc(g.name) + '">' + esc(g.title) + "</div>" +
+          '<div class="gif-card-hd">' +
+          '<div class="gif-title" title="' + esc(g.name) + '">' + esc(displayTitle) + "</div>" +
+          '<button class="gif-sync-btn" type="button" title="Sync Replay Frame 0">↻</button>' +
+          "</div>" +
           '<div class="gif-meta">' +
           '<span class="badge ' + esc(g.packTag) + '">' + (g.packTag === "new50" ? "v1.22" : "Classic") + "</span>" +
           (g.exact ? '<span class="badge PASS">EXACT</span>' : '<span class="badge MISSING">RMSE ' + g.rmse.toFixed(1) + "</span>") +
           (g.hasTextNode ? '<span class="badge text">TEXT</span>' : "") +
-          "<span>" + g.framesExported + "f@" + g.fps + "fps</span>" +
+          "<span>" + fEval + "/" + g.framesTotal + "f@" + fpsVal + "fps · " + durStr + "</span>" +
           "<span>" + g.width + "×" + g.height + "</span>" +
-          "</div></div></div>",
-      )
+          "</div></div></div>"
+        );
+      })
       .join("");
 
     grid.querySelectorAll(".gif-card").forEach((el) => {
+      const syncBtn = el.querySelector(".gif-sync-btn");
+      if (syncBtn) {
+        syncBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          syncReplayImgs(el.querySelectorAll("img.sync-img"));
+        });
+      }
       el.addEventListener("click", () => openGifLightbox(list, Number(el.dataset.gidx)));
     });
+  }
+
+  function getAvailableGifModes(item) {
+    const modes = [];
+    if (item?.officialSrc) modes.push("official");
+    if (item?.triptychSrc) modes.push("triptych");
+    modes.push("ours");
+    return modes;
   }
 
   function openShotLightbox(list, idx) {
@@ -1065,7 +1191,9 @@ function buildDashboardJs() {
     state.lbType = "gif";
     state.lbList = list;
     state.lbIdx = idx;
-    state.lbCompare = Boolean(list[idx]?.triptychSrc);
+    const item = list[idx];
+    state.lbGifMode = item?.officialSrc ? "official" : item?.triptychSrc ? "triptych" : "ours";
+    state.lbCompare = state.lbGifMode !== "ours";
     state.lbZoom = 0;
     renderLightbox();
     $("lightboxModal").classList.add("open");
@@ -1077,9 +1205,22 @@ function buildDashboardJs() {
     const body = $("lbBody");
 
     if (state.lbType === "gif") {
-      $("lbTitle").textContent = item.title + " (" + item.name + ") · " + item.width + "×" + item.height;
-      $("btnCompare").style.display = item.triptychSrc ? "inline-block" : "none";
-      $("btnCompare").textContent = state.lbCompare ? "GIF Only" : "GIF ⇄ Triptych Diff";
+      const displayTitle = item.canonicalName || item.title || item.name;
+      const fpsVal = item.rawFps || item.fps || 30;
+      const fEval = item.framesEvaluated || item.framesExported || 1;
+      const modes = getAvailableGifModes(item);
+      if (!modes.includes(state.lbGifMode)) state.lbGifMode = modes[0];
+
+      $("lbTitle").textContent = displayTitle + " (" + item.name + ") · " + item.width + "×" + item.height;
+      const syncBtn = $("btnLbSync");
+      if (syncBtn) syncBtn.style.display = "inline-block";
+      $("btnCompare").style.display = modes.length > 1 ? "inline-block" : "none";
+      const modeLabels = {
+        official: "Mode: Official ⇄ Ours",
+        triptych: "Mode: Triptych Diff",
+        ours: "Mode: Ours Only",
+      };
+      $("btnCompare").textContent = modeLabels[state.lbGifMode] || "Switch View";
       const zoomLabel = state.lbZoom === 0 ? "Zoom: Fit" : "Zoom: " + state.lbZoom + "x";
       $("btnZoom").textContent = zoomLabel;
 
@@ -1087,12 +1228,22 @@ function buildDashboardJs() {
         state.lbZoom > 0
           ? ' style="width:' + Math.round((item.renderedWidth || item.width || 128) * state.lbZoom) + 'px;max-width:none;max-height:none"'
           : "";
+      const offScaleStyle =
+        state.lbZoom > 0
+          ? ' style="width:' + Math.round((item.officialWidth || item.renderedWidth || item.width || 128) * state.lbZoom) + 'px;max-width:none;max-height:none"'
+          : "";
 
+      const durActual = Number(item.actualDurationSec || 0).toFixed(2);
+      const durExpected = Number(item.expectedDurationSec || 0).toFixed(2);
+      const durDelta = Number(item.durationDeltaSec || 0).toFixed(3);
       const metaChips =
         '<div class="meta-row">' +
         '<span class="chip accent">' + (item.packTag === "new50" ? "New v1.22" : "Classic 113") + "</span>" +
         '<span class="chip">' + item.width + "×" + item.height + " (render " + item.renderedWidth + "×" + item.renderedHeight + ")</span>" +
-        '<span class="chip">' + item.framesExported + "/" + item.framesTotal + "f · " + item.fps + " FPS</span>" +
+        '<span class="chip ' + (item.fullDuration ? "ok" : "") + '">' + fEval + "/" + item.framesTotal + "f · " + fpsVal + " FPS · " + durActual + "s / " + durExpected + "s (Δ" + durDelta + "s)</span>" +
+        (item.officialSrc
+          ? '<span class="chip">Official: ' + (item.officialIsAnimated ? "GIF" : "PNG") + " " + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s (" + esc(item.officialSource || "ref") + ")</span>"
+          : "") +
         '<span class="chip ' + (item.exact ? "ok" : "") + '">RMSE ' + item.rmse.toFixed(3) + " · SSIM " + item.ssim.toFixed(4) + "</span>" +
         '<span class="chip">Match ' + (item.matchRatio * 100).toFixed(2) + "% (" + esc(item.oracleUsed) + ")</span>" +
         '<span class="chip">' + Math.round((item.byteLength || 0) / 1024) + " KB</span>" +
@@ -1103,12 +1254,25 @@ function buildDashboardJs() {
           ? ' style="width:' + Math.round((item.renderedWidth || item.width || 128) * 3 * state.lbZoom) + 'px;max-width:none;max-height:none"'
           : "";
 
-      if (state.lbCompare && item.triptychSrc) {
+      if (state.lbGifMode === "official" && item.officialSrc) {
+        const offChip = item.officialIsAnimated
+          ? "Official Reference GIF (" + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s)"
+          : "Official Reference Static (" + (item.officialWidth || item.width) + "×" + (item.officialHeight || item.height) + ")";
         body.innerHTML =
           '<div class="compare-grid">' +
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
-          '<div class="chip accent">Animated GIF (' + item.framesExported + "f @ " + item.fps + "fps)</div>" +
-          '<img class="showcase-gif" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="GIF"></div>' +
+          '<div class="chip">' + offChip + "</div>" +
+          '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.officialSrc) + '" src="./' + esc(item.officialSrc) + '"' + offScaleStyle + ' alt="Official Reference"></div>' +
+          '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
+          '<div class="chip accent">BitDance Render (' + fEval + "/" + item.framesTotal + "f @ " + fpsVal + "fps · " + durActual + "s)</div>" +
+          '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.gifSrc) + '" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="BitDance GIF"></div>' +
+          "</div>" + metaChips;
+      } else if (state.lbGifMode === "triptych" && item.triptychSrc) {
+        body.innerHTML =
+          '<div class="compare-grid">' +
+          '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
+          '<div class="chip accent">Animated GIF (' + fEval + "/" + item.framesTotal + "f @ " + fpsVal + "fps)</div>" +
+          '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.gifSrc) + '" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="GIF"></div>' +
           '<div class="stage' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
           '<div class="chip">Expected | Actual | 4x Diff Heatmap</div>' +
           '<img id="lbTriptychImg" class="showcase-gif" src="./' + esc(item.triptychSrc) + '"' + tripFallbackStyle + ' alt="Triptych"></div>' +
@@ -1130,12 +1294,14 @@ function buildDashboardJs() {
       } else {
         body.innerHTML =
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
-          '<img class="showcase-gif" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="GIF"></div>' + metaChips;
+          '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.gifSrc) + '" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="GIF"></div>' + metaChips;
       }
       return;
     }
 
     // Platform Screenshot Lightbox
+    const syncBtn = $("btnLbSync");
+    if (syncBtn) syncBtn.style.display = "none";
     $("lbTitle").textContent = item.platformLabel + " · " + item.title + " (" + (item.width ? item.width + "×" + item.height : item.viewportKey) + ")";
     $("btnCompare").style.display = "inline-block";
     $("btnCompare").textContent = state.lbCompare ? "Single View" : "Side-by-Side Peer";
@@ -1279,6 +1445,22 @@ function buildDashboardJs() {
       state.gifSort = e.target.value;
       renderGifWall();
     });
+    if ($("btnGifCompareToggle")) {
+      $("btnGifCompareToggle").addEventListener("click", () => {
+        state.gifCompareMode = !state.gifCompareMode;
+        renderGifWall();
+      });
+    }
+    if ($("btnGifSyncAll")) {
+      $("btnGifSyncAll").addEventListener("click", () => {
+        syncReplayImgs(document.querySelectorAll("#gifGrid img.sync-img"));
+      });
+    }
+    if ($("btnLbSync")) {
+      $("btnLbSync").addEventListener("click", () => {
+        syncReplayImgs(document.querySelectorAll("#lbBody img.lb-sync-img"));
+      });
+    }
     $("perfTabs").querySelectorAll(".tab").forEach((t) =>
       t.addEventListener("click", () => {
         state.metricTab = t.dataset.tab;
@@ -1303,7 +1485,15 @@ function buildDashboardJs() {
     });
     $("btnClose").addEventListener("click", () => $("lightboxModal").classList.remove("open"));
     $("btnCompare").addEventListener("click", () => {
-      state.lbCompare = !state.lbCompare;
+      if (state.lbType === "gif") {
+        const item = state.lbList[state.lbIdx];
+        const modes = getAvailableGifModes(item);
+        const nextIdx = (modes.indexOf(state.lbGifMode) + 1) % modes.length;
+        state.lbGifMode = modes[nextIdx];
+        state.lbCompare = state.lbGifMode !== "ours";
+      } else {
+        state.lbCompare = !state.lbCompare;
+      }
       renderLightbox();
     });
     $("btnZoom").addEventListener("click", () => {
@@ -1401,6 +1591,8 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
     <section id="view-showcase-gifs" class="view-pane">
       <div class="filters">
         <div id="gifFilterPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <button id="btnGifCompareToggle" class="btn primary" type="button">Compare: Official ⇄ Ours</button>
+        <button id="btnGifSyncAll" class="btn" type="button" title="Reset all visible GIFs to Frame 0">↻ Sync All Replay</button>
         <select id="gifSort" aria-label="Sort Showcases">
           <option value="rmse_desc">Sort: Worst RMSE First</option>
           <option value="name_asc">Sort: Name A → Z</option>
@@ -1410,7 +1602,7 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
         <input id="gifSearch" type="search" placeholder="Search 163 showcases...">
         <span id="gifCountLabel" class="chip">0 / 163</span>
       </div>
-      <div id="gifGrid" class="gif-grid"></div>
+      <div id="gifGrid" class="gif-grid compare-mode"></div>
     </section>
 
     <!-- VIEW 3: Performance & Assertions -->
@@ -1467,6 +1659,7 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button id="btnPrev" class="btn">← Prev</button>
           <button id="btnNext" class="btn">Next →</button>
+          <button id="btnLbSync" class="btn" type="button" style="display:none">↻ Sync Replay</button>
           <button id="btnZoom" class="btn">1:1 Zoom</button>
           <button id="btnCompare" class="btn primary">Side-by-Side</button>
           <button id="btnClose" class="btn">✕ Close</button>
@@ -1509,6 +1702,10 @@ function rewriteSnapshotGifLinks(data) {
         g.triptychSrc && g.triptychSrc.startsWith("showcase-gifs/")
           ? `../../${g.triptychSrc}`
           : g.triptychSrc,
+      officialSrc:
+        g.officialSrc && g.officialSrc.startsWith("showcase-gifs/")
+          ? `../../${g.officialSrc}`
+          : g.officialSrc,
     })),
   };
 }

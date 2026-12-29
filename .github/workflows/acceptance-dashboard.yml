@@ -464,23 +464,31 @@ jobs:
           fi
 
           if [[ -f "tests/generate_showcase_gifs.mjs" ]]; then
+            OFFICIAL_MEDIA_ARG=()
+            if [[ -f "fixtures/showcase-official-media.pack" ]]; then
+              OFFICIAL_MEDIA_ARG=(--official-media-pack fixtures/showcase-official-media.pack)
+            fi
             node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_showcase_gifs.mjs \
               --pack fixtures/showcase-113.pack \
               --ref-pack fixtures/showcase-ref-frame01.pack \
+              "${OFFICIAL_MEDIA_ARG[@]}" \
               --report build/showcase-oracle-a-report.json \
               --vrs-summary build/visual-regression/visual-regression-summary.json \
               --tag classic \
               --out-dir build/showcase-gifs/classic \
-              --max-frames 36
+              --max-frames 0 \
+              --workers 4
             if [[ -f "fixtures/showcase-new50.pack" ]]; then
               node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_showcase_gifs.mjs \
                 --pack fixtures/showcase-new50.pack \
                 --ref-pack build/__empty_ref.pack \
+                "${OFFICIAL_MEDIA_ARG[@]}" \
                 --report build/showcase-new50-oracle-a-report.json \
                 --vrs-summary build/visual-regression-new50/visual-regression-summary.json \
                 --tag new50 \
                 --out-dir build/showcase-gifs/new50 \
-                --max-frames 36
+                --max-frames 0 \
+                --workers 4
             fi
           fi
 
@@ -539,7 +547,7 @@ jobs:
           addTriptychs("build/visual-regression", "classic", 10);
           addTriptychs("build/visual-regression-new50", "new50", 6);
 
-          // Bundle all 163 Showcase Animated GIFs + Triptych Diffs
+          // Bundle all 163 Showcase Animated GIFs + Official Reference Media + Triptych Diffs
           const showcaseGifs = [];
           const gifsOutRoot = join(outDir, "showcase-gifs");
           const ingestGifPack = (tag, gifDir, vrsDir) => {
@@ -547,7 +555,9 @@ jobs:
             if (!idx || !Array.isArray(idx.items)) return;
             const dstTagDir = join(gifsOutRoot, tag);
             const dstTripDir = join(dstTagDir, "triptychs");
+            const dstOfficialDir = join(dstTagDir, "official");
             mkdirSync(dstTripDir, { recursive: true });
+            mkdirSync(dstOfficialDir, { recursive: true });
             for (const item of idx.items) {
               const srcGif = join(gifDir, item.gifRelPath);
               if (!existsSync(srcGif)) continue;
@@ -563,10 +573,20 @@ jobs:
                   triptychRelPath = `showcase-gifs/${tag}/triptychs/${tripFile}`;
                 }
               }
+              let officialRelPath = null;
+              if (item.officialRelPath) {
+                const srcOff = join(gifDir, item.officialRelPath);
+                if (existsSync(srcOff)) {
+                  const offFile = basename(srcOff);
+                  copyFileSync(srcOff, join(dstOfficialDir, offFile));
+                  officialRelPath = `showcase-gifs/${tag}/official/${offFile}`;
+                }
+              }
               showcaseGifs.push({
                 ...item,
                 gifRelPath: `showcase-gifs/${tag}/${gifFile}`,
                 triptychRelPath,
+                officialRelPath,
               });
             }
           };
