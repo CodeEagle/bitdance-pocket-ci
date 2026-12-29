@@ -694,7 +694,7 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .pcard-name{font-weight:700;font-size:13px}
 .pcard-sub{font-size:11px;color:var(--muted);font-family:var(--mono)}
 .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;font-family:var(--mono)}
-.badge.PASS{background:var(--pass-bg);color:#4ade80}.badge.FAIL{background:var(--fail-bg);color:#f87171}.badge.MISSING{background:var(--warn-bg);color:#fbbf24}
+.badge.PASS{background:var(--pass-bg);color:#4ade80}.badge.FAIL{background:var(--fail-bg);color:#f87171}.badge.MISSING,.badge.warn{background:var(--warn-bg);color:#fbbf24}
 .badge.classic{background:rgba(79,140,255,.18);color:#93c5fd}.badge.new50{background:rgba(56,217,169,.18);color:#5eead4}.badge.text{background:rgba(245,158,11,.18);color:#fcd34d}
 
 /* Viewport Switcher & Aligned Feature × Platform Matrix */
@@ -734,13 +734,16 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .gif-stage{aspect-ratio:4/3;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/16px 16px;display:grid;place-items:center;overflow:hidden;padding:8px;border-bottom:1px solid var(--border)}
 .gif-stage-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:#0c1018;border-bottom:1px solid var(--border)}
 .gif-pane{position:relative;aspect-ratio:1/1;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/14px 14px;border:1px solid rgba(255,255,255,.06);border-radius:8px;display:grid;place-items:center;overflow:hidden;padding:6px}
-.gif-pane-label{position:absolute;top:5px;left:5px;z-index:2;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:700;font-family:var(--mono);background:rgba(11,14,20,.82);border:1px solid rgba(255,255,255,.14);color:#cbd5e1;pointer-events:none}
+.gif-pane-label{position:absolute;top:5px;left:5px;z-index:2;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:700;font-family:var(--mono);background:rgba(11,14,20,.84);border:1px solid rgba(255,255,255,.14);color:#cbd5e1;pointer-events:none;max-width:calc(100% - 10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gif-pane-label.official-gif{color:#4ade80;border-color:rgba(34,197,94,.45)}
+.gif-pane-label.official-static{color:#cbd5e1;border-color:rgba(148,163,184,.35)}
 .gif-pane-label.official{color:#fcd34d;border-color:rgba(245,158,11,.4)}
 .gif-pane-label.ours{color:#93c5fd;border-color:rgba(79,140,255,.45)}
 .showcase-gif{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-.gif-body{padding:10px 11px;display:flex;flex-direction:column;gap:6px}
+.gif-body{padding:10px 11px;display:flex;flex-direction:column;gap:5px}
 .gif-card-hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .gif-title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.gif-subtitle{font-size:10.5px;font-family:var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gif-sync-btn{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.2;flex-shrink:0}
 .gif-sync-btn:hover{color:#fff;border-color:var(--accent);background:rgba(79,140,255,.22)}
 .gif-meta{display:flex;flex-wrap:wrap;gap:5px;font-size:10.5px;font-family:var(--mono);color:var(--muted);align-items:center}
@@ -1127,13 +1130,21 @@ function buildDashboardJs() {
         const fpsVal = g.rawFps || g.fps || 30;
         const fEval = g.framesEvaluated || g.framesExported || 1;
         const durStr = Number(g.actualDurationSec || 0).toFixed(2) + "s";
-        const offLabel = g.officialIsAnimated ? "Official GIF" : "Official PNG";
+        const offDurStr = Number(g.officialDurationSec || 0).toFixed(2) + "s";
+        const offCls = g.officialIsAnimated ? "official-gif" : "official-static";
+        const offLabel = g.officialIsAnimated
+          ? "Official GIF · " + (g.officialFrames || 1) + "f · " + offDurStr
+          : "Official Static";
+        const oursLabel = "Ours · " + fEval + "/" + g.framesTotal + "f · " + durStr + " @ " + fpsVal + "fps";
+        const warnStaticMismatch = Boolean(g.officialIsAnimated && !g.isAnimated);
+        const warnIncomplete = g.fullDuration === false || fEval < g.framesTotal;
+        const warnDrift = g.durationAligned === false || Number(g.durationDeltaSec || 0) > 0.025;
         const stageHtml =
           state.gifCompareMode && g.officialSrc
             ? '<div class="gif-stage-pair">' +
-              '<div class="gif-pane"><span class="gif-pane-label official">' + offLabel + '</span>' +
+              '<div class="gif-pane"><span class="gif-pane-label ' + offCls + '">' + offLabel + '</span>' +
               '<img class="showcase-gif sync-img" loading="lazy" data-base-src="./' + esc(g.officialSrc) + '" src="./' + esc(g.officialSrc) + '" alt="Official ' + esc(displayTitle) + '"></div>' +
-              '<div class="gif-pane"><span class="gif-pane-label ours">BitDance</span>' +
+              '<div class="gif-pane"><span class="gif-pane-label ours">' + oursLabel + '</span>' +
               '<img class="showcase-gif sync-img" loading="lazy" data-base-src="./' + esc(g.gifSrc) + '" src="./' + esc(g.gifSrc) + '" alt="' + esc(displayTitle) + '"></div>' +
               "</div>"
             : '<div class="gif-stage"><img class="showcase-gif sync-img" loading="lazy" data-base-src="./' + esc(g.gifSrc) + '" src="./' + esc(g.gifSrc) + '" alt="' + esc(displayTitle) + '"></div>';
@@ -1146,10 +1157,14 @@ function buildDashboardJs() {
           '<div class="gif-title" title="' + esc(g.name) + '">' + esc(displayTitle) + "</div>" +
           '<button class="gif-sync-btn" type="button" title="Sync Replay Frame 0">↻</button>' +
           "</div>" +
+          '<div class="gif-subtitle" title="' + esc(g.name) + '">' + esc(g.name) + "</div>" +
           '<div class="gif-meta">' +
           '<span class="badge ' + esc(g.packTag) + '">' + (g.packTag === "new50" ? "v1.22" : "Classic") + "</span>" +
           (g.exact ? '<span class="badge PASS">EXACT</span>' : '<span class="badge MISSING">RMSE ' + g.rmse.toFixed(1) + "</span>") +
           (g.hasTextNode ? '<span class="badge text">TEXT</span>' : "") +
+          (warnStaticMismatch ? '<span class="badge FAIL">STATIC MISMATCH</span>' : "") +
+          (warnIncomplete ? '<span class="badge warn">INCOMPLETE FRAMES</span>' : "") +
+          (warnDrift ? '<span class="badge warn">DURATION DRIFT</span>' : "") +
           "<span>" + fEval + "/" + g.framesTotal + "f@" + fpsVal + "fps · " + durStr + "</span>" +
           "<span>" + g.width + "×" + g.height + "</span>" +
           "</div></div></div>"
@@ -1236,14 +1251,20 @@ function buildDashboardJs() {
       const durActual = Number(item.actualDurationSec || 0).toFixed(2);
       const durExpected = Number(item.expectedDurationSec || 0).toFixed(2);
       const durDelta = Number(item.durationDeltaSec || 0).toFixed(3);
+      const warnStaticMismatch = Boolean(item.officialIsAnimated && !item.isAnimated);
+      const warnIncomplete = item.fullDuration === false || fEval < item.framesTotal;
+      const warnDrift = item.durationAligned === false || Number(item.durationDeltaSec || 0) > 0.025;
       const metaChips =
         '<div class="meta-row">' +
         '<span class="chip accent">' + (item.packTag === "new50" ? "New v1.22" : "Classic 113") + "</span>" +
         '<span class="chip">' + item.width + "×" + item.height + " (render " + item.renderedWidth + "×" + item.renderedHeight + ")</span>" +
         '<span class="chip ' + (item.fullDuration ? "ok" : "") + '">' + fEval + "/" + item.framesTotal + "f · " + fpsVal + " FPS · " + durActual + "s / " + durExpected + "s (Δ" + durDelta + "s)</span>" +
         (item.officialSrc
-          ? '<span class="chip">Official: ' + (item.officialIsAnimated ? "GIF" : "PNG") + " " + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s (" + esc(item.officialSource || "ref") + ")</span>"
+          ? '<span class="chip ' + (item.officialIsAnimated ? "ok" : "") + '">Official: ' + (item.officialIsAnimated ? "GIF" : "Static") + " " + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s (" + esc(item.officialSource || "ref") + ")</span>"
           : "") +
+        (warnStaticMismatch ? '<span class="chip bad">STATIC MISMATCH</span>' : "") +
+        (warnIncomplete ? '<span class="chip" style="border-color:rgba(245,158,11,.5);color:#fbbf24">INCOMPLETE FRAMES</span>' : "") +
+        (warnDrift ? '<span class="chip" style="border-color:rgba(245,158,11,.5);color:#fbbf24">DURATION DRIFT</span>' : "") +
         '<span class="chip ' + (item.exact ? "ok" : "") + '">RMSE ' + item.rmse.toFixed(3) + " · SSIM " + item.ssim.toFixed(4) + "</span>" +
         '<span class="chip">Match ' + (item.matchRatio * 100).toFixed(2) + "% (" + esc(item.oracleUsed) + ")</span>" +
         '<span class="chip">' + Math.round((item.byteLength || 0) / 1024) + " KB</span>" +
@@ -1255,16 +1276,17 @@ function buildDashboardJs() {
           : "";
 
       if (state.lbGifMode === "official" && item.officialSrc) {
+        const offChipCls = item.officialIsAnimated ? "chip ok" : "chip";
         const offChip = item.officialIsAnimated
-          ? "Official Reference GIF (" + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s)"
-          : "Official Reference Static (" + (item.officialWidth || item.width) + "×" + (item.officialHeight || item.height) + ")";
+          ? "Official GIF · " + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s"
+          : "Official Static (" + (item.officialWidth || item.width) + "×" + (item.officialHeight || item.height) + ")";
         body.innerHTML =
           '<div class="compare-grid">' +
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
-          '<div class="chip">' + offChip + "</div>" +
+          '<div class="' + offChipCls + '">' + offChip + "</div>" +
           '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.officialSrc) + '" src="./' + esc(item.officialSrc) + '"' + offScaleStyle + ' alt="Official Reference"></div>' +
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
-          '<div class="chip accent">BitDance Render (' + fEval + "/" + item.framesTotal + "f @ " + fpsVal + "fps · " + durActual + "s)</div>" +
+          '<div class="chip accent">Ours · ' + fEval + "/" + item.framesTotal + "f · " + durActual + "s @ " + fpsVal + "fps</div>" +
           '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.gifSrc) + '" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="BitDance GIF"></div>' +
           "</div>" + metaChips;
       } else if (state.lbGifMode === "triptych" && item.triptychSrc) {
