@@ -24,6 +24,8 @@ const FORBIDDEN_SECRET_PATTERNS = [
   /github_pat_[A-Za-z0-9_]{20,}/,
 ];
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
+export const DEFAULT_PRODUCTION_OTA_KEY_ID = "bitdance-ota-ed25519-v1";
+export const DEFAULT_PRODUCTION_OTA_PUBLIC_KEY_BASE64 = "b43ge4w2F/XvX9GdOhwEd3QCHdv17dp1RS+Pek4NX9I=";
 
 function sha256Hex(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -104,12 +106,16 @@ export function verifyPublicOtaAssetsDir({
     throw new Error("ota-latest.json is missing keyId, payload, or signature");
   }
 
-  let resolvedPubB64 = publicKeyBase64;
-  let resolvedKeyId = expectedKeyId;
+  let resolvedPubB64 = String(publicKeyBase64 || "").trim();
+  let resolvedKeyId = String(expectedKeyId || "").trim();
   if (!resolvedPubB64 && publicConfigPath && existsSync(publicConfigPath)) {
     const pubCfg = JSON.parse(readFileSync(publicConfigPath, "utf8"));
-    resolvedPubB64 = pubCfg.publicKeyBase64 || "";
-    resolvedKeyId = resolvedKeyId || pubCfg.keyId || "";
+    resolvedPubB64 = String(pubCfg.publicKeyBase64 || "").trim();
+    resolvedKeyId = resolvedKeyId || String(pubCfg.keyId || "").trim();
+  }
+  if (!resolvedPubB64) {
+    resolvedPubB64 = DEFAULT_PRODUCTION_OTA_PUBLIC_KEY_BASE64;
+    resolvedKeyId = resolvedKeyId || DEFAULT_PRODUCTION_OTA_KEY_ID;
   }
 
   const payloadBytes = Buffer.from(envelope.payload, "base64");
@@ -125,7 +131,10 @@ export function verifyPublicOtaAssetsDir({
         `Refusing ephemeral self-check OTA keyId (${envelope.keyId}) for public release`,
       );
     }
-  } else if (resolvedPubB64) {
+  } else {
+    if (!resolvedPubB64) {
+      throw new Error("Missing trusted Ed25519 public key for OTA signature verification");
+    }
     if (resolvedKeyId && envelope.keyId !== resolvedKeyId) {
       throw new Error(
         `ota-latest.json keyId (${envelope.keyId}) != expected (${resolvedKeyId})`,
@@ -196,10 +205,30 @@ export function verifyPublicOtaAssetsDir({
     throw new Error("Reassembled app.pak SHA-256 does not match payload.pak.sha256");
   }
 
+  // Strict 1:1 bidirectional reconciliation between disk files and signed manifest
+  const expectedFiles = new Set([
+    "ota-latest.json",
+    "ota-release-notes.json",
+    "ota-checksums.sha256",
+    payload.bundle.url,
+    ...payload.files.map((f) => f.url),
+  ]);
+  for (const diskFile of fileNames) {
+    if (!expectedFiles.has(diskFile)) {
+      throw new Error(`Unregistered file in public OTA directory: ${diskFile}`);
+    }
+  }
+  for (const expFile of expectedFiles) {
+    if (!fileNames.has(expFile)) {
+      throw new Error(`Missing expected OTA file on disk: ${expFile}`);
+    }
+  }
+
   const checksumLines = readFileSync(join(absDir, "ota-checksums.sha256"), "utf8")
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
+  const checksumFiles = new Set();
   for (const line of checksumLines) {
     const m = /^([0-9a-f]{64})\s{2}(.+)$/.exec(line);
     if (!m) throw new Error(`Malformed line in ota-checksums.sha256: ${line}`);
@@ -207,9 +236,19 @@ export function verifyPublicOtaAssetsDir({
     if (!fileNames.has(fname)) {
       throw new Error(`Checksum references missing file: ${fname}`);
     }
+    if (checksumFiles.has(fname)) {
+      throw new Error(`Duplicate entry in ota-checksums.sha256: ${fname}`);
+    }
+    checksumFiles.add(fname);
     const actualSha = sha256Hex(readFileSync(join(absDir, fname)));
     if (actualSha !== expectedSha) {
       throw new Error(`Checksum mismatch in ota-checksums.sha256 for ${fname}`);
+    }
+  }
+  for (const diskFile of fileNames) {
+    if (diskFile === "ota-checksums.sha256") continue;
+    if (!checksumFiles.has(diskFile)) {
+      throw new Error(`File missing from ota-checksums.sha256: ${diskFile}`);
     }
   }
 

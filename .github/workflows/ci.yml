@@ -1570,8 +1570,20 @@ jobs:
               if [[ "$is_latest" == "true" ]]; then
                 gh release create "$tag" ota-release-assets/* --title "$title" --notes-file ota-release-notes.md --latest --repo "$PUBLIC_REPO"
               else
-                gh release create "$tag" ota-release-assets/* --title "$title" --notes-file ota-release-notes.md --repo "$PUBLIC_REPO"
+                gh release create "$tag" ota-release-assets/* --title "$title" --notes-file ota-release-notes.md --latest=false --repo "$PUBLIC_REPO"
               fi
+            fi
+
+            # Prune stale <sha16> assets on rolling ota-latest AFTER uploading new assets and marking --latest
+            if [[ "$is_latest" == "true" ]]; then
+              local asset_name
+              while IFS= read -r asset_name; do
+                [[ -z "$asset_name" ]] && continue
+                if [[ ! -f "ota-release-assets/${asset_name}" ]]; then
+                  echo "Pruning stale rolling OTA asset: ${asset_name}"
+                  gh release delete-asset "$tag" "$asset_name" --yes --repo "$PUBLIC_REPO" || true
+                fi
+              done < <(gh release view "$tag" --repo "$PUBLIC_REPO" --json assets --jq '.assets[].name' 2>/dev/null || true)
             fi
           }
 
