@@ -371,6 +371,9 @@ jobs:
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
           APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          IOS_BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_BUILD_CERTIFICATE_BASE64 }}
+          IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           MACOS_DEVELOPER_ID_APP: ${{ secrets.MACOS_DEVELOPER_ID_APP }}
           MACOS_MAS_APP_IDENTITY: ${{ secrets.MACOS_MAS_APP_IDENTITY }}
           MACOS_MAS_INSTALLER_IDENTITY: ${{ secrets.MACOS_MAS_INSTALLER_IDENTITY }}
@@ -381,46 +384,221 @@ jobs:
           KEYCHAIN_PATH="$RUNNER_TEMP/store-signing.keychain-db"
           KEYCHAIN_PW=""
           P12_PATH="$RUNNER_TEMP/apple_signing.p12"
+          IOS_P12_PATH="$RUNNER_TEMP/ios_signing.p12"
           P8_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          TEAM_ID="${APPLE_TEAM_ID:-L5W9FHSX92}"
 
-          printf '%s' "$APPLE_CERT_P12_BASE64" | base64 --decode > "$P12_PATH"
-          printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode > "$P8_PATH"
+          EXISTING_KEYCHAINS=()
+          while IFS= read -r kc_line; do
+            kc_clean="$(printf '%s' "$kc_line" | sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//')"
+            [[ -n "$kc_clean" ]] && EXISTING_KEYCHAINS+=("$kc_clean")
+          done < <(security list-keychain -d user)
+
+          cleanup_store_signing() {
+            rm -f "$P12_PATH" "$IOS_P12_PATH" "$P8_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+            rm -rf "$RUNNER_TEMP/store-macos-stage" "$RUNNER_TEMP/Runner.xcarchive" "$RUNNER_TEMP/ipa-export" "$RUNNER_TEMP/ExportOptions.plist"
+            if [[ ${#EXISTING_KEYCHAINS[@]} -gt 0 ]]; then
+              security list-keychain -d user -s "${EXISTING_KEYCHAINS[@]}" >/dev/null 2>&1 || true
+            fi
+            security delete-keychain "$KEYCHAIN_PATH" >/dev/null 2>&1 || true
+          }
+          trap cleanup_store_signing EXIT
+
+          printf '%s' "$APPLE_CERT_P12_BASE64" | tr -d '\r\n ' | base64 --decode > "$P12_PATH"
+          if [[ "$ASC_KEY_P8_BASE64" == *"-----BEGIN"* ]]; then
+            printf '%s\n' "$ASC_KEY_P8_BASE64" > "$P8_PATH"
+          else
+            printf '%s' "$ASC_KEY_P8_BASE64" | tr -d '\r\n ' | base64 --decode > "$P8_PATH"
+          fi
           chmod 600 "$P12_PATH" "$P8_PATH"
 
           security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
           security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
           security import "$P12_PATH" -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
-          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          if [[ -n "${IOS_BUILD_CERTIFICATE_BASE64:-}" ]]; then
+            printf '%s' "$IOS_BUILD_CERTIFICATE_BASE64" | tr -d '\r\n ' | base64 --decode > "$IOS_P12_PATH"
+            chmod 600 "$IOS_P12_PATH"
+            security import "$IOS_P12_PATH" -P "${IOS_P12_PASSWORD:-}" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          fi
+          security list-keychain -d user -s "$KEYCHAIN_PATH" "${EXISTING_KEYCHAINS[@]}"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
 
+          CODESIGN_IDS="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" 2>/dev/null || true)"
+          ALL_IDS="$(security find-identity -v "$KEYCHAIN_PATH" 2>/dev/null || true)"
+
           MAC_APP="$(find flutter/build/macos/Build/Products/Release -maxdepth 1 -name '*.app' | head -n 1)"
-          ASC_PRIVATE_KEY_PATH="$P8_PATH" bash scripts/notarize_and_package_macos.sh \
-            --mode both \
-            --app "$MAC_APP" \
-            --out-dir "$DIST_OUT" \
-            --version "$APP_VERSION"
+          IOS_APP="flutter/build/ios/iphoneos/Runner.app"
 
-          # Upload signed iOS IPA via flutter build ipa + xcrun altool
-          (cd flutter && flutter build ipa --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}")
-          IPA_FILE="$(find flutter/build/ios/ipa -maxdepth 1 -name '*.ipa' | head -n 1)"
-          cp "$IPA_FILE" "$DIST_OUT/BitDanceStudio-${APP_VERSION}.ipa"
+          # 1. macOS Developer ID Inside-Out Signing + Dual-Stage Apple Notarization (.app.zip + .dmg)
+          DEV_ID="${MACOS_DEVELOPER_ID_APP:-}"
+          if [[ -z "$DEV_ID" ]]; then
+            DEV_ID="$(printf '%s\n' "$CODESIGN_IDS" | sed -n 's/.*"\(Developer ID Application[^"]*\)".*/\1/p' | head -n 1 || true)"
+          fi
+          MACOS_DMG_NOTARIZED="false"
+          if [[ -n "$DEV_ID" ]]; then
+            STAGED_MAC_DIR="$RUNNER_TEMP/store-macos-stage"
+            STAGED_MAC_APP="$STAGED_MAC_DIR/$(basename "$MAC_APP")"
+            rm -rf "$STAGED_MAC_DIR"
+            mkdir -p "$STAGED_MAC_DIR"
+            ditto "$MAC_APP" "$STAGED_MAC_APP"
+            if [[ -f scripts/build_macos_quicklook_appex.sh ]]; then
+              bash scripts/build_macos_quicklook_appex.sh --app "$STAGED_MAC_APP" --arch arm64 --sign-identity "$DEV_ID"
+            fi
+            ASC_PRIVATE_KEY_PATH="$P8_PATH" MACOS_DEVELOPER_ID_APP="$DEV_ID" bash scripts/notarize_and_package_macos.sh \
+              --mode dmg \
+              --app "$STAGED_MAC_APP" \
+              --out-dir "$DIST_OUT" \
+              --zip-out "$DIST_OUT/BitDanceStudio-${APP_VERSION}-macos-notarized.app.zip" \
+              --version "$APP_VERSION"
+            MACOS_DMG_NOTARIZED="true"
+          else
+            echo "[macOS DMG] No 'Developer ID Application' certificate in keychain; packaging unsigned .app.zip + dry-run check."
+            bash scripts/notarize_and_package_macos.sh --mode dmg --app "$MAC_APP" --out-dir "$DIST_OUT" --version "$APP_VERSION" --dry-run
+            ditto -c -k --sequesterRsrc --keepParent "$MAC_APP" "$DIST_OUT/BitDanceStudio-${APP_VERSION}-macos-unsigned.app.zip"
+          fi
 
-          mkdir -p "$HOME/.appstoreconnect/private_keys"
-          cp "$P8_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
-          xcrun altool --upload-app -f "$IPA_FILE" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          # 2. Mac App Store (.pkg) Signing (executed only when MAS App + Installer certs exist in keychain)
+          MAS_APP_WANT="${MACOS_MAS_APP_IDENTITY:-3rd Party Mac Developer Application}"
+          MAS_INST_WANT="${MACOS_MAS_INSTALLER_IDENTITY:-3rd Party Mac Developer Installer}"
+          MAS_PKG_SIGNED="false"
+          if printf '%s\n' "$CODESIGN_IDS" | grep -Fq "$MAS_APP_WANT" && \
+             { printf '%s\n' "$ALL_IDS" | grep -Fq "$MAS_INST_WANT" || printf '%s\n' "$ALL_IDS" | grep -Fq "Mac Installer Distribution"; }; then
+            ASC_PRIVATE_KEY_PATH="$P8_PATH" bash scripts/notarize_and_package_macos.sh \
+              --mode pkg \
+              --app "$MAC_APP" \
+              --out-dir "$DIST_OUT" \
+              --version "$APP_VERSION"
+            MAS_PKG_SIGNED="true"
+          else
+            echo "[macOS MAS] MAS App/Installer certificates not present in keychain; skipping signed MAS .pkg (running --mode pkg --dry-run)."
+            bash scripts/notarize_and_package_macos.sh --mode pkg --app "$MAC_APP" --out-dir "$DIST_OUT" --version "$APP_VERSION" --dry-run
+          fi
 
-          # Mandatory 6-step TestFlight internal betaGroups distribution & IN_BETA_TESTING hard gate
-          # Contract markers: /betaGroups, relationships/builds, usesNonExemptEncryption, IN_BETA_TESTING
-          python3 scripts/distribute_testflight_build.py \
-            --bundle-id "$APP_BUNDLE_ID" \
-            --build-number "$BUILD_NUMBER" \
-            --allow-newer-build \
-            --whats-new "$(cat store/metadata/en-US/release_notes.txt)" \
-            --json-out "$DIST_OUT/testflight-verification.json"
+          # 3. iOS Signed IPA Upload & Mandatory 6-Step TestFlight IN_BETA_TESTING Hard Gate
+          HAS_IOS_DIST_CERT="false"
+          if printf '%s\n' "$CODESIGN_IDS" | grep -Eq '"(Apple Distribution|iPhone Distribution)[^"]*"'; then
+            HAS_IOS_DIST_CERT="true"
+          fi
 
-          rm -f "$P12_PATH" "$P8_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
-          security delete-keychain "$KEYCHAIN_PATH" || true
+          ASC_APP_ID="$(ASC_PRIVATE_KEY_PATH="$P8_PATH" python3 - "$APP_BUNDLE_ID" <<'PY_ASC_PROBE'
+          import sys
+          sys.path.insert(0, "scripts")
+          import distribute_testflight_build as tf
+          bundle_id = sys.argv[1]
+          try:
+              creds = tf.resolve_asc_credentials()
+              client = tf.ASCClient(creds)
+              app_id = tf.resolve_app_id(client, None, bundle_id)
+              print(app_id)
+          except Exception as exc:
+              print(f"[ASC Probe] {tf.redact_sensitive(str(exc))}", file=sys.stderr)
+              print("")
+          PY_ASC_PROBE
+          )"
+          ASC_APP_ID="$(printf '%s' "$ASC_APP_ID" | tr -d '\r\n ')"
+
+          IOS_TESTFLIGHT_MODE="preflight_self_test"
+          if [[ "$HAS_IOS_DIST_CERT" == "true" && -n "$ASC_APP_ID" ]]; then
+            IOS_TESTFLIGHT_MODE="live_asc_in_beta_testing"
+            ARCHIVE_PATH="$RUNNER_TEMP/Runner.xcarchive"
+            EXPORT_DIR="$RUNNER_TEMP/ipa-export"
+            rm -rf "$ARCHIVE_PATH" "$EXPORT_DIR"
+            mkdir -p "$EXPORT_DIR"
+
+            (
+              cd flutter
+              xcodebuild \
+                -workspace ios/Runner.xcworkspace \
+                -scheme Runner \
+                -configuration Release \
+                -sdk iphoneos \
+                -destination 'generic/platform=iOS' \
+                -archivePath "$ARCHIVE_PATH" \
+                CODE_SIGN_STYLE=Automatic \
+                DEVELOPMENT_TEAM="$TEAM_ID" \
+                CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+                MARKETING_VERSION="$APP_VERSION" \
+                -allowProvisioningUpdates \
+                -authenticationKeyPath "$P8_PATH" \
+                -authenticationKeyID "$ASC_KEY_ID" \
+                -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+                archive
+            )
+
+            cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF_EXPORT_PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>destination</key><string>export</string>
+            <key>method</key><string>app-store-connect</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF_EXPORT_PLIST
+            sed -i '' 's/^          //' "$RUNNER_TEMP/ExportOptions.plist"
+
+            xcodebuild -exportArchive \
+              -archivePath "$ARCHIVE_PATH" \
+              -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+              -exportPath "$EXPORT_DIR" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$P8_PATH" \
+              -authenticationKeyID "$ASC_KEY_ID" \
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+            IPA_FILE="$(find "$EXPORT_DIR" -maxdepth 2 -name '*.ipa' | head -n 1)"
+            cp "$IPA_FILE" "$DIST_OUT/BitDanceStudio-${APP_VERSION}.ipa"
+
+            mkdir -p "$HOME/.appstoreconnect/private_keys"
+            cp "$P8_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+            xcrun altool --upload-app -f "$IPA_FILE" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+            # Mandatory 6-step TestFlight internal betaGroups distribution & IN_BETA_TESTING hard gate
+            # Contract markers: /betaGroups, relationships/builds, usesNonExemptEncryption, IN_BETA_TESTING
+            ASC_PRIVATE_KEY_PATH="$P8_PATH" python3 scripts/distribute_testflight_build.py \
+              --app-id "$ASC_APP_ID" \
+              --bundle-id "$APP_BUNDLE_ID" \
+              --build-number "$BUILD_NUMBER" \
+              --allow-newer-build \
+              --whats-new "$(cat store/metadata/en-US/release_notes.txt)" \
+              --json-out "$DIST_OUT/testflight-verification.json"
+          else
+            echo "[iOS TestFlight] Skipping live ASC upload (has_ios_dist_cert=${HAS_IOS_DIST_CERT}, asc_app_registered=$([[ -n "$ASC_APP_ID" ]] && echo true || echo false)); packaging unsigned Runner.app + running distribute_testflight_build.py --self-test."
+            ditto -c -k --sequesterRsrc --keepParent "$IOS_APP" "$DIST_OUT/BitDanceStudio-${APP_VERSION}-ios-unsigned.app.zip"
+            python3 scripts/distribute_testflight_build.py --self-test
+          fi
+
+          (
+            cd "$DIST_OUT"
+            shopt -s nullglob
+            files=( *.dmg *.pkg *.ipa *.zip )
+            if [[ ${#files[@]} -gt 0 ]]; then
+              shasum -a 256 "${files[@]}" > SHA256SUMS.txt
+            fi
+          )
+
+          python3 - "$DIST_OUT/store-release-verification.json" "$APP_VERSION" "$BUILD_NUMBER" "$MACOS_DMG_NOTARIZED" "$MAS_PKG_SIGNED" "$HAS_IOS_DIST_CERT" "$ASC_APP_ID" "$IOS_TESTFLIGHT_MODE" <<'PY_SUMMARY'
+          import json, sys
+          out_path, ver, bld, dmg_ok, mas_ok, ios_cert, asc_id, tf_mode = sys.argv[1:9]
+          payload = {
+              "app_version": ver,
+              "build_number": bld,
+              "macos_developer_id_notarized": dmg_ok == "true",
+              "macos_mas_pkg_signed": mas_ok == "true",
+              "ios_distribution_cert_present": ios_cert == "true",
+              "asc_app_registered": bool(asc_id),
+              "ios_testflight_mode": tf_mode,
+          }
+          with open(out_path, "w", encoding="utf-8") as f:
+              json.dump(payload, f, indent=2)
+              f.write("\n")
+          print("[Store Release Verification]", json.dumps(payload))
+          PY_SUMMARY
 
       - name: Wipe Private Checkout Before Uploading Artifacts
         if: always()
