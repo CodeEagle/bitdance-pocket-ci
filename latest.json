@@ -1,7 +1,33 @@
 {
-  "status": "failed",
-  "stage": "check:compliance",
-  "source_sha": "89656d04fb9bb79391f9adbb2c2e8a1596f912a4",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/52671147243",
-  "diagnostics": "\n> bitdance-pocket@1.23.0 check:compliance\n> node scripts/check_pocket_compliance.mjs\n\n[check:compliance] FAILED:\n  - src/nodes/exact-wave4-path-uv/exact-aniso-smear-grid-helpers.ts: line count 1126 exceeds 1000\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "b4a17b7b8601b5c2fd5f92620b1ec5109cea32f4",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/52673792811",
+  "sdk_version": "0.1.49",
+  "open_sdk_version": "0.1.54",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "macos_notarized": true,
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 4610002,
+    "app_pak_bytes": 62336,
+    "pocketjs_wasm_bytes": 2870008,
+    "macos_zip_bytes": 15883039,
+    "macos_dmg_bytes": 17376737,
+    "ios_zip_bytes": 12735266
+  }
 }
