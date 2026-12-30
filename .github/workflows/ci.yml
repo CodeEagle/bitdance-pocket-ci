@@ -387,6 +387,9 @@ jobs:
       sdk_version: ${{ steps.guest_build.outputs.sdk_version }}
       open_sdk_version: ${{ steps.guest_build.outputs.open_sdk_version }}
       bytecode_abi: ${{ steps.guest_build.outputs.bytecode_abi }}
+      ota_signed_production: ${{ steps.guest_build.outputs.ota_signed_production }}
+      ota_version: ${{ steps.guest_build.outputs.ota_version }}
+      ota_build: ${{ steps.guest_build.outputs.ota_build }}
     env:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
@@ -471,6 +474,9 @@ jobs:
           POCKET_SDK_ROOT: ${{ runner.temp }}/pocket-sdk
           POCKET_OPEN_SDK_DIR: ${{ github.workspace }}/pocket-open-sdk
           POCKET_INSTALLER_SCRIPT: ${{ github.workspace }}/pocket-installer/scripts/install_studio.mjs
+          CI_RUNNER_DIR: ${{ github.workspace }}/ci-runner
+          BITDANCE_OTA_PRIVATE_KEY_PEM: ${{ secrets.BITDANCE_OTA_PRIVATE_KEY_PEM }}
+          OTA_SIGNING_PRIVATE_KEY_BASE64: ${{ secrets.OTA_SIGNING_PRIVATE_KEY_BASE64 }}
         run: |
           set -euo pipefail
           SOURCE_SHA="$(git rev-parse HEAD)"
@@ -547,12 +553,49 @@ jobs:
           }
           run_gate "verify:bytecode-abi" verify_bytecode_abi
 
-          mkdir -p "$RUNNER_TEMP/guest-flutter-assets" "$RUNNER_TEMP/guest-web-dist"
+          mkdir -p "$RUNNER_TEMP/guest-flutter-assets" "$RUNNER_TEMP/guest-web-dist" "$RUNNER_TEMP/ota-delta-release"
           cp flutter/assets/app.qjbc \
              flutter/assets/app.pak \
              flutter/assets/app.bytecode.json \
              flutter/assets/guest-manifest.json \
              "$RUNNER_TEMP/guest-flutter-assets/"
+
+          build_and_verify_ota_delta() {
+            local ota_args=(
+              scripts/publish_ota_release.mjs
+              --skip-build
+              --build-dir "$RUNNER_TEMP/guest-flutter-assets"
+              --out-dir "$RUNNER_TEMP/ota-delta-release"
+              --source-sha "$SOURCE_SHA"
+            )
+            local verify_args=(
+              "$CI_RUNNER_DIR/scripts/verify_public_ota_assets.mjs"
+              --dir "$RUNNER_TEMP/ota-delta-release"
+              --public-config ota-public-config.json
+            )
+            if [[ -n "${BITDANCE_OTA_PRIVATE_KEY_PEM:-}" || -n "${OTA_SIGNING_PRIVATE_KEY_BASE64:-}" ]]; then
+              echo "ota_signed_production=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::BITDANCE_OTA_PRIVATE_KEY_PEM / OTA_SIGNING_PRIVATE_KEY_BASE64 not configured; running ephemeral Ed25519 self-check mode (will not publish public OTA release)."
+              ota_args+=(--allow-ephemeral-self-check)
+              verify_args+=(--allow-ephemeral-key)
+              echo "ota_signed_production=false" >> "$GITHUB_OUTPUT"
+            fi
+            node "${ota_args[@]}"
+            node "${verify_args[@]}"
+            local ota_ver ota_bld
+            ota_ver="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.RUNNER_TEMP + '/ota-delta-release/ota-release-notes.json', 'utf8')).version")"
+            ota_bld="$(node -p "JSON.parse(require('node:fs').readFileSync(process.env.RUNNER_TEMP + '/ota-delta-release/ota-release-notes.json', 'utf8')).build")"
+            echo "ota_version=${ota_ver}" >> "$GITHUB_OUTPUT"
+            echo "ota_build=${ota_bld}" >> "$GITHUB_OUTPUT"
+          }
+          if [[ -f scripts/publish_ota_release.mjs ]]; then
+            run_gate "build:ota-delta" build_and_verify_ota_delta
+          else
+            echo "ota_signed_production=false" >> "$GITHUB_OUTPUT"
+            echo "ota_version=1.23.0" >> "$GITHUB_OUTPUT"
+            echo "ota_build=230" >> "$GITHUB_OUTPUT"
+          fi
 
           (cd build/web && tar -czf ../PixelComposerPocket-web.tar.gz .)
           mv build/PixelComposerPocket-web.tar.gz "$RUNNER_TEMP/guest-web-dist/PixelComposerPocket-web.tar.gz"
@@ -619,6 +662,14 @@ jobs:
           path: ${{ runner.temp }}/guest-web-dist/*
           retention-days: 1
           if-no-files-found: error
+
+      - name: Upload Verified Public Incremental OTA Delta Release
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitdance-ota-delta-release
+          path: ${{ runner.temp }}/ota-delta-release/*
+          retention-days: 1
+          if-no-files-found: warn
 
   pocket-build-macos:
     name: Native macOS arm64 (.app/.dmg) + iOS arm64 Build (macOS Zero-Queue)
@@ -1464,6 +1515,81 @@ jobs:
           name: pixel-composer-pocket-android-arm64
           path: release-assets
 
+      - name: Download Verified Incremental OTA Delta Release
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: bitdance-ota-delta-release
+          path: ota-release-assets
+
+      - name: Publish Signed Incremental OTA Delta to Public GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLIC_REPO: ${{ github.repository }}
+          OTA_SIGNED_PRODUCTION: ${{ needs.pocket-guest-windows.outputs.ota_signed_production == 'true' && 'true' || 'false' }}
+          OTA_VERSION: ${{ needs.pocket-guest-windows.outputs.ota_version || '1.23.0' }}
+          OTA_BUILD: ${{ needs.pocket-guest-windows.outputs.ota_build || '230' }}
+          SOURCE_SHA: ${{ needs.pocket-build-macos.outputs.source_sha }}
+          ABI: ${{ needs.pocket-build-macos.outputs.bytecode_abi }}
+        run: |
+          set -euo pipefail
+          if [[ ! -d ota-release-assets || ! -f ota-release-assets/ota-latest.json ]]; then
+            echo "::notice::No OTA delta artifacts present for this run; skipping public OTA release."
+            exit 0
+          fi
+          if [[ "${OTA_SIGNED_PRODUCTION}" != "true" ]]; then
+            echo "::warning::OTA delta was built in ephemeral self-check mode (no production Ed25519 secret); skipping public GitHub Release publish."
+            exit 0
+          fi
+          node ci-runner/scripts/verify_public_ota_assets.mjs --dir ota-release-assets
+
+          IMMUTABLE_TAG="ota-v${OTA_VERSION}-b${OTA_BUILD}"
+          ROLLING_TAG="ota-latest"
+          cat > ota-release-notes.md <<EOF_OTA_NOTES
+          ## BitDance Studio v${OTA_VERSION} (Build ${OTA_BUILD}) — Signed Incremental OTA Delta
+
+          Ed25519-signed content-addressed incremental runtime & PAK delta published from \`${SOURCE_SHA:0:12}\` (QuickJS ABI \`${ABI}\`).
+
+          - **Immutable Tag**: \`${IMMUTABLE_TAG}\`
+          - **Rolling Latest Tag**: \`${ROLLING_TAG}\`
+          - **Public Repository**: \`${PUBLIC_REPO}\`
+          EOF_OTA_NOTES
+
+          publish_public_ota_tag() {
+            local tag="$1"
+            local title="$2"
+            local is_latest="$3"
+            if gh release view "$tag" --repo "$PUBLIC_REPO" >/dev/null 2>&1; then
+              gh release upload "$tag" ota-release-assets/* --clobber --repo "$PUBLIC_REPO"
+              if [[ "$is_latest" == "true" ]]; then
+                gh release edit "$tag" --title "$title" --notes-file ota-release-notes.md --latest --repo "$PUBLIC_REPO"
+              else
+                gh release edit "$tag" --title "$title" --notes-file ota-release-notes.md --repo "$PUBLIC_REPO"
+              fi
+            else
+              if [[ "$is_latest" == "true" ]]; then
+                gh release create "$tag" ota-release-assets/* --title "$title" --notes-file ota-release-notes.md --latest --repo "$PUBLIC_REPO"
+              else
+                gh release create "$tag" ota-release-assets/* --title "$title" --notes-file ota-release-notes.md --latest=false --repo "$PUBLIC_REPO"
+              fi
+            fi
+
+            # Prune stale <sha16> assets on rolling ota-latest AFTER uploading new assets and marking --latest
+            if [[ "$is_latest" == "true" ]]; then
+              local asset_name
+              while IFS= read -r asset_name; do
+                [[ -z "$asset_name" ]] && continue
+                if [[ ! -f "ota-release-assets/${asset_name}" ]]; then
+                  echo "Pruning stale rolling OTA asset: ${asset_name}"
+                  gh release delete-asset "$tag" "$asset_name" --yes --repo "$PUBLIC_REPO" || true
+                fi
+              done < <(gh release view "$tag" --repo "$PUBLIC_REPO" --json assets --jq '.assets[].name' 2>/dev/null || true)
+            fi
+          }
+
+          publish_public_ota_tag "$IMMUTABLE_TAG" "BitDance Studio OTA v${OTA_VERSION} (Build ${OTA_BUILD})" "false"
+          publish_public_ota_tag "$ROLLING_TAG" "BitDance Studio OTA Latest — v${OTA_VERSION} (Build ${OTA_BUILD})" "true"
+
       - name: Publish Latest Binary Release on Private GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
@@ -1518,8 +1644,8 @@ jobs:
               --repo "$REPO"
           fi
 
-          # Clean temporary installer artifacts off public CI repo once published to private repo
-          for art_id in $(GH_TOKEN="$PUBLIC_GH_TOKEN" gh api "repos/${PUBLIC_REPO}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[] | select(.name == "pixel-composer-pocket-macos-ios-web" or .name == "pixel-composer-pocket-android-arm64" or .name == "guest-flutter-assets" or .name == "guest-web-dist") | .id' 2>/dev/null || true); do
+          # Clean temporary installer & OTA artifacts off public CI repo once published
+          for art_id in $(GH_TOKEN="$PUBLIC_GH_TOKEN" gh api "repos/${PUBLIC_REPO}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[] | select(.name == "pixel-composer-pocket-macos-ios-web" or .name == "pixel-composer-pocket-android-arm64" or .name == "guest-flutter-assets" or .name == "guest-web-dist" or .name == "bitdance-ota-delta-release") | .id' 2>/dev/null || true); do
             GH_TOKEN="$PUBLIC_GH_TOKEN" gh api -X DELETE "repos/${PUBLIC_REPO}/actions/artifacts/${art_id}" >/dev/null 2>&1 || true
           done
 
