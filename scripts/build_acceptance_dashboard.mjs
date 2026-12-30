@@ -646,7 +646,7 @@ export function aggregateAcceptanceData({
   };
 }
 
-function buildDashboardCss() {
+export function buildDashboardCss() {
   return `:root{
   --bg:#0b0e14;--surface:#121722;--surface-2:#192130;--border:#263146;
   --text:#e8eef9;--muted:#8d9bb5;--accent:#4f8cff;--accent-2:#38d9a9;
@@ -733,13 +733,13 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .gif-card:hover{border-color:var(--accent);transform:translateY(-2px)}
 .gif-stage{aspect-ratio:4/3;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/16px 16px;display:grid;place-items:center;overflow:hidden;padding:8px;border-bottom:1px solid var(--border)}
 .gif-stage-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:#0c1018;border-bottom:1px solid var(--border)}
-.gif-pane{position:relative;aspect-ratio:1/1;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/14px 14px;border:1px solid rgba(255,255,255,.06);border-radius:8px;display:grid;place-items:center;overflow:hidden;padding:6px}
-.gif-pane-label{position:absolute;top:5px;left:5px;z-index:2;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:700;font-family:var(--mono);background:rgba(11,14,20,.84);border:1px solid rgba(255,255,255,.14);color:#cbd5e1;pointer-events:none;max-width:calc(100% - 10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gif-pane{position:relative;aspect-ratio:1/1;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/14px 14px;border:1px solid rgba(255,255,255,.06);border-radius:8px;display:grid;place-items:center;overflow:hidden;padding:24px 6px 6px}
+.gif-pane-label{position:absolute;top:4px;left:5px;z-index:2;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:700;font-family:var(--mono);background:rgba(11,14,20,.88);border:1px solid rgba(255,255,255,.14);color:#cbd5e1;pointer-events:none;max-width:calc(100% - 10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gif-pane-label.official-gif{color:#4ade80;border-color:rgba(34,197,94,.45)}
 .gif-pane-label.official-static{color:#cbd5e1;border-color:rgba(148,163,184,.35)}
 .gif-pane-label.official{color:#fcd34d;border-color:rgba(245,158,11,.4)}
 .gif-pane-label.ours{color:#93c5fd;border-color:rgba(79,140,255,.45)}
-.showcase-gif{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.showcase-gif{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .gif-body{padding:10px 11px;display:flex;flex-direction:column;gap:5px}
 .gif-card-hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .gif-title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
@@ -780,10 +780,16 @@ table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700
 .modal-body{padding:16px;overflow:auto;flex:1}
 .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:860px){.compare-grid{grid-template-columns:1fr}}
-.stage{background:#06090f;border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;overflow:auto}
+.stage{background:#06090f;border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:safe center;overflow:auto}
 .stage.checker{background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/20px 20px}
-.stage img{max-width:100%;max-height:66vh;object-fit:contain;border-radius:6px}
-.stage.zoomed img{max-width:none;max-height:none}
+.stage img,.stage canvas{max-width:100%;max-height:66vh;object-fit:contain;border-radius:6px}
+.stage.zoomed{align-items:flex-start}
+.stage.zoomed>*{margin-left:auto;margin-right:auto}
+.stage.zoomed img,.stage.zoomed canvas{max-width:none;max-height:none}
+.lb-fit-canvas{width:min(420px,100%);height:min(420px,60vh);max-width:100%;max-height:60vh;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.lb-player-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;margin-top:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px}
+.lb-scrubber{flex:1;min-width:160px;accent-color:var(--accent);cursor:pointer}
+.lb-frame-readout{font-family:var(--mono);font-size:12px;color:var(--text);min-width:108px;text-align:right}
 .btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);color:#061124;border-color:var(--accent)}
@@ -791,7 +797,270 @@ table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700
 `;
 }
 
-function buildDashboardJs() {
+export function decodeGifBuffer(arrayBuffer) {
+  const b = arrayBuffer instanceof Uint8Array ? arrayBuffer : new Uint8Array(arrayBuffer);
+  const len = b.length;
+  if (len < 14) throw new Error("GIF too short");
+  const magic = String.fromCharCode(b[0], b[1], b[2], b[3], b[4], b[5]);
+  if (magic !== "GIF87a" && magic !== "GIF89a") throw new Error("Invalid GIF header: " + magic);
+
+  const width = b[6] | (b[7] << 8);
+  const height = b[8] | (b[9] << 8);
+  const packed = b[10];
+  const gctFlag = (packed & 0x80) !== 0;
+  const gctSize = gctFlag ? 1 << ((packed & 7) + 1) : 0;
+  let pos = 13;
+  let gct = null;
+  if (gctFlag) {
+    gct = b.subarray(pos, pos + gctSize * 3);
+    pos += gctSize * 3;
+  }
+
+  const canvasBuf = new Uint8ClampedArray(width * height * 4);
+  const rawFrames = [];
+  let disposal = 0;
+  let hasTrans = false;
+  let delayCs = 0;
+  let transIndex = 0;
+
+  const lzwDecode = (minCodeSize, data, pixelCount) => {
+    const out = new Uint8Array(pixelCount);
+    const clearCode = 1 << minCodeSize;
+    const eoiCode = clearCode + 1;
+    const prefix = new Int32Array(4096);
+    const suffix = new Uint8Array(4096);
+    const stack = new Uint8Array(4096);
+    let codeSize = minCodeSize + 1;
+    let nextCode = eoiCode + 1;
+    let prevCode = -1;
+    let firstChar = 0;
+    let bitPos = 0;
+    let outPos = 0;
+    const totalBits = data.length * 8;
+
+    const readCode = () => {
+      if (bitPos + codeSize > totalBits) return -1;
+      let byteIdx = bitPos >> 3;
+      let bitOff = bitPos & 7;
+      let val = (data[byteIdx] | ((data[byteIdx + 1] || 0) << 8) | ((data[byteIdx + 2] || 0) << 16)) >> bitOff;
+      bitPos += codeSize;
+      return val & ((1 << codeSize) - 1);
+    };
+
+    while (outPos < pixelCount) {
+      const code = readCode();
+      if (code < 0 || code === eoiCode) break;
+      if (code === clearCode) {
+        codeSize = minCodeSize + 1;
+        nextCode = eoiCode + 1;
+        prevCode = -1;
+        continue;
+      }
+      if (prevCode === -1) {
+        if (code < clearCode) {
+          out[outPos++] = code;
+          firstChar = code;
+          prevCode = code;
+        }
+        continue;
+      }
+      let cur = code;
+      let sp = 0;
+      if (cur >= nextCode) {
+        stack[sp++] = firstChar;
+        cur = prevCode;
+      }
+      while (cur >= clearCode && sp < 4096) {
+        stack[sp++] = suffix[cur];
+        cur = prefix[cur];
+      }
+      firstChar = cur & 0xff;
+      stack[sp++] = firstChar;
+      while (sp > 0 && outPos < pixelCount) {
+        out[outPos++] = stack[--sp];
+      }
+      if (nextCode < 4096) {
+        prefix[nextCode] = prevCode;
+        suffix[nextCode] = firstChar;
+        nextCode++;
+        if (nextCode === (1 << codeSize) && codeSize < 12) codeSize++;
+      }
+      prevCode = code;
+    }
+    return out;
+  };
+
+  while (pos < len) {
+    const intro = b[pos++];
+    if (intro === 0x3b) break;
+    if (intro === 0x21) {
+      if (pos >= len) break;
+      const label = b[pos++];
+      if (label === 0xf9 && pos + 5 <= len) {
+        const bsize = b[pos++];
+        const gpacked = b[pos];
+        disposal = (gpacked >> 2) & 7;
+        hasTrans = (gpacked & 1) !== 0;
+        delayCs = b[pos + 1] | (b[pos + 2] << 8);
+        transIndex = b[pos + 3];
+        pos += bsize;
+        while (pos < len) {
+          const s = b[pos++];
+          if (s === 0) break;
+          pos += s;
+        }
+      } else {
+        while (pos < len) {
+          const s = b[pos++];
+          if (s === 0) break;
+          pos += s;
+        }
+      }
+      continue;
+    }
+    if (intro === 0x2c && pos + 9 <= len) {
+      const left = b[pos] | (b[pos + 1] << 8);
+      const top = b[pos + 2] | (b[pos + 3] << 8);
+      const w = b[pos + 4] | (b[pos + 5] << 8);
+      const h = b[pos + 6] | (b[pos + 7] << 8);
+      const ipacked = b[pos + 8];
+      pos += 9;
+      const lctFlag = (ipacked & 0x80) !== 0;
+      const interlaced = (ipacked & 0x40) !== 0;
+      const lctSize = lctFlag ? 1 << ((ipacked & 7) + 1) : 0;
+      let ct = gct;
+      if (lctFlag) {
+        ct = b.subarray(pos, pos + lctSize * 3);
+        pos += lctSize * 3;
+      }
+      const minCodeSize = b[pos++];
+      const chunks = [];
+      let totalSub = 0;
+      while (pos < len) {
+        const s = b[pos++];
+        if (s === 0) break;
+        const end = Math.min(len, pos + s);
+        chunks.push(b.subarray(pos, end));
+        totalSub += end - pos;
+        pos = end;
+      }
+      const lzwData = new Uint8Array(totalSub);
+      let off = 0;
+      for (let i = 0; i < chunks.length; i++) {
+        lzwData.set(chunks[i], off);
+        off += chunks[i].length;
+      }
+      const indices = lzwDecode(minCodeSize, lzwData, w * h);
+      const prevCanvas = disposal === 3 ? new Uint8ClampedArray(canvasBuf) : null;
+      if (ct && w > 0 && h > 0) {
+        const passStarts = interlaced ? [0, 4, 2, 1] : [0];
+        const passSteps = interlaced ? [8, 8, 4, 2] : [1];
+        let srcRow = 0;
+        for (let p = 0; p < passStarts.length; p++) {
+          for (let y = passStarts[p]; y < h; y += passSteps[p]) {
+            const dy = top + y;
+            if (dy >= 0 && dy < height) {
+              const rowOff = srcRow * w;
+              for (let x = 0; x < w; x++) {
+                const ci = indices[rowOff + x];
+                if (hasTrans && ci === transIndex) continue;
+                const dx = left + x;
+                if (dx < 0 || dx >= width) continue;
+                const dst = (dy * width + dx) * 4;
+                const cOff = ci * 3;
+                canvasBuf[dst] = ct[cOff] || 0;
+                canvasBuf[dst + 1] = ct[cOff + 1] || 0;
+                canvasBuf[dst + 2] = ct[cOff + 2] || 0;
+                canvasBuf[dst + 3] = 255;
+              }
+            }
+            srcRow++;
+          }
+        }
+      }
+      rawFrames.push({ rgba: new Uint8ClampedArray(canvasBuf), delayCs });
+      if (disposal === 2) {
+        for (let y = 0; y < h; y++) {
+          const dy = top + y;
+          if (dy < 0 || dy >= height) continue;
+          for (let x = 0; x < w; x++) {
+            const dx = left + x;
+            if (dx < 0 || dx >= width) continue;
+            const dst = (dy * width + dx) * 4;
+            canvasBuf[dst] = 0;
+            canvasBuf[dst + 1] = 0;
+            canvasBuf[dst + 2] = 0;
+            canvasBuf[dst + 3] = 0;
+          }
+        }
+      } else if (disposal === 3 && prevCanvas) {
+        canvasBuf.set(prevCanvas);
+      }
+      disposal = 0;
+      hasTrans = false;
+      delayCs = 0;
+      transIndex = 0;
+      continue;
+    }
+    break;
+  }
+
+  const allZero = rawFrames.length > 0 && rawFrames.every((f) => f.delayCs === 0);
+  let cursorMs = 0;
+  const frames = rawFrames.map((f) => {
+    const delayMs = allZero ? 100 : f.delayCs > 0 ? f.delayCs * 10 : 100;
+    const startMs = cursorMs;
+    const endMs = cursorMs + delayMs;
+    cursorMs = endMs;
+    const imageData =
+      typeof ImageData === "function"
+        ? new ImageData(f.rgba, width, height)
+        : { width, height, data: f.rgba };
+    return { imageData, delayMs, startMs, endMs };
+  });
+  const totalDurationMs = cursorMs > 0 ? cursorMs : 100;
+  return { width, height, frames, totalDurationMs, isAnimated: frames.length > 1 };
+}
+
+export function computeLockstepFrameIndices(officialSeq, oursSeq, elapsedMs) {
+  const findFrame = (seq, ms) => {
+    if (!seq || !seq.frames || seq.frames.length <= 1) return 0;
+    const total = seq.totalDurationMs > 0 ? seq.totalDurationMs : seq.frames.length * 100;
+    const t = ((ms % total) + total) % total;
+    for (let i = 0; i < seq.frames.length; i++) {
+      if (t >= seq.frames[i].startMs && t < seq.frames[i].endMs) return i;
+    }
+    return seq.frames.length - 1;
+  };
+  const offAnim = Boolean(officialSeq && officialSeq.frames && officialSeq.frames.length > 1);
+  const oursAnim = Boolean(oursSeq && oursSeq.frames && oursSeq.frames.length > 1);
+  if (offAnim && oursAnim) {
+    const offDur = officialSeq.totalDurationMs > 0 ? officialSeq.totalDurationMs : officialSeq.frames.length * 100;
+    const oursDur = oursSeq.totalDurationMs > 0 ? oursSeq.totalDurationMs : oursSeq.frames.length * 100;
+    const nearEqual = Math.abs(offDur - oursDur) <= 80;
+    const cycleMs = nearEqual ? oursDur : Math.max(oursDur, offDur);
+    const phase = (((elapsedMs % cycleMs) + cycleMs) % cycleMs) / cycleMs;
+    const oursIdx = findFrame(oursSeq, phase * oursDur);
+    const officialIdx =
+      nearEqual && officialSeq.frames.length === oursSeq.frames.length
+        ? oursIdx
+        : findFrame(officialSeq, phase * offDur);
+    return { officialIdx, oursIdx, phase, cycleMs };
+  }
+  if (oursAnim) {
+    const cycleMs = oursSeq.totalDurationMs > 0 ? oursSeq.totalDurationMs : oursSeq.frames.length * 100;
+    const phase = (((elapsedMs % cycleMs) + cycleMs) % cycleMs) / cycleMs;
+    return { officialIdx: 0, oursIdx: findFrame(oursSeq, phase * cycleMs), phase, cycleMs };
+  }
+  if (offAnim) {
+    const cycleMs = officialSeq.totalDurationMs > 0 ? officialSeq.totalDurationMs : officialSeq.frames.length * 100;
+    const phase = (((elapsedMs % cycleMs) + cycleMs) % cycleMs) / cycleMs;
+    return { officialIdx: findFrame(officialSeq, phase * cycleMs), oursIdx: 0, phase, cycleMs };
+  }
+  return { officialIdx: 0, oursIdx: 0, phase: 0, cycleMs: 1000 };
+}
+
+export function buildDashboardJs() {
   return `(() => {
   const state = {
     data: null,
@@ -803,6 +1072,7 @@ function buildDashboardJs() {
     gifSort: "rmse_desc",
     gifQuery: "",
     gifCompareMode: true,
+    gifPaused: false,
     filteredGifs: [],
     tblPlat: "all",
     tblStatus: "all",
@@ -813,38 +1083,286 @@ function buildDashboardJs() {
     lbCompare: false,
     lbGifMode: "official", // "official" | "triptych" | "ours"
     lbZoom: 0, // 0=fit, 1=1:1, 2=2x, 4=4x
+    lbPaused: false,
+    lbElapsedMs: 0,
   };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  function syncReplayImgs(imgs) {
-    const list = Array.from(imgs || []).filter((img) => img && (img.dataset.baseSrc || img.getAttribute("src")));
-    if (!list.length) return;
-    const token = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6);
-    const targets = list.map((img) => {
-      const base = img.dataset.baseSrc || img.getAttribute("src").split("?")[0];
-      img.dataset.baseSrc = base;
-      return { img, url: base + "?sync=" + token };
-    });
-    const preload = targets.map(
-      ({ url }) =>
-        new Promise((resolve) => {
-          const probe = new Image();
-          probe.onload = () => resolve();
-          probe.onerror = () => resolve();
-          probe.src = url;
-        }),
-    );
-    const timeout = new Promise((resolve) => setTimeout(resolve, 350));
-    Promise.race([Promise.all(preload), timeout]).then(() => {
-      requestAnimationFrame(() => {
-        for (const { img, url } of targets) {
-          img.src = url;
-        }
+  ${decodeGifBuffer.toString()}
+
+  ${computeLockstepFrameIndices.toString()}
+
+  const MAX_SEQ_CACHE = 96;
+  const seqCache = new Map(); // url -> decoded sequence
+  const seqInFlight = new Map(); // url -> Promise
+  const visibleCards = new Set(); // Element (.gif-card)
+  const cardEpochOffsets = new WeakMap(); // Element -> number
+  let cardObserver = null;
+  let globalPlayElapsedMs = 0;
+  let lastRafTs = 0;
+  let rafHandle = 0;
+
+  function touchCache(url, seq) {
+    if (seqCache.has(url)) seqCache.delete(url);
+    seqCache.set(url, seq);
+    if (seqCache.size > MAX_SEQ_CACHE) {
+      const activeUrls = new Set();
+      visibleCards.forEach((card) => {
+        card.querySelectorAll("canvas.sync-canvas").forEach((c) => {
+          if (c.dataset.baseSrc) activeUrls.add(c.dataset.baseSrc);
+        });
       });
+      document.querySelectorAll("#lbBody canvas.lb-sync-canvas").forEach((c) => {
+        if (c.dataset.baseSrc) activeUrls.add(c.dataset.baseSrc);
+      });
+      for (const [k, v] of seqCache.entries()) {
+        if (seqCache.size <= MAX_SEQ_CACHE) break;
+        if (activeUrls.has(k)) continue;
+        if (v && v.frames) {
+          for (const f of v.frames) {
+            if (f.bitmap && typeof f.bitmap.close === "function") f.bitmap.close();
+          }
+        }
+        seqCache.delete(k);
+      }
+    }
+  }
+
+  async function loadMediaSequence(url) {
+    if (!url) return null;
+    if (seqCache.has(url)) {
+      const cached = seqCache.get(url);
+      touchCache(url, cached);
+      return cached;
+    }
+    if (seqInFlight.has(url)) return seqInFlight.get(url);
+    const task = (async () => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const buf = await res.arrayBuffer();
+        const u8 = new Uint8Array(buf);
+        const isGif = u8.length >= 6 && u8[0] === 0x47 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x38;
+        let seq;
+        if (isGif) {
+          seq = decodeGifBuffer(u8);
+        } else {
+          const blob = new Blob([u8]);
+          let bitmap = null;
+          let w = 0;
+          let h = 0;
+          if (typeof createImageBitmap === "function") {
+            bitmap = await createImageBitmap(blob);
+            w = bitmap.width;
+            h = bitmap.height;
+          } else {
+            const objUrl = URL.createObjectURL(blob);
+            bitmap = await new Promise((resolve, reject) => {
+              const img = new Image();
+              img.onload = () => { URL.revokeObjectURL(objUrl); resolve(img); };
+              img.onerror = (e) => { URL.revokeObjectURL(objUrl); reject(e); };
+              img.src = objUrl;
+            });
+            w = bitmap.naturalWidth || bitmap.width;
+            h = bitmap.naturalHeight || bitmap.height;
+          }
+          seq = {
+            width: w,
+            height: h,
+            frames: [{ bitmap, delayMs: 1000, startMs: 0, endMs: 1000 }],
+            totalDurationMs: 1000,
+            isAnimated: false,
+          };
+        }
+        touchCache(url, seq);
+        return seq;
+      } catch (_err) {
+        return null;
+      } finally {
+        seqInFlight.delete(url);
+      }
+    })();
+    seqInFlight.set(url, task);
+    return task;
+  }
+
+  function paintCanvasFrame(canvas, seq, frameIdx) {
+    if (!canvas || !seq || !seq.frames || !seq.frames.length) return;
+    const idx = Math.max(0, Math.min(frameIdx, seq.frames.length - 1));
+    if (canvas._paintedSeq === seq && canvas._paintedIdx === idx) return;
+    if (canvas.width !== seq.width || canvas.height !== seq.height) {
+      canvas.width = seq.width;
+      canvas.height = seq.height;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    const frame = seq.frames[idx];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (frame.imageData) {
+      ctx.putImageData(frame.imageData, 0, 0);
+    } else if (frame.bitmap) {
+      ctx.drawImage(frame.bitmap, 0, 0, seq.width, seq.height);
+    }
+    canvas._paintedSeq = seq;
+    canvas._paintedIdx = idx;
+    canvas.dataset.frameIndex = String(idx);
+    canvas.dataset.frameCount = String(seq.frames.length);
+  }
+
+  function paintContainerPair(container, elapsedMs) {
+    if (!container) return null;
+    const offCanvas = container.querySelector('canvas.sync-canvas[data-role="official"]');
+    const oursCanvas = container.querySelector('canvas.sync-canvas[data-role="ours"]');
+    const offSeq = offCanvas ? seqCache.get(offCanvas.dataset.baseSrc) : null;
+    const oursSeq = oursCanvas ? seqCache.get(oursCanvas.dataset.baseSrc) : null;
+    if (!offSeq && !oursSeq) return null;
+    const lock = computeLockstepFrameIndices(offSeq, oursSeq, elapsedMs);
+    if (offCanvas && offSeq) paintCanvasFrame(offCanvas, offSeq, lock.officialIdx);
+    if (oursCanvas && oursSeq) paintCanvasFrame(oursCanvas, oursSeq, lock.oursIdx);
+    return { offSeq, oursSeq, lock };
+  }
+
+  function updateLightboxPlayerHud(painted) {
+    const readout = $("lbFrameReadout");
+    const scrubber = $("lbFrameScrubber");
+    if (!readout && !scrubber) return;
+    const primarySeq = (painted && (painted.oursSeq && painted.oursSeq.frames.length > 1 ? painted.oursSeq : painted.offSeq || painted.oursSeq)) || null;
+    if (!primarySeq || !primarySeq.frames.length) return;
+    const total = primarySeq.frames.length;
+    const idx = primarySeq === painted.oursSeq ? painted.lock.oursIdx : painted.lock.officialIdx;
+    if (scrubber) {
+      scrubber.max = String(Math.max(0, total - 1));
+      scrubber.value = String(idx);
+      scrubber.disabled = total <= 1;
+    }
+    if (readout) {
+      readout.textContent = "Frame " + (idx + 1) + " / " + total;
+    }
+  }
+
+  function paintAllVisibleNow() {
+    const lbOpen = $("lightboxModal") && $("lightboxModal").classList.contains("open") && state.lbType === "gif";
+    if (lbOpen) {
+      const painted = paintContainerPair($("lbBody"), state.lbElapsedMs);
+      if (painted) updateLightboxPlayerHud(painted);
+    }
+    if (state.activeView === "showcase-gifs") {
+      visibleCards.forEach((card) => {
+        const offset = cardEpochOffsets.get(card) || 0;
+        paintContainerPair(card, Math.max(0, globalPlayElapsedMs - offset));
+      });
+    }
+  }
+
+  function ensureCardLoaded(card) {
+    if (!card) return;
+    card.querySelectorAll("canvas.sync-canvas").forEach((c) => {
+      const url = c.dataset.baseSrc;
+      if (url && !seqCache.has(url)) {
+        loadMediaSequence(url).then(() => paintAllVisibleNow());
+      }
     });
   }
+
+  function shouldRunMasterClock() {
+    const lbOpen = $("lightboxModal") && $("lightboxModal").classList.contains("open") && state.lbType === "gif";
+    if (lbOpen && !state.lbPaused) return true;
+    if (state.activeView === "showcase-gifs" && !state.gifPaused && visibleCards.size > 0) return true;
+    return false;
+  }
+
+  function masterClockTick(ts) {
+    rafHandle = 0;
+    if (!shouldRunMasterClock()) {
+      lastRafTs = 0;
+      return;
+    }
+    const dt = lastRafTs ? Math.min(100, Math.max(0, ts - lastRafTs)) : 0;
+    lastRafTs = ts;
+    const lbOpen = $("lightboxModal") && $("lightboxModal").classList.contains("open") && state.lbType === "gif";
+    if (state.activeView === "showcase-gifs" && !state.gifPaused) {
+      globalPlayElapsedMs += dt;
+    }
+    if (lbOpen && !state.lbPaused) {
+      state.lbElapsedMs += dt;
+    }
+    paintAllVisibleNow();
+    rafHandle = requestAnimationFrame(masterClockTick);
+  }
+
+  function kickMasterClock() {
+    paintAllVisibleNow();
+    if (!rafHandle && shouldRunMasterClock()) {
+      lastRafTs = 0;
+      rafHandle = requestAnimationFrame(masterClockTick);
+    }
+  }
+
+  function resetGlobalClockToZero() {
+    globalPlayElapsedMs = 0;
+    visibleCards.forEach((card) => cardEpochOffsets.delete(card));
+    paintAllVisibleNow();
+    kickMasterClock();
+  }
+
+  function stepLightboxFrame(delta) {
+    const lbBody = $("lbBody");
+    if (!lbBody) return;
+    const offCanvas = lbBody.querySelector('canvas.sync-canvas[data-role="official"]');
+    const oursCanvas = lbBody.querySelector('canvas.sync-canvas[data-role="ours"]');
+    const offSeq = offCanvas ? seqCache.get(offCanvas.dataset.baseSrc) : null;
+    const oursSeq = oursCanvas ? seqCache.get(oursCanvas.dataset.baseSrc) : null;
+    const primarySeq = oursSeq && oursSeq.frames.length > 1 ? oursSeq : offSeq || oursSeq;
+    if (!primarySeq || primarySeq.frames.length <= 1) return;
+    state.lbPaused = true;
+    const btnPP = $("btnLbPlayPause");
+    if (btnPP) btnPP.textContent = "▶ Play";
+    const curLock = computeLockstepFrameIndices(offSeq, oursSeq, state.lbElapsedMs);
+    const curIdx = primarySeq === oursSeq ? curLock.oursIdx : curLock.officialIdx;
+    const n = primarySeq.frames.length;
+    const nextIdx = ((curIdx + delta) % n + n) % n;
+    const targetFrame = primarySeq.frames[nextIdx];
+    const total = primarySeq.totalDurationMs || n * 100;
+    const u = (targetFrame.startMs + Math.min(1, targetFrame.delayMs * 0.25)) / total;
+    state.lbElapsedMs = u * curLock.cycleMs;
+    paintAllVisibleNow();
+  }
+
+  function seekLightboxToFrameIndex(targetIdx) {
+    const lbBody = $("lbBody");
+    if (!lbBody) return;
+    const offCanvas = lbBody.querySelector('canvas.sync-canvas[data-role="official"]');
+    const oursCanvas = lbBody.querySelector('canvas.sync-canvas[data-role="ours"]');
+    const offSeq = offCanvas ? seqCache.get(offCanvas.dataset.baseSrc) : null;
+    const oursSeq = oursCanvas ? seqCache.get(oursCanvas.dataset.baseSrc) : null;
+    const primarySeq = oursSeq && oursSeq.frames.length > 1 ? oursSeq : offSeq || oursSeq;
+    if (!primarySeq || primarySeq.frames.length <= 1) return;
+    const curLock = computeLockstepFrameIndices(offSeq, oursSeq, state.lbElapsedMs);
+    const idx = Math.max(0, Math.min(primarySeq.frames.length - 1, Number(targetIdx) || 0));
+    const targetFrame = primarySeq.frames[idx];
+    const total = primarySeq.totalDurationMs || primarySeq.frames.length * 100;
+    const u = (targetFrame.startMs + Math.min(1, targetFrame.delayMs * 0.25)) / total;
+    state.lbElapsedMs = u * curLock.cycleMs;
+    paintAllVisibleNow();
+  }
+
+  window.__BITDANCE_SYNC_PLAYER__ = {
+    decodeGifBuffer,
+    computeLockstepFrameIndices,
+    getState: () => ({
+      activeView: state.activeView,
+      gifPaused: state.gifPaused,
+      lbPaused: state.lbPaused,
+      lbZoom: state.lbZoom,
+      globalPlayElapsedMs,
+      lbElapsedMs: state.lbElapsedMs,
+      cacheSize: seqCache.size,
+      visibleCardCount: visibleCards.size,
+    }),
+  };
 
   function resolveInitialView() {
     const h = (window.location.hash || "").replace(/^#/, "");
@@ -874,6 +1392,7 @@ function buildDashboardJs() {
     }
     document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     document.querySelectorAll(".view-pane").forEach((p) => p.classList.toggle("active", p.id === "view-" + view));
+    kickMasterClock();
   }
 
   function renderAll() {
@@ -1124,6 +1643,12 @@ function buildDashboardJs() {
       return;
     }
 
+    if (cardObserver) {
+      cardObserver.disconnect();
+      cardObserver = null;
+    }
+    visibleCards.clear();
+
     grid.innerHTML = list
       .map((g, idx) => {
         const displayTitle = g.canonicalName || g.title || g.name;
@@ -1135,19 +1660,22 @@ function buildDashboardJs() {
         const offLabel = g.officialIsAnimated
           ? "Official GIF · " + (g.officialFrames || 1) + "f · " + offDurStr
           : "Official Static";
-        const oursLabel = "Ours · " + fEval + "/" + g.framesTotal + "f · " + durStr + " @ " + fpsVal + "fps";
-        const warnStaticMismatch = Boolean(g.officialIsAnimated && !g.isAnimated);
+        const oursIsAnimated = Boolean(g.isAnimated) && (g.framesUnique || 1) > 1;
+        const oursLabel = oursIsAnimated
+          ? "Ours · " + fEval + "/" + g.framesTotal + "f · " + durStr + " @ " + fpsVal + "fps"
+          : "Ours Static · " + (g.width || 0) + "×" + (g.height || 0);
+        const warnStaticMismatch = Boolean(g.officialIsAnimated && !oursIsAnimated);
         const warnIncomplete = g.fullDuration === false || fEval < g.framesTotal;
         const warnDrift = g.durationAligned === false || Number(g.durationDeltaSec || 0) > 0.025;
         const stageHtml =
           state.gifCompareMode && g.officialSrc
             ? '<div class="gif-stage-pair">' +
               '<div class="gif-pane"><span class="gif-pane-label ' + offCls + '">' + offLabel + '</span>' +
-              '<img class="showcase-gif sync-img" loading="lazy" data-base-src="./' + esc(g.officialSrc) + '" src="./' + esc(g.officialSrc) + '" alt="Official ' + esc(displayTitle) + '"></div>' +
+              '<canvas class="showcase-gif sync-canvas" data-role="official" data-base-src="./' + esc(g.officialSrc) + '" aria-label="Official ' + esc(displayTitle) + '"></canvas></div>' +
               '<div class="gif-pane"><span class="gif-pane-label ours">' + oursLabel + '</span>' +
-              '<img class="showcase-gif sync-img" loading="lazy" data-base-src="./' + esc(g.gifSrc) + '" src="./' + esc(g.gifSrc) + '" alt="' + esc(displayTitle) + '"></div>' +
+              '<canvas class="showcase-gif sync-canvas" data-role="ours" data-base-src="./' + esc(g.gifSrc) + '" aria-label="' + esc(displayTitle) + '"></canvas></div>' +
               "</div>"
-            : '<div class="gif-stage"><img class="showcase-gif sync-img" loading="lazy" data-base-src="./' + esc(g.gifSrc) + '" src="./' + esc(g.gifSrc) + '" alt="' + esc(displayTitle) + '"></div>';
+            : '<div class="gif-stage"><canvas class="showcase-gif sync-canvas" data-role="ours" data-base-src="./' + esc(g.gifSrc) + '" aria-label="' + esc(displayTitle) + '"></canvas></div>';
 
         return (
           '<div class="gif-card" data-gidx="' + idx + '">' +
@@ -1165,23 +1693,50 @@ function buildDashboardJs() {
           (warnStaticMismatch ? '<span class="badge FAIL">STATIC MISMATCH</span>' : "") +
           (warnIncomplete ? '<span class="badge warn">INCOMPLETE FRAMES</span>' : "") +
           (warnDrift ? '<span class="badge warn">DURATION DRIFT</span>' : "") +
-          "<span>" + fEval + "/" + g.framesTotal + "f@" + fpsVal + "fps · " + durStr + "</span>" +
+          "<span>" + (oursIsAnimated ? fEval + "/" + g.framesTotal + "f@" + fpsVal + "fps · " + durStr : "Static") + "</span>" +
           "<span>" + g.width + "×" + g.height + "</span>" +
           "</div></div></div>"
         );
       })
       .join("");
 
-    grid.querySelectorAll(".gif-card").forEach((el) => {
+    const cards = Array.from(grid.querySelectorAll(".gif-card"));
+    if (typeof IntersectionObserver === "function") {
+      cardObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              visibleCards.add(entry.target);
+              ensureCardLoaded(entry.target);
+            } else {
+              visibleCards.delete(entry.target);
+            }
+          }
+          kickMasterClock();
+        },
+        { rootMargin: "250px" },
+      );
+    }
+    cards.forEach((el) => {
       const syncBtn = el.querySelector(".gif-sync-btn");
       if (syncBtn) {
         syncBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          syncReplayImgs(el.querySelectorAll("img.sync-img"));
+          cardEpochOffsets.set(el, globalPlayElapsedMs);
+          ensureCardLoaded(el);
+          paintContainerPair(el, 0);
+          kickMasterClock();
         });
       }
       el.addEventListener("click", () => openGifLightbox(list, Number(el.dataset.gidx)));
+      if (cardObserver) {
+        cardObserver.observe(el);
+      } else {
+        visibleCards.add(el);
+        ensureCardLoaded(el);
+      }
     });
+    kickMasterClock();
   }
 
   function getAvailableGifModes(item) {
@@ -1210,8 +1765,11 @@ function buildDashboardJs() {
     state.lbGifMode = item?.officialSrc ? "official" : item?.triptychSrc ? "triptych" : "ours";
     state.lbCompare = state.lbGifMode !== "ours";
     state.lbZoom = 0;
+    state.lbPaused = false;
+    state.lbElapsedMs = 0;
     renderLightbox();
     $("lightboxModal").classList.add("open");
+    kickMasterClock();
   }
 
   function renderLightbox() {
@@ -1223,6 +1781,7 @@ function buildDashboardJs() {
       const displayTitle = item.canonicalName || item.title || item.name;
       const fpsVal = item.rawFps || item.fps || 30;
       const fEval = item.framesEvaluated || item.framesExported || 1;
+      const oursIsAnimated = Boolean(item.isAnimated) && (item.framesUnique || 1) > 1;
       const modes = getAvailableGifModes(item);
       if (!modes.includes(state.lbGifMode)) state.lbGifMode = modes[0];
 
@@ -1239,21 +1798,33 @@ function buildDashboardJs() {
       const zoomLabel = state.lbZoom === 0 ? "Zoom: Fit" : "Zoom: " + state.lbZoom + "x";
       $("btnZoom").textContent = zoomLabel;
 
-      const scaleStyle =
+      const logicalW = item.width || item.officialWidth || 128;
+      const logicalH = item.height || item.officialHeight || logicalW;
+      const baseDisplayW = logicalW <= 64 ? logicalW * 2 : logicalW;
+      const targetPx = Math.round(baseDisplayW * state.lbZoom);
+      const sharedCanvasClass = state.lbZoom === 0 ? "showcase-gif sync-canvas lb-sync-canvas lb-fit-canvas" : "showcase-gif sync-canvas lb-sync-canvas";
+      const sharedScaleStyle =
         state.lbZoom > 0
-          ? ' style="width:' + Math.round((item.renderedWidth || item.width || 128) * state.lbZoom) + 'px;max-width:none;max-height:none"'
-          : "";
-      const offScaleStyle =
-        state.lbZoom > 0
-          ? ' style="width:' + Math.round((item.officialWidth || item.renderedWidth || item.width || 128) * state.lbZoom) + 'px;max-width:none;max-height:none"'
+          ? ' style="width:' + targetPx + 'px;height:auto;aspect-ratio:' + logicalW + '/' + logicalH + ';max-width:none;max-height:none"'
           : "";
 
       const durActual = Number(item.actualDurationSec || 0).toFixed(2);
       const durExpected = Number(item.expectedDurationSec || 0).toFixed(2);
       const durDelta = Number(item.durationDeltaSec || 0).toFixed(3);
-      const warnStaticMismatch = Boolean(item.officialIsAnimated && !item.isAnimated);
+      const warnStaticMismatch = Boolean(item.officialIsAnimated && !oursIsAnimated);
       const warnIncomplete = item.fullDuration === false || fEval < item.framesTotal;
       const warnDrift = item.durationAligned === false || Number(item.durationDeltaSec || 0) > 0.025;
+      const oursChipLabel = oursIsAnimated
+        ? "Ours · " + fEval + "/" + item.framesTotal + "f · " + durActual + "s @ " + fpsVal + "fps"
+        : "Ours Static · " + (item.width || 0) + "×" + (item.height || 0);
+      const playerBarHtml =
+        '<div class="lb-player-bar">' +
+        '<button id="btnLbPlayPause" class="btn" type="button">' + (state.lbPaused ? "▶ Play" : "⏸ Pause") + "</button>" +
+        '<button id="btnLbPrevFrame" class="btn" type="button">◀ Prev Frame</button>' +
+        '<button id="btnLbNextFrame" class="btn" type="button">▶ Next Frame</button>' +
+        '<input id="lbFrameScrubber" class="lb-scrubber" type="range" min="0" max="0" value="0" step="1" aria-label="Frame Scrubber">' +
+        '<span id="lbFrameReadout" class="lb-frame-readout">Frame 1 / 1</span>' +
+        "</div>";
       const metaChips =
         '<div class="meta-row">' +
         '<span class="chip accent">' + (item.packTag === "new50" ? "New v1.22" : "Classic 113") + "</span>" +
@@ -1272,7 +1843,7 @@ function buildDashboardJs() {
 
       const tripFallbackStyle =
         state.lbZoom > 0
-          ? ' style="width:' + Math.round((item.renderedWidth || item.width || 128) * 3 * state.lbZoom) + 'px;max-width:none;max-height:none"'
+          ? ' style="width:' + Math.round(targetPx * 3) + 'px;max-width:none;max-height:none"'
           : "";
 
       if (state.lbGifMode === "official" && item.officialSrc) {
@@ -1284,21 +1855,21 @@ function buildDashboardJs() {
           '<div class="compare-grid">' +
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
           '<div class="' + offChipCls + '">' + offChip + "</div>" +
-          '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.officialSrc) + '" src="./' + esc(item.officialSrc) + '"' + offScaleStyle + ' alt="Official Reference"></div>' +
+          '<canvas class="' + sharedCanvasClass + '" data-role="official" data-base-src="./' + esc(item.officialSrc) + '"' + sharedScaleStyle + ' aria-label="Official Reference"></canvas></div>' +
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
-          '<div class="chip accent">Ours · ' + fEval + "/" + item.framesTotal + "f · " + durActual + "s @ " + fpsVal + "fps</div>" +
-          '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.gifSrc) + '" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="BitDance GIF"></div>' +
-          "</div>" + metaChips;
+          '<div class="chip accent">' + oursChipLabel + "</div>" +
+          '<canvas class="' + sharedCanvasClass + '" data-role="ours" data-base-src="./' + esc(item.gifSrc) + '"' + sharedScaleStyle + ' aria-label="BitDance GIF"></canvas></div>' +
+          "</div>" + playerBarHtml + metaChips;
       } else if (state.lbGifMode === "triptych" && item.triptychSrc) {
         body.innerHTML =
           '<div class="compare-grid">' +
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
-          '<div class="chip accent">Animated GIF (' + fEval + "/" + item.framesTotal + "f @ " + fpsVal + "fps)</div>" +
-          '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.gifSrc) + '" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="GIF"></div>' +
+          '<div class="chip accent">' + oursChipLabel + "</div>" +
+          '<canvas class="' + sharedCanvasClass + '" data-role="ours" data-base-src="./' + esc(item.gifSrc) + '"' + sharedScaleStyle + ' aria-label="GIF"></canvas></div>' +
           '<div class="stage' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
           '<div class="chip">Expected | Actual | 4x Diff Heatmap</div>' +
           '<img id="lbTriptychImg" class="showcase-gif" src="./' + esc(item.triptychSrc) + '"' + tripFallbackStyle + ' alt="Triptych"></div>' +
-          "</div>" + metaChips;
+          "</div>" + playerBarHtml + metaChips;
         if (state.lbZoom > 0) {
           const tripImg = $("lbTriptychImg");
           if (tripImg) {
@@ -1316,8 +1887,36 @@ function buildDashboardJs() {
       } else {
         body.innerHTML =
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
-          '<img class="showcase-gif lb-sync-img" data-base-src="./' + esc(item.gifSrc) + '" src="./' + esc(item.gifSrc) + '"' + scaleStyle + ' alt="GIF"></div>' + metaChips;
+          '<div class="chip accent">' + oursChipLabel + "</div>" +
+          '<canvas class="' + sharedCanvasClass + '" data-role="ours" data-base-src="./' + esc(item.gifSrc) + '"' + sharedScaleStyle + ' aria-label="GIF"></canvas></div>' + playerBarHtml + metaChips;
       }
+
+      const btnPP = $("btnLbPlayPause");
+      if (btnPP) {
+        btnPP.addEventListener("click", () => {
+          state.lbPaused = !state.lbPaused;
+          btnPP.textContent = state.lbPaused ? "▶ Play" : "⏸ Pause";
+          kickMasterClock();
+        });
+      }
+      const btnPrevF = $("btnLbPrevFrame");
+      if (btnPrevF) btnPrevF.addEventListener("click", () => stepLightboxFrame(-1));
+      const btnNextF = $("btnLbNextFrame");
+      if (btnNextF) btnNextF.addEventListener("click", () => stepLightboxFrame(1));
+      const scrubber = $("lbFrameScrubber");
+      if (scrubber) {
+        scrubber.addEventListener("input", (e) => {
+          state.lbPaused = true;
+          if (btnPP) btnPP.textContent = "▶ Play";
+          seekLightboxToFrameIndex(e.target.value);
+        });
+      }
+
+      const lbCanvases = Array.from(body.querySelectorAll("canvas.lb-sync-canvas"));
+      Promise.all(lbCanvases.map((c) => loadMediaSequence(c.dataset.baseSrc))).then(() => {
+        paintAllVisibleNow();
+        kickMasterClock();
+      });
       return;
     }
 
@@ -1473,14 +2072,23 @@ function buildDashboardJs() {
         renderGifWall();
       });
     }
+    if ($("btnGifPlayPause")) {
+      $("btnGifPlayPause").addEventListener("click", () => {
+        state.gifPaused = !state.gifPaused;
+        $("btnGifPlayPause").textContent = state.gifPaused ? "▶ Play All" : "⏸ Pause All";
+        kickMasterClock();
+      });
+    }
     if ($("btnGifSyncAll")) {
       $("btnGifSyncAll").addEventListener("click", () => {
-        syncReplayImgs(document.querySelectorAll("#gifGrid img.sync-img"));
+        resetGlobalClockToZero();
       });
     }
     if ($("btnLbSync")) {
       $("btnLbSync").addEventListener("click", () => {
-        syncReplayImgs(document.querySelectorAll("#lbBody img.lb-sync-img"));
+        state.lbElapsedMs = 0;
+        paintAllVisibleNow();
+        kickMasterClock();
       });
     }
     $("perfTabs").querySelectorAll(".tab").forEach((t) =>
@@ -1505,7 +2113,10 @@ function buildDashboardJs() {
       state.tblQuery = e.target.value;
       renderChecksTable();
     });
-    $("btnClose").addEventListener("click", () => $("lightboxModal").classList.remove("open"));
+    $("btnClose").addEventListener("click", () => {
+      $("lightboxModal").classList.remove("open");
+      kickMasterClock();
+    });
     $("btnCompare").addEventListener("click", () => {
       if (state.lbType === "gif") {
         const item = state.lbList[state.lbIdx];
@@ -1530,21 +2141,34 @@ function buildDashboardJs() {
     $("btnPrev").addEventListener("click", () => {
       if (!state.lbList.length) return;
       state.lbIdx = (state.lbIdx - 1 + state.lbList.length) % state.lbList.length;
+      state.lbElapsedMs = 0;
       renderLightbox();
     });
     $("btnNext").addEventListener("click", () => {
       if (!state.lbList.length) return;
       state.lbIdx = (state.lbIdx + 1) % state.lbList.length;
+      state.lbElapsedMs = 0;
       renderLightbox();
     });
     $("lightboxModal").addEventListener("click", (e) => {
-      if (e.target === $("lightboxModal")) $("lightboxModal").classList.remove("open");
+      if (e.target === $("lightboxModal")) {
+        $("lightboxModal").classList.remove("open");
+        kickMasterClock();
+      }
     });
     window.addEventListener("keydown", (e) => {
       if (!$("lightboxModal").classList.contains("open")) return;
-      if (e.key === "Escape") $("lightboxModal").classList.remove("open");
+      if (e.key === "Escape") {
+        $("lightboxModal").classList.remove("open");
+        kickMasterClock();
+      }
       if (e.key === "ArrowLeft") $("btnPrev").click();
       if (e.key === "ArrowRight") $("btnNext").click();
+      if (e.key === " " && state.lbType === "gif") {
+        e.preventDefault();
+        const btnPP = $("btnLbPlayPause");
+        if (btnPP) btnPP.click();
+      }
     });
   }
 
@@ -1555,7 +2179,7 @@ function buildDashboardJs() {
 `;
 }
 
-function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Acceptance & 163 Showcase GIF Workbench" } = {}) {
+export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Acceptance & 163 Showcase GIF Workbench" } = {}) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -1614,7 +2238,8 @@ function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform Accept
       <div class="filters">
         <div id="gifFilterPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
         <button id="btnGifCompareToggle" class="btn primary" type="button">Compare: Official ⇄ Ours</button>
-        <button id="btnGifSyncAll" class="btn" type="button" title="Reset all visible GIFs to Frame 0">↻ Sync All Replay</button>
+        <button id="btnGifPlayPause" class="btn" type="button" title="Pause or resume all synchronized showcases">⏸ Pause All</button>
+        <button id="btnGifSyncAll" class="btn" type="button" title="Reset all visible showcases to Frame 0">↻ Sync Frame 0</button>
         <select id="gifSort" aria-label="Sort Showcases">
           <option value="rmse_desc">Sort: Worst RMSE First</option>
           <option value="name_asc">Sort: Name A → Z</option>
