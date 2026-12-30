@@ -1,7 +1,33 @@
 {
-  "status": "failed",
-  "stage": "flutter:analyze",
-  "source_sha": "e2403cf4f2f86e9077d0ca0e669a2e21c41ab419",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/52807985364",
-  "diagnostics": "bundle_manager_test.dart:399:7 • undefined_identifier\n  error • Undefined name 'OtaCrypto'. Try correcting the name to one that is defined, or defining the name • test/ota_bundle_manager_test.dart:410:7 • undefined_identifier\n  error • Undefined name 'OtaCrypto'. Try correcting the name to one that is defined, or defining the name • test/ota_bundle_manager_test.dart:427:7 • undefined_identifier\n  error • Undefined name 'OtaCrypto'. Try correcting the name to one that is defined, or defining the name • test/ota_bundle_manager_test.dart:435:7 • undefined_identifier\n  error • The function 'BitDanceOtaConfig' isn't defined. Try importing the library that defines 'BitDanceOtaConfig', correcting the name to the name of an existing function, or defining a function named 'BitDanceOtaConfig' • test/ota_bundle_manager_test.dart:482:20 • undefined_function\n  error • The name 'OtaHttpResponse' isn't a type, so it can't be used as a type argument. Try correcting the name to an existing type, or defining a type named 'OtaHttpResponse' • test/ota_bundle_manager_test.dart:494:12 • non_type_as_type_argument\n  error • The function 'OtaHttpResponse' isn't defined. Try importing the library that defines 'OtaHttpResponse', correcting the name to the name of an existing function, or defining a function named 'OtaHttpResponse' • test/ota_bundle_manager_test.dart:499:16 • undefined_function\n  error • The function 'OtaHttpResponse' isn't defined. Try importing the library that defines 'OtaHttpResponse', correcting the name to the name of an existing function, or defining a function named 'OtaHttpResponse' • test/ota_bundle_manager_test.dart:501:14 • undefined_function\n  error • The function 'OtaBundleManager' isn't defined. Try importing the library that defines 'OtaBundleManager', correcting the name to the name of an existing function, or defining a function named 'OtaBundleManager' • test/ota_bundle_manager_test.dart:504:21 • undefined_function\n  error • Undefined name 'OtaCrypto'. Try correcting the name to one that is defined, or defining the name • test/ota_bundle_manager_test.dart:536:12 • undefined_identifier\n  error • Undefined name 'OtaCrypto'. Try correcting the name to one that is defined, or defining the name • test/ota_bundle_manager_test.dart:536:52 • undefined_identifier\n  error • Undefined name 'OtaCrypto'. Try correcting the name to one that is defined, or defining the name • test/ota_bundle_manager_test.dart:557:12 • undefined_identifier\n  error • Undefined name 'OtaCrypto'. Try correcting the name to one that is defined, or defining the name • test/ota_bundle_manager_test.dart:557:52 • undefined_identifier\n  error • The name 'OtaException' isn't a type, so it can't be used as a type argument. Try correcting the name to an existing type, or defining a type named 'OtaException' • test/ota_bundle_manager_test.dart:573:19 • non_type_as_type_argument\n  error • The property 'code' can't be unconditionally accessed because the receiver can be 'null'. Try making the access conditional (using '?.') or adding a null check to the target ('!') • test/ota_bundle_manager_test.dart:573:51 • unchecked_use_of_nullable_value\n  error • The name 'OtaException' isn't a type, so it can't be used as a type argument. Try correcting the name to an existing type, or defining a type named 'OtaException' • test/ota_bundle_manager_test.dart:588:19 • non_type_as_type_argument\n  error • The property 'code' can't be unconditionally accessed because the receiver can be 'null'. Try making the access conditional (using '?.') or adding a null check to the target ('!') • test/ota_bundle_manager_test.dart:588:51 • unchecked_use_of_nullable_value\n  error • The name 'OtaException' isn't a type, so it can't be used as a type argument. Try correcting the name to an existing type, or defining a type named 'OtaException' • test/ota_bundle_manager_test.dart:603:19 • non_type_as_type_argument\n  error • The property 'code' can't be unconditionally accessed because the receiver can be 'null'. Try making the access conditional (using '?.') or adding a null check to the target ('!') • test/ota_bundle_manager_test.dart:603:51 • unchecked_use_of_nullable_value\n  error • The function 'OtaBundleManager' isn't defined. Try importing the library that defines 'OtaBundleManager', correcting the name to the name of an existing function, or defining a function named 'OtaBundleManager' • test/ota_bundle_manager_test.dart:626:32 • undefined_function\n\n41 issues found. (ran in 17.4s)\n"
+  "status": "passed",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "d78823f6599b85c4948bd8deb7b73627c0a39cb7",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/52825349943",
+  "sdk_version": "0.1.55",
+  "open_sdk_version": "0.1.54",
+  "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
+  "macos_notarized": true,
+  "gates": [
+    "install-sdk",
+    "check:compliance",
+    "check",
+    "lint",
+    "build:mobile",
+    "build:web",
+    "flutter:pub-get-macos",
+    "flutter:analyze",
+    "flutter:build-macos",
+    "package:macos",
+    "flutter:pub-get-ios",
+    "flutter:build-ios",
+    "package:ios-and-web"
+  ],
+  "artifact_sizes": {
+    "app_qjbc_bytes": 4885199,
+    "app_pak_bytes": 74880,
+    "pocketjs_wasm_bytes": 2989010,
+    "macos_zip_bytes": 16192335,
+    "macos_dmg_bytes": 17674100,
+    "ios_zip_bytes": 13046097
+  }
 }
