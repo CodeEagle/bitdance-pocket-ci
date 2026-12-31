@@ -1,0 +1,31 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_r38c_repeat_blurdir_nixie.mjs
+  ✓ R38C.1 Node_Repeat GML rotation_random_eval global seed progression & 1.22 Animated (in[55..56])
+  ✓ R38C.2 Node_Repeat 129-slot gradient cache, colorMultiply byte truncation, UNORM8 ROP & HDR cd=0/4
+  ✓ R38C.3 Node_Path_Redistribute spline remapping, stateful retention & batch array_process modes
+  ✓ R38C.4 Node_Blur_Directional 8-bit fast path, gpu_set_tex_filter(true) bilinear maps & cd=0 HDR inheritance
+  ✓ R38C.5 Node_Number_Text_Format Nixie 859 pipeline, batch broadcasting & bounds diagnostics
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected 2x2 uniform block at (16,24)
+
+4294967295 !== 0
+
+    at extractDigitRows (file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_r38c_repeat_blurdir_nixie.mjs:534:18)
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_r38c_repeat_blurdir_nixie.mjs:542:22
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_r38c_repeat_blurdir_nixie.mjs:610:5
+    at runR38cRepeatBlurDirNixieTests (file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_r38c_repeat_blurdir_nixie.mjs:485:3)
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_r38c_repeat_blurdir_nixie.mjs:609:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 4294967295,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
