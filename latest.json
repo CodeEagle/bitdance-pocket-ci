@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "stage": "all_gates_and_native_clients_green",
+  "stage": "all_4_jobs_and_native_release_published",
   "source_sha": "33ad1dbd4b3c60c01711190149019c27892e445d",
   "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/52878216774",
   "sdk_version": "0.1.55",
@@ -29,5 +29,32 @@
     "macos_zip_bytes": 16207716,
     "macos_dmg_bytes": 17697792,
     "ios_zip_bytes": 13061441
+  },
+  "all_4_jobs_green": true,
+  "run_id": "52878216774",
+  "release_repo": "CodeEagle/bitdance-pocket",
+  "release_tag": "v1.23.0-latest",
+  "release_version": "1.23.0.230",
+  "release_assets": {
+    "PixelComposerPocket-android-arm64.apk": {
+      "bytes": 12829241,
+      "sha256": "b9a5453b96562ab131ecebfd094925a0e24aae5d8f44044f6b4944ea21e3a964"
+    },
+    "PixelComposerPocket-ios-arm64-unsigned.app.zip": {
+      "bytes": 13061441,
+      "sha256": "1c7e04095bfa47e465803a28df29d911cae2a6ae9cc7141f986e5388138d91eb"
+    },
+    "PixelComposerPocket-macos-arm64.dmg": {
+      "bytes": 17697792,
+      "sha256": "d0ee566b3a6224eecacc25492796dd923bb2d2c36760fb4924fd6ae9f40245f9"
+    },
+    "PixelComposerPocket-macos-arm64.zip": {
+      "bytes": 16207716,
+      "sha256": "2880deed6c681eaf31aa5d738f5645f396e4dff87f5bf22ec2c8d8e62d0a8ab8"
+    },
+    "PixelComposerPocket-web.tar.gz": {
+      "bytes": 3404291,
+      "sha256": "ab591dbc5beef6f77cadec48a214cdbc8282216a3cc6ec44b66c2bc53ddddfe7"
+    }
   }
 }
