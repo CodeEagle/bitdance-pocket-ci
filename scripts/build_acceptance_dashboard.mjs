@@ -695,7 +695,7 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .pcard-sub{font-size:11px;color:var(--muted);font-family:var(--mono)}
 .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;font-family:var(--mono)}
 .badge.PASS{background:var(--pass-bg);color:#4ade80}.badge.FAIL{background:var(--fail-bg);color:#f87171}.badge.MISSING,.badge.warn{background:var(--warn-bg);color:#fbbf24}
-.badge.classic{background:rgba(79,140,255,.18);color:#93c5fd}.badge.new50{background:rgba(56,217,169,.18);color:#5eead4}.badge.text{background:rgba(245,158,11,.18);color:#fcd34d}
+.badge.classic{background:rgba(79,140,255,.18);color:#93c5fd}.badge.new50{background:rgba(56,217,169,.18);color:#5eead4}.badge.w105{background:rgba(168,85,247,.22);color:#d8b4fe}.badge.text{background:rgba(245,158,11,.18);color:#fcd34d}
 
 /* Viewport Switcher & Aligned Feature × Platform Matrix */
 .vp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
@@ -1575,6 +1575,7 @@ export function buildDashboardJs() {
       all: all.length,
       classic: all.filter((g) => g.packTag === "classic").length,
       new50: all.filter((g) => g.packTag === "new50").length,
+      w105: all.filter((g) => g.packTag === "w105").length,
       animated: all.filter((g) => g.isAnimated).length,
       static: all.filter((g) => !g.isAnimated).length,
       officialGif: all.filter((g) => g.officialIsAnimated).length,
@@ -1587,6 +1588,7 @@ export function buildDashboardJs() {
       { id: "all", label: "All (" + counts.all + ")" },
       { id: "classic", label: "Classic (" + counts.classic + ")" },
       { id: "new50", label: "New v1.22 (" + counts.new50 + ")" },
+      ...(counts.w105 > 0 ? [{ id: "w105", label: "W105B New (" + counts.w105 + ")" }] : []),
       { id: "officialGif", label: "Official GIF (" + counts.officialGif + ")" },
       { id: "officialStatic", label: "Official Static (" + counts.officialStatic + ")" },
       { id: "animated", label: "Animated (" + counts.animated + ")" },
@@ -1613,6 +1615,7 @@ export function buildDashboardJs() {
     let list = all.filter((g) => {
       if (state.gifFilter === "classic" && g.packTag !== "classic") return false;
       if (state.gifFilter === "new50" && g.packTag !== "new50") return false;
+      if (state.gifFilter === "w105" && g.packTag !== "w105") return false;
       if (state.gifFilter === "officialGif" && !g.officialIsAnimated) return false;
       if (state.gifFilter === "officialStatic" && g.officialIsAnimated) return false;
       if (state.gifFilter === "animated" && !g.isAnimated) return false;
@@ -1687,7 +1690,7 @@ export function buildDashboardJs() {
           "</div>" +
           '<div class="gif-subtitle" title="' + esc(g.name) + '">' + esc(g.name) + "</div>" +
           '<div class="gif-meta">' +
-          '<span class="badge ' + esc(g.packTag) + '">' + (g.packTag === "new50" ? "v1.22" : "Classic") + "</span>" +
+          '<span class="badge ' + esc(g.packTag) + '">' + (g.packTag === "w105" ? "W105B" : g.packTag === "new50" ? "v1.22" : "Classic") + "</span>" +
           (g.exact ? '<span class="badge PASS">EXACT</span>' : '<span class="badge MISSING">RMSE ' + g.rmse.toFixed(1) + "</span>") +
           (g.hasTextNode ? '<span class="badge text">TEXT</span>' : "") +
           (warnStaticMismatch ? '<span class="badge FAIL">STATIC MISMATCH</span>' : "") +
@@ -1827,7 +1830,7 @@ export function buildDashboardJs() {
         "</div>";
       const metaChips =
         '<div class="meta-row">' +
-        '<span class="chip accent">' + (item.packTag === "new50" ? "New v1.22" : "Classic 113") + "</span>" +
+        '<span class="chip accent">' + (item.packTag === "w105" ? "W105B New" : item.packTag === "new50" ? "New v1.22" : "Classic 113") + "</span>" +
         '<span class="chip">' + item.width + "×" + item.height + " (render " + item.renderedWidth + "×" + item.renderedHeight + ")</span>" +
         '<span class="chip ' + (item.fullDuration ? "ok" : "") + '">' + fEval + "/" + item.framesTotal + "f · " + fpsVal + " FPS · " + durActual + "s / " + durExpected + "s (Δ" + durDelta + "s)</span>" +
         (item.officialSrc
@@ -1966,7 +1969,7 @@ export function buildDashboardJs() {
       { label: "Control Traversal Coverage", val: s.controlCoveragePct + "%", sub: s.controlsVisited + " / " + s.controlsTotal + " controls · " + s.scenariosPassed + "/" + s.scenariosTotal + " scenarios" },
       { label: "Zero-Crash & Layout Hygiene", val: s.runtimeExceptions === 0 && s.overflowCount === 0 ? "CLEAN" : s.runtimeExceptions + " ERR / " + s.overflowCount + " OVF", sub: s.checksPassed + " / " + s.checksTotal + " assertions passed" },
       { label: "Cross-Platform Smoothness", val: avgFps + " FPS", sub: "Worst JS Turn P95: " + maxP95 + " ms · 60FPS target" },
-      { label: "All 163 Showcase GIFs", val: (s.showcaseGifsTotal || 0) + " / 163", sub: conf ? "EXACT " + (conf.totalExactCount ?? "—") + " · RMSE " + (conf.allMeanRmse ?? "—") + " · SSIM " + (conf.allMeanSsim ?? "—") : "Pixel-crisp LCT GIF89a" },
+      { label: "All " + (s.showcaseGifsTotal || 163) + " Showcase GIFs", val: (s.showcaseGifsTotal || 0) + " / " + Math.max(163, s.showcaseGifsTotal || 0), sub: conf ? "EXACT " + (conf.totalExactCount ?? "—") + " · RMSE " + (conf.allMeanRmse ?? "—") + " · SSIM " + (conf.allMeanSsim ?? "—") : "Pixel-crisp LCT GIF89a" },
     ]
       .map((k) => '<div class="kpi"><div class="kpi-label">' + esc(k.label) + '</div><div class="kpi-val">' + esc(k.val) + '</div><div class="kpi-sub">' + esc(k.sub) + "</div></div>")
       .join("");
@@ -2003,8 +2006,9 @@ export function buildDashboardJs() {
     const b = state.data.bptrSummary;
     const parts = [];
     if (c) {
+      const totalProj = 163 + Number(c.w105Count || 0);
       parts.push(
-        '<div style="margin-bottom:14px"><div class="kpi-label">163-Project Pixel-Composer Conformance</div>' +
+        '<div style="margin-bottom:14px"><div class="kpi-label">' + totalProj + '-Project Pixel-Composer Conformance</div>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:12px">' +
           '<div>Classic 113 EXACT<br><b class="mono">' + esc(c.classicCombinedExact ?? "—") + "</b></div>" +
           '<div>Det 0px EXACT<br><b class="mono">' + esc(c.classicDetExact ?? "—") + " / " + esc(c.classicDetTotal ?? "—") + "</b></div>" +
@@ -2012,6 +2016,10 @@ export function buildDashboardJs() {
           '<div>Classic Mean SSIM<br><b class="mono">' + esc(c.allMeanSsim ?? "—") + "</b></div>" +
           '<div>New50 Mean RMSE<br><b class="mono">' + esc(c.new50MeanRmse ?? "—") + "</b></div>" +
           '<div>New50 Mean SSIM<br><b class="mono">' + esc(c.new50MeanSsim ?? "—") + "</b></div>" +
+          (Number(c.w105Count || 0) > 0
+            ? '<div>W105B (' + esc(c.w105Count) + ') Mean RMSE<br><b class="mono">' + esc(c.w105MeanRmse ?? "—") + "</b></div>" +
+              '<div>W105B (' + esc(c.w105Count) + ') Mean SSIM<br><b class="mono">' + esc(c.w105MeanSsim ?? "—") + "</b></div>"
+            : "") +
           "</div></div>",
       );
     }

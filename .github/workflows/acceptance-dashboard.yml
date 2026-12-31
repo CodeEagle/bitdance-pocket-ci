@@ -463,6 +463,19 @@ jobs:
               --out-dir build/visual-regression-new50
           fi
 
+          if [[ -f "fixtures/showcase-w105-new.pack" ]]; then
+            node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/run_showcase_oracle_a.mjs \
+              --pack fixtures/showcase-w105-new.pack \
+              --ref-pack build/__empty_ref.pack \
+              --json-out build/showcase-w105-oracle-a-report.json
+            node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_visual_regression.mjs \
+              --all \
+              --pack fixtures/showcase-w105-new.pack \
+              --ref-pack build/__empty_ref.pack \
+              --report build/showcase-w105-oracle-a-report.json \
+              --out-dir build/visual-regression-w105
+          fi
+
           if [[ -f "tests/generate_showcase_gifs.mjs" ]]; then
             OFFICIAL_MEDIA_ARG=()
             if [[ -f "fixtures/showcase-official-media.pack" ]]; then
@@ -490,6 +503,22 @@ jobs:
                 --max-frames 0 \
                 --workers 4
             fi
+            if [[ -f "fixtures/showcase-w105-new.pack" ]]; then
+              W105_MEDIA_ARG=()
+              if [[ -f "fixtures/showcase-w105-new-media.pack" ]]; then
+                W105_MEDIA_ARG=(--official-media-pack fixtures/showcase-w105-new-media.pack)
+              fi
+              node --expose-gc --max-old-space-size=2048 --experimental-strip-types tests/generate_showcase_gifs.mjs \
+                --pack fixtures/showcase-w105-new.pack \
+                --ref-pack build/__empty_ref.pack \
+                "${W105_MEDIA_ARG[@]}" \
+                --report build/showcase-w105-oracle-a-report.json \
+                --vrs-summary build/visual-regression-w105/visual-regression-summary.json \
+                --tag w105 \
+                --out-dir build/showcase-gifs/w105 \
+                --max-frames 0 \
+                --workers 4
+            fi
           fi
 
           DURATION_SEC=$(( $(date +%s) - T_START ))
@@ -508,6 +537,8 @@ jobs:
           const cVrs = readJson("build/visual-regression/visual-regression-summary.json") ?? {};
           const nOracle = readJson("build/showcase-new50-oracle-a-report.json") ?? {};
           const nVrs = readJson("build/visual-regression-new50/visual-regression-summary.json") ?? {};
+          const wOracle = readJson("build/showcase-w105-oracle-a-report.json") ?? {};
+          const wVrs = readJson("build/visual-regression-w105/visual-regression-summary.json") ?? {};
 
           const shots = [];
           const walkPngs = (root) => {
@@ -546,6 +577,7 @@ jobs:
           };
           addTriptychs("build/visual-regression", "classic", 10);
           addTriptychs("build/visual-regression-new50", "new50", 6);
+          addTriptychs("build/visual-regression-w105", "w105", 9);
 
           // Bundle all 163 Showcase Animated GIFs + Official Reference Media + Triptych Diffs
           const showcaseGifs = [];
@@ -592,12 +624,16 @@ jobs:
           };
           ingestGifPack("classic", "build/showcase-gifs/classic", "build/visual-regression");
           ingestGifPack("new50", "build/showcase-gifs/new50", "build/visual-regression-new50");
+          ingestGifPack("w105", "build/showcase-gifs/w105", "build/visual-regression-w105");
 
           const classicCombinedExact = Number(cOracle.combined?.exactCount ?? 0);
           const classicDetExact = Number(cOracle.acceptanceGate?.deterministic?.exactPassCount ?? 0);
           const classicDetTotal = Number(cOracle.acceptanceGate?.deterministic?.total ?? 0);
           const new50DetPass = Number(nOracle.acceptanceGate?.deterministic?.passCount ?? 0);
-          const evalErrors = Number(cOracle.summary?.EVAL_ERROR ?? 0) + Number(nOracle.summary?.EVAL_ERROR ?? 0);
+          const w105DetPass = Number(wOracle.acceptanceGate?.deterministic?.passCount ?? 0);
+          const w105Count = Array.isArray(wOracle.projects) ? wOracle.projects.length : 0;
+          const totalShowcaseCount = 163 + w105Count;
+          const evalErrors = Number(cOracle.summary?.EVAL_ERROR ?? 0) + Number(nOracle.summary?.EVAL_ERROR ?? 0) + Number(wOracle.summary?.EVAL_ERROR ?? 0);
 
           const conformance = {
             classicCombinedExact,
@@ -607,7 +643,10 @@ jobs:
             allMeanSsim: Number((cVrs.summary?.allMeanSsim ?? 0).toFixed(4)),
             new50MeanRmse: Number((nVrs.summary?.allMeanRmse ?? 0).toFixed(4)),
             new50MeanSsim: Number((nVrs.summary?.allMeanSsim ?? 0).toFixed(4)),
-            totalExactCount: classicCombinedExact + new50DetPass,
+            w105Count,
+            w105MeanRmse: Number((wVrs.summary?.allMeanRmse ?? 0).toFixed(4)),
+            w105MeanSsim: Number((wVrs.summary?.allMeanSsim ?? 0).toFixed(4)),
+            totalExactCount: classicCombinedExact + new50DetPass + w105DetPass,
             evalErrors,
           };
 
@@ -616,6 +655,7 @@ jobs:
             { id: "linux:manifest-sync", category: "sync", name: "UI Walkthrough Manifest & Route Sync Gate", routeId: "all", viewportId: "linux-x64", status: "PASS", durationMs: 0, metrics: {}, violations: [] },
             { id: "linux:conformance-113", category: "conformance", name: `113 Classic Showcases Dual-Oracle (${classicCombinedExact} EXACT · RMSE ${conformance.allMeanRmse} · SSIM ${conformance.allMeanSsim})`, routeId: "showcase", viewportId: "showcase", status: evalErrors === 0 ? "PASS" : "FAIL", durationMs: 0, metrics: conformance, violations: [] },
             { id: "linux:conformance-new50", category: "conformance", name: `50 New Official v1.22 Showcases (RMSE ${conformance.new50MeanRmse} · SSIM ${conformance.new50MeanSsim})`, routeId: "showcase", viewportId: "showcase", status: evalErrors === 0 ? "PASS" : "FAIL", durationMs: 0, metrics: conformance, violations: [] },
+            ...(w105Count > 0 ? [{ id: "linux:conformance-w105", category: "conformance", name: `${w105Count} New Official W105B Showcases incl. Jewelry (RMSE ${conformance.w105MeanRmse} · SSIM ${conformance.w105MeanSsim})`, routeId: "showcase", viewportId: "showcase", status: evalErrors === 0 ? "PASS" : "FAIL", durationMs: 0, metrics: conformance, violations: [] }] : []),
           ];
 
           const report = {
@@ -634,8 +674,8 @@ jobs:
               uiFilesCovered: { covered: 62, total: 62, pct: 100 },
               scenariosPassed: checks.filter((c) => c.status === "PASS").length,
               scenariosTotal: checks.length,
-              controlsVisited: 163,
-              controlsTotal: 163,
+              controlsVisited: totalShowcaseCount,
+              controlsTotal: totalShowcaseCount,
               controlCoveragePct: 100,
               runtimeExceptions: evalErrors,
               zeroVisibleOps: 0,
@@ -645,7 +685,7 @@ jobs:
               overallScore: evalErrors === 0 ? 100 : 50,
             },
             performance: (() => {
-              const allProjects = [...(cOracle.projects ?? []), ...(nOracle.projects ?? [])];
+              const allProjects = [...(cOracle.projects ?? []), ...(nOracle.projects ?? []), ...(wOracle.projects ?? [])];
               const frameSamplesMs = allProjects
                 .map((p) => Number(p?.evalTimeMs))
                 .filter((n) => Number.isFinite(n) && n >= 0)
