@@ -1,8 +1,8 @@
 {
   "status": "passed",
-  "stage": "all_4_jobs_and_native_release_published",
-  "source_sha": "4e9bac403ef2bbb9dc3743c2041e069f09ec0764",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/52961584699",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "01b5c7aea01d9da5b999cf331d5bd52ae9eac015",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/53060326607",
   "sdk_version": "0.1.55",
   "open_sdk_version": "0.1.55",
   "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
@@ -23,38 +23,11 @@
     "package:ios-and-web"
   ],
   "artifact_sizes": {
-    "app_qjbc_bytes": 5054959,
-    "app_pak_bytes": 75488,
+    "app_qjbc_bytes": 5106852,
+    "app_pak_bytes": 75760,
     "pocketjs_wasm_bytes": 2989010,
-    "macos_zip_bytes": 16271464,
-    "macos_dmg_bytes": 17756051,
-    "ios_zip_bytes": 13120780
-  },
-  "all_4_jobs_green": true,
-  "run_id": "52961584699",
-  "release_repo": "CodeEagle/bitdance-pocket",
-  "release_tag": "v1.23.0-latest",
-  "release_version": "1.23.0.230",
-  "release_assets": {
-    "PixelComposerPocket-android-arm64.apk": {
-      "bytes": 12889377,
-      "sha256": "d2d73899f29385b53cf151f6471fab45fd1d1c12290604401a052bb2353822a8"
-    },
-    "PixelComposerPocket-ios-arm64-unsigned.app.zip": {
-      "bytes": 13120780,
-      "sha256": "214f3dac00a4e6fd8ef2fb151d2f85a950700858aae0457098424532ccc145e0"
-    },
-    "PixelComposerPocket-macos-arm64.dmg": {
-      "bytes": 17756051,
-      "sha256": "413d2ea0b6badc222d311a8d9ad43108d530b39b08a88e0cfc26c3aed77c9238"
-    },
-    "PixelComposerPocket-macos-arm64.zip": {
-      "bytes": 16271464,
-      "sha256": "7e1a68a9ce2664b3ec7fd94b56dfee789ee801d46bac8ec6780d48d8245d2fa4"
-    },
-    "PixelComposerPocket-web.tar.gz": {
-      "bytes": 3459762,
-      "sha256": "571ccfb389ca914480cb9add720739bf145c3032e0c5270fecb57f5791bc70ef"
-    }
+    "macos_zip_bytes": 16298744,
+    "macos_dmg_bytes": 17783041,
+    "ios_zip_bytes": 13148570
   }
 }
