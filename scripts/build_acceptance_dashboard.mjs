@@ -658,27 +658,29 @@ export function buildDashboardCss() {
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top,#141d2e 0%,var(--bg) 52%);color:var(--text);font-family:var(--sans);line-height:1.45;min-height:100vh}
 a{color:#7db0ff;text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1540px;margin:0 auto;padding:20px 24px 72px}
-.banner{background:linear-gradient(135deg,#151e2e 0%,#101622 65%,#132036 100%);border:1px solid var(--border);border-radius:16px;padding:18px 22px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
-.banner-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#4f8cff,#38d9a9);display:grid;place-items:center;font-weight:800;color:#08101c;font-size:15px}
-.title{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
-.verdict{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:12.5px;letter-spacing:.03em;border:1px solid transparent}
+.wrap{max-width:1540px;width:100%;box-sizing:border-box;min-width:0;margin:0 auto;padding:20px 24px 72px}
+.banner{box-sizing:border-box;max-width:100%;min-width:0;background:linear-gradient(135deg,#151e2e 0%,#101622 65%,#132036 100%);border:1px solid var(--border);border-radius:16px;padding:18px 22px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.banner-top{box-sizing:border-box;max-width:100%;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.banner-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}
+.brand>div:not(.logo){min-width:0;flex:1}
+.logo{width:38px;height:38px;min-width:38px;aspect-ratio:1 / 1;flex:0 0 38px;flex-shrink:0;border-radius:10px;background:linear-gradient(135deg,#4f8cff,#38d9a9);display:grid;place-items:center;font-weight:800;color:#08101c;font-size:15px}
+.title{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;overflow-wrap:break-word}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px;overflow-wrap:break-word}
+.verdict{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:12.5px;letter-spacing:.03em;border:1px solid transparent;max-width:100%;white-space:normal;text-align:center}
 .verdict.pass{background:var(--pass-bg);color:#4ade80;border-color:rgba(74,222,128,.35)}
 .verdict.fail{background:var(--fail-bg);color:#f87171;border-color:rgba(248,113,113,.35)}
-.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;font-size:12px;color:var(--muted)}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:11.5px}
+.meta-row{box-sizing:border-box;max-width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:11.5px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word;white-space:normal;flex-wrap:wrap}
 .chip.ok{border-color:rgba(34,197,94,.35);color:#86efac}
 .chip.bad{border-color:rgba(239,68,68,.4);color:#fca5a5}
 .chip.accent{border-color:rgba(79,140,255,.45);color:#93c5fd}
-select,input[type=search]{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;outline:none}
+select,input[type=search]{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;outline:none;max-width:100%;min-width:0}
 select:focus,input[type=search]:focus{border-color:var(--accent)}
 
 /* Primary 3-Tab Workbench Navigation */
-.primary-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 16px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
-.nav-tab{flex:1;min-width:210px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s}
+.primary-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 16px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:100%;min-width:0}
+.nav-tab{flex:1;min-width:210px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s}
 .nav-tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
 .nav-tab.active{background:linear-gradient(135deg,rgba(79,140,255,.22),rgba(56,217,169,.14));color:#fff;border-color:rgba(79,140,255,.55);box-shadow:0 4px 16px rgba(79,140,255,.16)}
 .nav-count{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#cbd5e1}
@@ -688,7 +690,7 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 /* Compact 6-Platform Health Strip */
 .plat-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
 @media(max-width:1180px){.plat-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.plat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.wrap{padding:12px 12px 48px}.banner{padding:14px 14px;border-radius:14px}.title{font-size:17px}.banner-actions{width:100%}#historySelect{width:100%;max-width:100%}.nav-tab{min-width:0;flex:1 1 100%;padding:9px 12px;font-size:12.5px;flex-wrap:wrap}.plat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-row{grid-template-columns:84px 1fr 72px;gap:8px;font-size:11.5px}}
 .pcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .pcard-name{font-weight:700;font-size:13px}
@@ -721,14 +723,14 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 /* Diagnostic Drawer */
 .diag-drawer{margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
 .diag-drawer summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--muted);user-select:none}
-.diag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.diag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px;margin-top:14px}
 
 /* All 163 Showcase GIFs Wall */
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .pill{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:600}
 .pill.active{background:rgba(79,140,255,.22);color:#93c5fd;border-color:var(--accent)}
-.gif-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.gif-grid.compare-mode{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.gif-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}
+.gif-grid.compare-mode{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
 .gif-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column}
 .gif-card:hover{border-color:var(--accent);transform:translateY(-2px)}
 .gif-stage{aspect-ratio:4/3;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/16px 16px;display:grid;place-items:center;overflow:hidden;padding:8px;border-bottom:1px solid var(--border)}
@@ -1060,6 +1062,13 @@ export function computeLockstepFrameIndices(officialSeq, oursSeq, elapsedMs) {
   return { officialIdx: 0, oursIdx: 0, phase: 0, cycleMs: 1000 };
 }
 
+export function formatBytecodeAbiDisplay(abi) {
+  const raw = String(abi ?? "");
+  const m = raw.match(/^(.+:)([0-9a-fA-F]{16,})$/);
+  if (!m) return raw;
+  return `${m[1]}${m[2].slice(0, 10)}…`;
+}
+
 export function buildDashboardJs() {
   return `(() => {
   const state = {
@@ -1089,6 +1098,8 @@ export function buildDashboardJs() {
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  ${formatBytecodeAbiDisplay.toString()}
 
   ${decodeGifBuffer.toString()}
 
@@ -1419,7 +1430,11 @@ export function buildDashboardJs() {
     $("commitChip").textContent = "SHA " + d.commitShort;
     $("commitChip").title = d.commitSha;
     $("timeChip").textContent = new Date(d.timestamp).toLocaleString();
-    $("sdkChip").textContent = "SDK " + d.sdkVersion + " · " + d.bytecodeAbi;
+    const sdkFull = "SDK " + d.sdkVersion + " · " + d.bytecodeAbi;
+    const sdkChip = $("sdkChip");
+    sdkChip.textContent = "SDK " + d.sdkVersion + " · " + formatBytecodeAbiDisplay(d.bytecodeAbi);
+    sdkChip.title = sdkFull;
+    sdkChip.dataset.fullAbi = sdkFull;
     const runLink = $("runLink");
     if (d.runUrl) {
       runLink.href = d.runUrl;
@@ -2207,7 +2222,7 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
             <div class="sub">Aligned Feature × Platform Matrix · Host OS Vector Fonts · All 163 Showcase Animated GIFs</div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="banner-actions">
           <select id="historySelect" aria-label="History Snapshot"></select>
           <span id="verdictBadge" class="verdict pass">LOADING...</span>
         </div>
