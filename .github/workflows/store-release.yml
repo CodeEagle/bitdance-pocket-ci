@@ -13,7 +13,7 @@ on:
       build_number:
         description: 'CFBundleVersion / Android versionCode integer (defaults to private-src/pocket.json build)'
         required: false
-        default: '234'
+        default: '235'
       ios_release_channel:
         description: 'iOS BITDANCE_RELEASE_CHANNEL dart-define (appstore locks otaAllowed=false; testflight enables internal OTA)'
         required: false
