@@ -11,9 +11,17 @@ on:
         required: false
         default: 'main'
       build_number:
-        description: 'CFBundleVersion / Android versionCode integer'
+        description: 'CFBundleVersion / Android versionCode integer (defaults to private-src/pocket.json build)'
         required: false
-        default: '230'
+        default: '233'
+      ios_release_channel:
+        description: 'iOS BITDANCE_RELEASE_CHANNEL dart-define (appstore locks otaAllowed=false; testflight enables internal OTA)'
+        required: false
+        default: 'appstore'
+        type: choice
+        options:
+          - appstore
+          - testflight
       preflight_only:
         description: 'Force unsigned preflight + zero-secret TestFlight self-test mode'
         type: boolean
@@ -36,30 +44,48 @@ jobs:
       source_ref: ${{ steps.resolve_ref.outputs.source_ref }}
       build_number: ${{ steps.resolve_ref.outputs.build_number }}
       app_version: ${{ steps.resolve_ref.outputs.app_version }}
+      ios_release_channel: ${{ steps.resolve_ref.outputs.ios_release_channel }}
     steps:
-      - name: Resolve Release Parameters
-        id: resolve_ref
+      - name: Resolve Source Ref
+        id: source_ref
         run: |
           set -euo pipefail
           SRC_REF="${{ inputs.source_ref || 'main' }}"
-          BUILD_NUM="${{ inputs.build_number || github.run_number }}"
-          APP_VER="1.23.0"
-          if [[ "${GITHUB_REF_NAME}" == v*-store ]]; then
-            APP_VER="${GITHUB_REF_NAME#v}"
-            APP_VER="${APP_VER%-store}"
-          fi
           echo "source_ref=${SRC_REF}" >> "$GITHUB_OUTPUT"
-          echo "build_number=${BUILD_NUM}" >> "$GITHUB_OUTPUT"
-          echo "app_version=${APP_VER}" >> "$GITHUB_OUTPUT"
 
       - name: Checkout Private Source Repo
         uses: actions/checkout@v4
         with:
           repository: CodeEagle/bitdance-pocket
-          ref: ${{ steps.resolve_ref.outputs.source_ref }}
+          ref: ${{ steps.source_ref.outputs.source_ref }}
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: private-src
           persist-credentials: false
+
+      - name: Resolve Release Parameters from pocket.json
+        id: resolve_ref
+        run: |
+          set -euo pipefail
+          SRC_REF="${{ steps.source_ref.outputs.source_ref }}"
+          POCKET_VER="$(python3 -c 'import json; print(json.load(open("private-src/pocket.json", encoding="utf-8"))["version"])')"
+          POCKET_BUILD="$(python3 -c 'import json; print(json.load(open("private-src/pocket.json", encoding="utf-8"))["build"])')"
+          INPUT_BUILD="${{ inputs.build_number }}"
+          if [[ -n "${INPUT_BUILD}" ]]; then
+            BUILD_NUM="${INPUT_BUILD}"
+          else
+            BUILD_NUM="${POCKET_BUILD}"
+          fi
+          APP_VER="${POCKET_VER}"
+          if [[ "${GITHUB_REF_NAME}" == v*-store ]]; then
+            APP_VER="${GITHUB_REF_NAME#v}"
+            APP_VER="${APP_VER%-store}"
+          fi
+          IOS_CH="${{ inputs.ios_release_channel || 'appstore' }}"
+          echo "Resolved Store Release Parameters: source_ref=${SRC_REF} app_version=${APP_VER} build_number=${BUILD_NUM} ios_release_channel=${IOS_CH}"
+          echo "source_ref=${SRC_REF}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUM}" >> "$GITHUB_OUTPUT"
+          echo "app_version=${APP_VER}" >> "$GITHUB_OUTPUT"
+          echo "ios_release_channel=${IOS_CH}" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
@@ -168,6 +194,8 @@ jobs:
       APP_BUNDLE_ID: com.codeeagle.bitdance
       APP_VERSION: ${{ needs.store-preflight-contract.outputs.app_version }}
       BUILD_NUMBER: ${{ needs.store-preflight-contract.outputs.build_number }}
+      IOS_RELEASE_CHANNEL: ${{ needs.store-preflight-contract.outputs.ios_release_channel }}
+      MACOS_MAS_RELEASE_CHANNEL: mas
       FORCE_PREFLIGHT_ONLY: ${{ inputs.preflight_only || false }}
     steps:
       - name: Checkout Public CI Repo
@@ -272,9 +300,9 @@ jobs:
             cd flutter
             flutter pub get
             if [[ "$(uname -m)" == "arm64" ]]; then
-              flutter build macos --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}"
+              flutter build macos --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}" --dart-define=BITDANCE_RELEASE_CHANNEL="${MACOS_MAS_RELEASE_CHANNEL}"
             else
-              flutter build macos --config-only --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}"
+              flutter build macos --config-only --release --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}" --dart-define=BITDANCE_RELEASE_CHANNEL="${MACOS_MAS_RELEASE_CHANNEL}"
               (cd macos && pod install)
               xcodebuild \
                 -workspace macos/Runner.xcworkspace \
@@ -337,7 +365,7 @@ jobs:
             fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/enable-swift-package-manager:\s*(?:true|false)/, "enable-swift-package-manager: true"));
           '
           rm -f flutter/pubspec.lock
-          (cd flutter && flutter pub get && flutter build ios --release --no-codesign --tree-shake-icons --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}")
+          (cd flutter && flutter pub get && flutter build ios --release --no-codesign --tree-shake-icons --build-name="${APP_VERSION}" --build-number="${BUILD_NUMBER}" --dart-define=BITDANCE_RELEASE_CHANNEL="${IOS_RELEASE_CHANNEL}")
 
       - name: Preflight-Only Packaging & Zero-Secret TestFlight Self-Test
         if: steps.release_mode.outputs.preflight_only == 'true'
@@ -582,12 +610,14 @@ jobs:
             fi
           )
 
-          python3 - "$DIST_OUT/store-release-verification.json" "$APP_VERSION" "$BUILD_NUMBER" "$MACOS_DMG_NOTARIZED" "$MAS_PKG_SIGNED" "$HAS_IOS_DIST_CERT" "$ASC_APP_ID" "$IOS_TESTFLIGHT_MODE" <<'PY_SUMMARY'
+          python3 - "$DIST_OUT/store-release-verification.json" "$APP_VERSION" "$BUILD_NUMBER" "$MACOS_DMG_NOTARIZED" "$MAS_PKG_SIGNED" "$HAS_IOS_DIST_CERT" "$ASC_APP_ID" "$IOS_TESTFLIGHT_MODE" "$MACOS_MAS_RELEASE_CHANNEL" "$IOS_RELEASE_CHANNEL" <<'PY_SUMMARY'
           import json, sys
-          out_path, ver, bld, dmg_ok, mas_ok, ios_cert, asc_id, tf_mode = sys.argv[1:9]
+          out_path, ver, bld, dmg_ok, mas_ok, ios_cert, asc_id, tf_mode, mac_ch, ios_ch = sys.argv[1:11]
           payload = {
               "app_version": ver,
               "build_number": bld,
+              "macos_release_channel": mac_ch,
+              "ios_release_channel": ios_ch,
               "macos_developer_id_notarized": dmg_ok == "true",
               "macos_mas_pkg_signed": mas_ok == "true",
               "ios_distribution_cert_present": ios_cert == "true",
@@ -771,6 +801,7 @@ jobs:
             --tree-shake-icons \
             --build-name="${APP_VERSION}" \
             --build-number="${BUILD_NUMBER}" \
+            --dart-define=BITDANCE_RELEASE_CHANNEL=playstore \
             --split-debug-info="$RUNNER_TEMP/android-aab-symbols"
 
           AAB_SRC="build/app/outputs/bundle/release/app-release.aab"
