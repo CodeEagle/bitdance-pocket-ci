@@ -1,8 +1,8 @@
 {
   "status": "passed",
-  "stage": "all_4_jobs_and_native_release_published",
-  "source_sha": "01b5c7aea01d9da5b999cf331d5bd52ae9eac015",
-  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/53071738603",
+  "stage": "all_gates_and_native_clients_green",
+  "source_sha": "c61cdf53053f259ee8655e37500de9583b1d4181",
+  "run_url": "https://github.com/CodeEagle/bitdance-pocket-ci/actions/runs/53123489470",
   "sdk_version": "0.1.55",
   "open_sdk_version": "0.1.55",
   "bytecode_abi": "quickjs-bytecode-v1:5ab2246bcbd64b9d66e396043be05c2f77e7a6ab78e3125c56f8a1f62019a021",
@@ -23,38 +23,11 @@
     "package:ios-and-web"
   ],
   "artifact_sizes": {
-    "app_qjbc_bytes": 5106852,
+    "app_qjbc_bytes": 5114508,
     "app_pak_bytes": 75760,
     "pocketjs_wasm_bytes": 2989010,
-    "macos_zip_bytes": 16298774,
-    "macos_dmg_bytes": 17783056,
-    "ios_zip_bytes": 13148539
-  },
-  "all_4_jobs_green": true,
-  "run_id": "53071738603",
-  "release_repo": "CodeEagle/bitdance-pocket",
-  "release_tag": "v1.23.3-latest",
-  "release_version": "1.23.3.233",
-  "release_assets": {
-    "PixelComposerPocket-android-arm64.apk": {
-      "bytes": 12914529,
-      "sha256": "3e9b1872bde91ad6259c68bed8d0508115d67e0af8843a0b839715886c1b80d8"
-    },
-    "PixelComposerPocket-ios-arm64-unsigned.app.zip": {
-      "bytes": 13148539,
-      "sha256": "749d20b7d8c943dbbafc2bf315b8d1363f06d854d4288300ef1591dfcadefa5b"
-    },
-    "PixelComposerPocket-macos-arm64.dmg": {
-      "bytes": 17783056,
-      "sha256": "7ad5d93e0ca00601d3b562427c2fc5d686bbd75288e73747e1d06d3870faa1e4"
-    },
-    "PixelComposerPocket-macos-arm64.zip": {
-      "bytes": 16298774,
-      "sha256": "5f1027955619609900ea54bec3c82d390fc9f1d094d16f7d017907540208f5fc"
-    },
-    "PixelComposerPocket-web.tar.gz": {
-      "bytes": 3482120,
-      "sha256": "0913006c984b96c8e18b39dea73c1f0eb6a4703b0ff300f634400aa941140e97"
-    }
+    "macos_zip_bytes": 16301988,
+    "macos_dmg_bytes": 17787486,
+    "ios_zip_bytes": 13151852
   }
 }
