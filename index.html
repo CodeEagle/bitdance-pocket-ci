@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>BitDance Studio — Cross-Platform Acceptance & 163 Showcase GIF Workbench</title>
+  <link rel="stylesheet" href="./assets/dashboard.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="banner">
+      <div class="banner-top">
+        <div class="brand">
+          <div class="logo">BD</div>
+          <div>
+            <h1 class="title">BitDance Studio · Cross-Platform Acceptance Workbench</h1>
+            <div class="sub">Aligned Feature × Platform Matrix · Host OS Vector Fonts · All 163 Showcase Animated GIFs</div>
+          </div>
+        </div>
+        <div class="banner-actions">
+          <select id="historySelect" aria-label="History Snapshot"></select>
+          <span id="verdictBadge" class="verdict pass">LOADING...</span>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span id="commitChip" class="chip">SHA —</span>
+        <span id="sdkChip" class="chip">SDK —</span>
+        <span id="timeChip" class="chip">—</span>
+        <span id="excChip" class="chip ok">Runtime Exceptions: 0</span>
+        <span id="ovfChip" class="chip ok">Layout Overflows: 0</span>
+        <span class="chip ok">Public Whitelist Verified</span>
+        <a id="runLink" class="chip" target="_blank" rel="noopener noreferrer">Run</a>
+      </div>
+    </header>
+
+    <nav class="primary-nav" role="tablist" aria-label="Workbench Views">
+      <button class="nav-tab active" role="tab" aria-selected="true" data-view="matrix" title="Feature × Platform Matrix (Shortcut: 1)">Feature × Platform Matrix <span id="navMatrixCount" class="nav-count">—</span><kbd class="nav-kbd" aria-hidden="true">1</kbd></button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-view="showcase-gifs" title="All 163 Showcase GIFs &amp; Pixel Diff (Shortcut: 2)">All 163 Showcase GIFs &amp; Pixel Diff <span id="navGifsCount" class="nav-count">—</span><kbd class="nav-kbd" aria-hidden="true">2</kbd></button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-view="performance" title="Benchmarks &amp; Assertions (Shortcut: 3)">Performance &amp; Assertions <span id="navPerfCount" class="nav-count">—</span><kbd class="nav-kbd" aria-hidden="true">3</kbd></button>
+    </nav>
+
+    <div id="platformStrip" class="plat-strip"></div>
+
+    <!-- VIEW 1: Feature × Platform Aligned Matrix -->
+    <section id="view-matrix" class="view-pane active">
+      <div id="vpBar" class="vp-bar"></div>
+      <div id="matrixContainer" class="matrix-wrap"></div>
+      <details class="diag-drawer">
+        <summary id="diagSummary">Diagnostic / Stress Captures</summary>
+        <div id="diagGrid" class="diag-grid"></div>
+      </details>
+    </section>
+
+    <!-- VIEW 2: All 163 Showcase Animated GIFs & Pixel Diff -->
+    <section id="view-showcase-gifs" class="view-pane">
+      <div id="gifFallbackBanner" class="fallback-banner" role="status" aria-live="polite"></div>
+      <div class="filters">
+        <div id="gifFilterPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <button id="btnGifCompareToggle" class="btn primary" type="button" aria-pressed="true">Compare: Official ⇄ Ours</button>
+        <select id="gifSort" aria-label="Sort Showcases">
+          <option value="default">Sort: Default</option>
+          <option value="rmse_desc">Sort: RMSE High → Low</option>
+          <option value="exact_first">Sort: Exact 0px First</option>
+          <option value="animated_first">Sort: Animated First</option>
+          <option value="name_asc">Sort: Name A → Z</option>
+          <option value="frames_desc">Sort: Most Frames</option>
+          <option value="size_desc">Sort: Largest GIF</option>
+        </select>
+        <input id="gifSearch" type="search" placeholder="Search 163 showcases... (press /)" aria-label="Search showcases" title="Focus search (Shortcut: /), press Esc to clear">
+        <span id="gifCountLabel" class="chip">0 / 163</span>
+      </div>
+      <div id="gifTransportBar" class="gif-transport-bar" role="region" aria-label="Synchronized Showcase Playback Controls">
+        <div id="gifCompareModeGroup" class="compare-seg" role="group" aria-label="Visual Compare Mode">
+          <button class="seg-btn active" type="button" data-compare-mode="side-by-side" aria-pressed="true" title="Side-by-Side Official vs Ours (Shortcut: V)">Side-by-Side</button>
+          <button class="seg-btn" type="button" data-compare-mode="overlay" aria-pressed="false" title="50% Onion-Skin Overlay 叠图 (Shortcut: O)">Overlay 50% 叠图</button>
+          <button class="seg-btn" type="button" data-compare-mode="diff" aria-pressed="false" title="Amplified |Official - Ours| Diff Highlight (Shortcut: D)">Diff Highlight</button>
+        </div>
+        <label id="gifOverlayOpacityWrap" class="overlay-opacity-ctrl" for="gifOverlayOpacity" style="display:none">
+          <span class="overlay-opacity-lbl">Opacity</span>
+          <input id="gifOverlayOpacity" class="overlay-opacity-slider" type="range" min="0" max="100" value="50" step="1" aria-label="Overlay opacity percentage">
+          <span id="gifOverlayOpacityVal" class="mono overlay-opacity-val">50%</span>
+        </label>
+        <button id="btnGifPlayPause" class="btn" type="button" aria-pressed="false" title="Pause or resume all synchronized showcases (Shortcut: Space)">⏸ Pause All</button>
+        <button id="btnGifPrevFrame" class="btn" type="button" aria-label="Step back 1 frame" title="Auto-pause &amp; step visible showcases back 1 frame (Shortcuts: ← or [)">◀ -1f</button>
+        <button id="btnGifNextFrame" class="btn" type="button" aria-label="Step forward 1 frame" title="Auto-pause &amp; step visible showcases forward 1 frame (Shortcuts: → or ])">+1f ▶</button>
+        <button id="btnGifSyncAll" class="btn" type="button" aria-label="Reset all visible showcases to Frame 0" title="Reset all visible showcases to Frame 0">↻ Reset f0</button>
+        <input id="gifWallScrubber" class="lb-scrubber gif-wall-scrubber" type="range" min="0" max="0" value="0" step="1" aria-label="Shared showcase timeline scrubber">
+        <span id="gifWallFrameReadout" class="lb-frame-readout gif-wall-readout">Frame 1 / 1 · 0%</span>
+        <span id="gifStickyCount" class="chip accent gif-sticky-count" aria-live="polite">0 / 163</span>
+        <button id="btnGifResetFilters" class="pill gif-reset-pill" type="button" title="Reset all showcase filters, search query, and sort order">Reset Filters</button>
+        <span class="kbd-hints" aria-hidden="true"><kbd>V</kbd>Side <kbd>O</kbd>Overlay <kbd>D</kbd>Diff <kbd>S</kbd>Sort <kbd>Space</kbd>Play/Pause <kbd>←</kbd><kbd>→</kbd>Step <kbd>/</kbd>Search <kbd>1</kbd>–<kbd>3</kbd>Tabs <kbd>Esc</kbd>Close</span>
+      </div>
+      <div id="gifGrid" class="gif-grid compare-mode"></div>
+    </section>
+
+    <!-- VIEW 3: Performance & Assertions -->
+    <section id="view-performance" class="view-pane">
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div class="split-2">
+        <div class="panel">
+          <div id="perfTabs" class="tabs">
+            <button class="tab active" data-tab="jsTurn">JS Turn P50/P95/P99</button>
+            <button class="tab" data-tab="coldBoot">Cold Boot</button>
+            <button class="tab" data-tab="routeSwitch">Route Switch</button>
+            <button class="tab" data-tab="fps">Playback FPS</button>
+            <button class="tab" data-tab="frameP95">Frame P95</button>
+          </div>
+          <div id="perfChartTitle" class="sub" style="margin-bottom:8px"></div>
+          <div id="perfBars"></div>
+        </div>
+        <div class="panel">
+          <div id="conformanceBody"></div>
+        </div>
+      </div>
+      <div class="filters">
+        <select id="tblPlat"></select>
+        <select id="tblStatus">
+          <option value="all">All Statuses</option>
+          <option value="PASS">PASS Only</option>
+          <option value="FAIL">FAIL Only</option>
+        </select>
+        <input id="tblSearch" type="search" placeholder="Search assertion, route, scenario... (press /)" title="Focus search (Shortcut: /), press Esc to clear">
+        <span id="checksCount" class="chip">0 assertions</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Assertion / Scenario</th>
+              <th>Route</th>
+              <th>Viewport</th>
+              <th>Duration</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="checksBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="lightboxModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <strong id="lbTitle">Inspector</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btnPrev" class="btn" title="Previous item (Shortcut: ←)">← Prev</button>
+          <button id="btnNext" class="btn" title="Next item (Shortcut: →)">Next →</button>
+          <button id="btnLbSync" class="btn" type="button" style="display:none" title="Sync restart Official and Ours to Frame 0">↻ Sync Replay</button>
+          <button id="btnZoom" class="btn">1:1 Zoom</button>
+          <button id="btnCompare" class="btn primary">Side-by-Side</button>
+          <button id="btnClose" class="btn" title="Close inspector (Shortcut: Esc)">✕ Close</button>
+        </div>
+      </div>
+      <div id="lbBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./assets/dashboard.js"></script>
+</body>
+</html>

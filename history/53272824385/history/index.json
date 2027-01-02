@@ -1,0 +1,92 @@
+{
+  "snapshots": [
+    {
+      "id": "latest",
+      "label": "Latest · Run #53272824385 (877491fd857d)",
+      "commitSha": "877491fd857df24d63b58b6cfc4e5875b5876c31",
+      "timestamp": "2027-01-02T08:40:38.859Z",
+      "overallStatus": "ACCEPTANCE GATE FAILED",
+      "url": "../../index.html"
+    },
+    {
+      "id": "53272824385",
+      "label": "Run #53272824385 (877491fd857d)",
+      "commitSha": "877491fd857df24d63b58b6cfc4e5875b5876c31",
+      "timestamp": "2027-01-02T08:40:38.859Z",
+      "overallStatus": "ACCEPTANCE GATE FAILED",
+      "url": "../53272824385/index.html"
+    },
+    {
+      "id": "53272200914",
+      "label": "Run #53272200914 (3e984cfeb9b8)",
+      "commitSha": "3e984cfeb9b8192478d83e13f9fdcc10e92706f4",
+      "timestamp": "2027-01-02T08:30:03.454Z",
+      "overallStatus": "ACCEPTANCE GATE FAILED",
+      "url": "../53272200914/index.html"
+    },
+    {
+      "id": "53253324961",
+      "label": "Run #53253324961 (5a3dc769b44d)",
+      "commitSha": "5a3dc769b44db4106ef7fb218677dfa0c1d1c3e7",
+      "timestamp": "2027-01-02T05:30:19.946Z",
+      "overallStatus": "ACCEPTANCE GATE FAILED",
+      "url": "../53253324961/index.html"
+    },
+    {
+      "id": "53228708857",
+      "label": "Run #53228708857 (c6041555a430)",
+      "commitSha": "c6041555a43089f96dd6376e6b4d5d7e30b19274",
+      "timestamp": "2027-01-02T01:47:54.662Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53228708857/index.html"
+    },
+    {
+      "id": "53222085314",
+      "label": "Run #53222085314 (c6041555a430)",
+      "commitSha": "c6041555a43089f96dd6376e6b4d5d7e30b19274",
+      "timestamp": "2027-01-02T00:43:48.448Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53222085314/index.html"
+    },
+    {
+      "id": "53218875850",
+      "label": "Run #53218875850 (0264f667f937)",
+      "commitSha": "0264f667f937d34a7e717e2dcff856ae1254fa08",
+      "timestamp": "2027-01-02T00:15:03.045Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53218875850/index.html"
+    },
+    {
+      "id": "53203929279",
+      "label": "Run #53203929279 (182e4c5ce75b)",
+      "commitSha": "182e4c5ce75b1ea020b52819754a555ebc7304b7",
+      "timestamp": "2027-01-01T22:03:23.549Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53203929279/index.html"
+    },
+    {
+      "id": "53196045521",
+      "label": "Run #53196045521 (182e4c5ce75b)",
+      "commitSha": "182e4c5ce75b1ea020b52819754a555ebc7304b7",
+      "timestamp": "2027-01-01T21:06:48.537Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53196045521/index.html"
+    },
+    {
+      "id": "53192762713",
+      "label": "Run #53192762713 (182e4c5ce75b)",
+      "commitSha": "182e4c5ce75b1ea020b52819754a555ebc7304b7",
+      "timestamp": "2027-01-01T20:31:57.493Z",
+      "overallStatus": "PASSED (4/6 PLATFORMS)",
+      "url": "../53192762713/index.html"
+    },
+    {
+      "id": "53189353844",
+      "label": "Run #53189353844 (071a261d870b)",
+      "commitSha": "071a261d870bf63c6fe5c0f966193fb3240fc8c6",
+      "timestamp": "2027-01-01T19:46:09.160Z",
+      "overallStatus": "ACCEPTANCE GATE FAILED",
+      "url": "../53189353844/index.html"
+    }
+  ]
+}

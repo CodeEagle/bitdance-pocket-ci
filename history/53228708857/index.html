@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BitDance Studio — Cross-Platform Acceptance & 163 Showcase GIF Workbench</title>
+  <link rel="stylesheet" href="./assets/dashboard.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="banner">
+      <div class="banner-top">
+        <div class="brand">
+          <div class="logo">BD</div>
+          <div>
+            <h1 class="title">BitDance Studio · Cross-Platform Acceptance Workbench</h1>
+            <div class="sub">Aligned Feature × Platform Matrix · Host OS Vector Fonts · All 163 Showcase Animated GIFs</div>
+          </div>
+        </div>
+        <div class="banner-actions">
+          <select id="historySelect" aria-label="History Snapshot"></select>
+          <span id="verdictBadge" class="verdict pass">LOADING...</span>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span id="commitChip" class="chip">SHA —</span>
+        <span id="sdkChip" class="chip">SDK —</span>
+        <span id="timeChip" class="chip">—</span>
+        <span id="excChip" class="chip ok">Runtime Exceptions: 0</span>
+        <span id="ovfChip" class="chip ok">Layout Overflows: 0</span>
+        <span class="chip ok">Public Whitelist Verified</span>
+        <a id="runLink" class="chip" target="_blank" rel="noopener noreferrer">Run</a>
+      </div>
+    </header>
+
+    <nav class="primary-nav" aria-label="Workbench Views">
+      <button class="nav-tab active" data-view="matrix">Feature × Platform Matrix <span id="navMatrixCount" class="nav-count">—</span></button>
+      <button class="nav-tab" data-view="showcase-gifs">All 163 Showcase GIFs &amp; Pixel Diff <span id="navGifsCount" class="nav-count">—</span></button>
+      <button class="nav-tab" data-view="performance">Performance &amp; Assertions <span id="navPerfCount" class="nav-count">—</span></button>
+    </nav>
+
+    <div id="platformStrip" class="plat-strip"></div>
+
+    <!-- VIEW 1: Feature × Platform Aligned Matrix -->
+    <section id="view-matrix" class="view-pane active">
+      <div id="vpBar" class="vp-bar"></div>
+      <div id="matrixContainer" class="matrix-wrap"></div>
+      <details class="diag-drawer">
+        <summary id="diagSummary">Diagnostic / Stress Captures</summary>
+        <div id="diagGrid" class="diag-grid"></div>
+      </details>
+    </section>
+
+    <!-- VIEW 2: All 163 Showcase Animated GIFs & Pixel Diff -->
+    <section id="view-showcase-gifs" class="view-pane">
+      <div class="filters">
+        <div id="gifFilterPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <button id="btnGifCompareToggle" class="btn primary" type="button">Compare: Official ⇄ Ours</button>
+        <button id="btnGifPlayPause" class="btn" type="button" title="Pause or resume all synchronized showcases">⏸ Pause All</button>
+        <button id="btnGifSyncAll" class="btn" type="button" title="Reset all visible showcases to Frame 0">↻ Sync Frame 0</button>
+        <select id="gifSort" aria-label="Sort Showcases">
+          <option value="rmse_desc">Sort: Worst RMSE First</option>
+          <option value="name_asc">Sort: Name A → Z</option>
+          <option value="frames_desc">Sort: Most Frames</option>
+          <option value="size_desc">Sort: Largest GIF</option>
+        </select>
+        <input id="gifSearch" type="search" placeholder="Search 163 showcases...">
+        <span id="gifCountLabel" class="chip">0 / 163</span>
+      </div>
+      <div id="gifGrid" class="gif-grid compare-mode"></div>
+    </section>
+
+    <!-- VIEW 3: Performance & Assertions -->
+    <section id="view-performance" class="view-pane">
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div class="split-2">
+        <div class="panel">
+          <div id="perfTabs" class="tabs">
+            <button class="tab active" data-tab="jsTurn">JS Turn P50/P95/P99</button>
+            <button class="tab" data-tab="coldBoot">Cold Boot</button>
+            <button class="tab" data-tab="routeSwitch">Route Switch</button>
+            <button class="tab" data-tab="fps">Playback FPS</button>
+            <button class="tab" data-tab="frameP95">Frame P95</button>
+          </div>
+          <div id="perfChartTitle" class="sub" style="margin-bottom:8px"></div>
+          <div id="perfBars"></div>
+        </div>
+        <div class="panel">
+          <div id="conformanceBody"></div>
+        </div>
+      </div>
+      <div class="filters">
+        <select id="tblPlat"></select>
+        <select id="tblStatus">
+          <option value="all">All Statuses</option>
+          <option value="PASS">PASS Only</option>
+          <option value="FAIL">FAIL Only</option>
+        </select>
+        <input id="tblSearch" type="search" placeholder="Search assertion, route, scenario...">
+        <span id="checksCount" class="chip">0 assertions</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Assertion / Scenario</th>
+              <th>Route</th>
+              <th>Viewport</th>
+              <th>Duration</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="checksBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="lightboxModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <strong id="lbTitle">Inspector</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btnPrev" class="btn">← Prev</button>
+          <button id="btnNext" class="btn">Next →</button>
+          <button id="btnLbSync" class="btn" type="button" style="display:none">↻ Sync Replay</button>
+          <button id="btnZoom" class="btn">1:1 Zoom</button>
+          <button id="btnCompare" class="btn primary">Side-by-Side</button>
+          <button id="btnClose" class="btn">✕ Close</button>
+        </div>
+      </div>
+      <div id="lbBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./assets/dashboard.js"></script>
+</body>
+</html>

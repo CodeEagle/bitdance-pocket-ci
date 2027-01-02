@@ -1,0 +1,92 @@
+{
+  "snapshots": [
+    {
+      "id": "latest",
+      "label": "Latest · Run #53218875850 (0264f667f937)",
+      "commitSha": "0264f667f937d34a7e717e2dcff856ae1254fa08",
+      "timestamp": "2027-01-02T00:15:03.045Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../../index.html"
+    },
+    {
+      "id": "53218875850",
+      "label": "Run #53218875850 (0264f667f937)",
+      "commitSha": "0264f667f937d34a7e717e2dcff856ae1254fa08",
+      "timestamp": "2027-01-02T00:15:03.045Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53218875850/index.html"
+    },
+    {
+      "id": "53203929279",
+      "label": "Run #53203929279 (182e4c5ce75b)",
+      "commitSha": "182e4c5ce75b1ea020b52819754a555ebc7304b7",
+      "timestamp": "2027-01-01T22:03:23.549Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53203929279/index.html"
+    },
+    {
+      "id": "53196045521",
+      "label": "Run #53196045521 (182e4c5ce75b)",
+      "commitSha": "182e4c5ce75b1ea020b52819754a555ebc7304b7",
+      "timestamp": "2027-01-01T21:06:48.537Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53196045521/index.html"
+    },
+    {
+      "id": "53192762713",
+      "label": "Run #53192762713 (182e4c5ce75b)",
+      "commitSha": "182e4c5ce75b1ea020b52819754a555ebc7304b7",
+      "timestamp": "2027-01-01T20:31:57.493Z",
+      "overallStatus": "PASSED (4/6 PLATFORMS)",
+      "url": "../53192762713/index.html"
+    },
+    {
+      "id": "53189353844",
+      "label": "Run #53189353844 (071a261d870b)",
+      "commitSha": "071a261d870bf63c6fe5c0f966193fb3240fc8c6",
+      "timestamp": "2027-01-01T19:46:09.160Z",
+      "overallStatus": "ACCEPTANCE GATE FAILED",
+      "url": "../53189353844/index.html"
+    },
+    {
+      "id": "53123489393",
+      "label": "Run #53123489393 (c61cdf53053f)",
+      "commitSha": "c61cdf53053f259ee8655e37500de9583b1d4181",
+      "timestamp": "2027-01-01T10:27:11.661Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53123489393/index.html"
+    },
+    {
+      "id": "53071738524",
+      "label": "Run #53071738524 (01b5c7aea01d)",
+      "commitSha": "01b5c7aea01d9da5b999cf331d5bd52ae9eac015",
+      "timestamp": "2027-01-01T02:22:04.046Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../53071738524/index.html"
+    },
+    {
+      "id": "53060326664",
+      "label": "Run #53060326664 (01b5c7aea01d)",
+      "commitSha": "01b5c7aea01d9da5b999cf331d5bd52ae9eac015",
+      "timestamp": "2027-01-01T00:35:15.426Z",
+      "overallStatus": "PASSED (4/6 PLATFORMS)",
+      "url": "../53060326664/index.html"
+    },
+    {
+      "id": "52961584675",
+      "label": "Run #52961584675 (4e9bac403ef2)",
+      "commitSha": "4e9bac403ef2bbb9dc3743c2041e069f09ec0764",
+      "timestamp": "2026-12-31T12:24:22.150Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../52961584675/index.html"
+    },
+    {
+      "id": "52946870707",
+      "label": "Run #52946870707 (c4e9ce7f178e)",
+      "commitSha": "c4e9ce7f178ed82b28926f875a55fc684fe68ed4",
+      "timestamp": "2026-12-31T10:44:00.876Z",
+      "overallStatus": "ALL PLATFORMS PASSED",
+      "url": "../52946870707/index.html"
+    }
+  ]
+}
