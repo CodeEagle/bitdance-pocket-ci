@@ -733,6 +733,7 @@ async function runW110CdpGate() {
       card.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
       const openedSpace = document.getElementById('lightboxModal').classList.contains('open');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      card.blur();
       return { openedEnter, hasRestartBtn, closedEsc, focusRestored, openedSpace };
     })()`);
     assert.equal(kbGif.openedEnter, true, "Enter on .gif-card must open Lightbox");
@@ -740,6 +741,133 @@ async function runW110CdpGate() {
     assert.equal(kbGif.closedEsc, true, "Escape must close Lightbox");
     assert.equal(kbGif.focusRestored, true, "Closing Lightbox must restore focus to triggering .gif-card");
     assert.equal(kbGif.openedSpace, true, "Space on .gif-card must open Lightbox");
+
+    // Sticky transport bar, Reset Filters pill, 1-key shortcuts, typing guard & visibilitychange zero-CPU drain
+    const uxPolish = await evalJs(`(() => {
+      const bar = document.getElementById('gifTransportBar');
+      const barStyle = getComputedStyle(bar);
+      const prevBtnText = document.getElementById('btnGifPrevFrame').textContent.trim();
+      const nextBtnText = document.getElementById('btnGifNextFrame').textContent.trim();
+      const kbdHintsDesktopDisplay = getComputedStyle(document.querySelector('.kbd-hints')).display;
+
+      // Filter via search ('/') and verify Escape clears & blurs, plus Reset Filters pill restores all
+      document.body.focus();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+      const focusedSearch = document.activeElement === document.getElementById('gifSearch');
+      const searchEl = document.getElementById('gifSearch');
+      searchEl.value = 'ExactAnim';
+      searchEl.dispatchEvent(new Event('input', { bubbles: true }));
+      const filteredCount = document.querySelectorAll('#gifGrid .gif-card').length;
+      const stickyCountFiltered = document.getElementById('gifStickyCount').textContent.trim();
+      // Typing '1' inside search input must NOT switch tabs!
+      searchEl.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true }));
+      const viewStillGifsWhileTyping = window.__BITDANCE_SYNC_PLAYER__.getState().activeView;
+      // Escape clears search and blurs
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      const afterEscCount = document.querySelectorAll('#gifGrid .gif-card').length;
+      const afterEscSearchVal = searchEl.value;
+
+      // Click pill filter then click Reset Filters pill
+      document.querySelector('#gifFilterPills .pill[data-gf="exact"]').click();
+      const exactCount = document.querySelectorAll('#gifGrid .gif-card').length;
+      const resetHasFilters = document.getElementById('btnGifResetFilters').classList.contains('has-filters');
+      document.getElementById('btnGifResetFilters').click();
+      const resetCount = document.querySelectorAll('#gifGrid .gif-card').length;
+
+      // Space toggles play/pause, ArrowRight & ] auto-pause and step lockstep frame +1, ArrowLeft & [ step -1
+      document.getElementById('btnGifSyncAll').click();
+      if (window.__BITDANCE_SYNC_PLAYER__.getState().gifPaused) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+      }
+      const playingAfterSpace = !window.__BITDANCE_SYNC_PLAYER__.getState().gifPaused;
+      const rafWhilePlaying = window.__BITDANCE_SYNC_PLAYER__.getState().rafActive;
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      const pausedAfterArrow = window.__BITDANCE_SYNC_PLAYER__.getState().gifPaused;
+      const readoutAfterRight = document.getElementById('gifWallFrameReadout').textContent.trim();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ']', bubbles: true, cancelable: true }));
+      const readoutAfterBracket = document.getElementById('gifWallFrameReadout').textContent.trim();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+      const readoutAfterLeft = document.getElementById('gifWallFrameReadout').textContent.trim();
+
+      // Resume playback then simulate hidden tab visibilitychange -> rafActive must drop to false
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+      const rafBeforeHide = window.__BITDANCE_SYNC_PLAYER__.getState().rafActive;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      const rafWhileHidden = window.__BITDANCE_SYNC_PLAYER__.getState().rafActive;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+      const rafAfterVisible = window.__BITDANCE_SYNC_PLAYER__.getState().rafActive;
+
+      // 1 / 2 / 3 primary tab switching with URL hash sync (#matrix, #showcase-gifs, #benchmarks)
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true, cancelable: true }));
+      const hash3 = window.location.hash;
+      const view3 = window.__BITDANCE_SYNC_PLAYER__.getState().activeView;
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true }));
+      const hash1 = window.location.hash;
+      const view1 = window.__BITDANCE_SYNC_PLAYER__.getState().activeView;
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+      const hash2 = window.location.hash;
+      const view2 = window.__BITDANCE_SYNC_PLAYER__.getState().activeView;
+
+      return {
+        barPosition: barStyle.position,
+        barTop: barStyle.top,
+        barZIndex: barStyle.zIndex,
+        prevBtnText,
+        nextBtnText,
+        kbdHintsDesktopDisplay,
+        focusedSearch,
+        filteredCount,
+        stickyCountFiltered,
+        viewStillGifsWhileTyping,
+        afterEscCount,
+        afterEscSearchVal,
+        exactCount,
+        resetHasFilters,
+        resetCount,
+        playingAfterSpace,
+        rafWhilePlaying,
+        pausedAfterArrow,
+        readoutAfterRight,
+        readoutAfterBracket,
+        readoutAfterLeft,
+        rafBeforeHide,
+        rafWhileHidden,
+        rafAfterVisible,
+        hash3, view3, hash1, view1, hash2, view2,
+      };
+    })()`);
+    assert.equal(uxPolish.barPosition, "sticky", ".gif-transport-bar must be position: sticky");
+    assert.equal(uxPolish.barTop, "8px", ".gif-transport-bar must have top: 8px on desktop");
+    assert.equal(uxPolish.barZIndex, "24", ".gif-transport-bar must have z-index: 24");
+    assert.equal(uxPolish.prevBtnText, "◀ -1f", "Expected ◀ -1f step button");
+    assert.equal(uxPolish.nextBtnText, "+1f ▶", "Expected +1f ▶ step button");
+    assert.notEqual(uxPolish.kbdHintsDesktopDisplay, "none", ".kbd-hints should be visible on desktop");
+    assert.equal(uxPolish.focusedSearch, true, "'/' shortcut must focus #gifSearch");
+    assert.equal(uxPolish.filteredCount, 1, "Search 'ExactAnim' must filter to 1 card");
+    assert.ok(uxPolish.stickyCountFiltered.startsWith("1 / 4"), `Expected sticky match count 1 / 4, got ${uxPolish.stickyCountFiltered}`);
+    assert.equal(uxPolish.viewStillGifsWhileTyping, "showcase-gifs", "Typing '1' inside search input must be ignored by tab shortcut");
+    assert.equal(uxPolish.afterEscCount, 4, "Escape must clear search and restore all 4 cards");
+    assert.equal(uxPolish.afterEscSearchVal, "", "Escape must clear search value");
+    assert.equal(uxPolish.exactCount, 2, "EXACT filter should match 2 cards");
+    assert.equal(uxPolish.resetHasFilters, true, "Reset Filters pill should highlight when filters active");
+    assert.equal(uxPolish.resetCount, 4, "Reset Filters pill must restore all 4 cards");
+    assert.equal(uxPolish.playingAfterSpace, true, "Space must resume wall playback");
+    assert.equal(uxPolish.rafWhilePlaying, true, "Master clock rAF should be active while playing");
+    assert.equal(uxPolish.pausedAfterArrow, true, "ArrowRight must auto-pause wall playback");
+    assert.ok(uxPolish.readoutAfterRight.startsWith("Frame 2 / 4"), `Expected Frame 2 / 4 after ArrowRight, got ${uxPolish.readoutAfterRight}`);
+    assert.ok(uxPolish.readoutAfterBracket.startsWith("Frame 3 / 4"), `Expected Frame 3 / 4 after ']', got ${uxPolish.readoutAfterBracket}`);
+    assert.ok(uxPolish.readoutAfterLeft.startsWith("Frame 2 / 4"), `Expected Frame 2 / 4 after ArrowLeft, got ${uxPolish.readoutAfterLeft}`);
+    assert.equal(uxPolish.rafBeforeHide, true, "rAF must be running before tab hide");
+    assert.equal(uxPolish.rafWhileHidden, false, "visibilitychange hidden must cancel rAF (0 CPU/battery drain)");
+    assert.equal(uxPolish.rafAfterVisible, true, "visibilitychange visible must resume rAF cleanly");
+    assert.equal(uxPolish.hash3, "#benchmarks", "Key '3' must sync URL hash to #benchmarks");
+    assert.equal(uxPolish.view3, "performance", "Key '3' must switch to Benchmarks/Performance pane");
+    assert.equal(uxPolish.hash1, "#matrix", "Key '1' must sync URL hash to #matrix");
+    assert.equal(uxPolish.view1, "matrix", "Key '1' must switch to Matrix pane");
+    assert.equal(uxPolish.hash2, "#showcase-gifs", "Key '2' must sync URL hash to #showcase-gifs");
+    assert.equal(uxPolish.view2, "showcase-gifs", "Key '2' must switch to Showcase GIFs pane");
 
     // Keyboard Enter on .mcell in Matrix view
     await evalJs(`document.querySelector('.nav-tab[data-view="matrix"]').click()`);
@@ -816,6 +944,7 @@ async function runW110CdpGate() {
       return {
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
+        kbdHintsDisplay: getComputedStyle(document.querySelector('.kbd-hints')).display,
         controls: [
           ...checkMin44('#view-showcase-gifs .pill'),
           ...checkMin44('#view-showcase-gifs .btn'),
@@ -825,6 +954,7 @@ async function runW110CdpGate() {
       };
     })()`);
     assert.ok(mobGifs.scrollWidth <= mobGifs.innerWidth, `Mobile #showcase-gifs overflow: ${mobGifs.scrollWidth} > ${mobGifs.innerWidth}`);
+    assert.equal(mobGifs.kbdHintsDisplay, "none", ".kbd-hints must be hidden on narrow touch viewports");
     assert.ok(mobGifs.controls.length >= 10, "Expected mobile touch controls in #showcase-gifs");
     for (const c of mobGifs.controls) {
       assert.ok(c.w >= 43.9 && c.h >= 43.9, `Mobile touch target < 44x44 (${c.sel} "${c.text}"): ${c.w.toFixed(1)}x${c.h.toFixed(1)}`);
@@ -928,9 +1058,14 @@ export async function runW110DashboardShowcaseA11yTests() {
       "Missing sticky first column rule on .matrix-table",
     );
 
-    // 44px touch targets
+    // 44px touch targets (mobile + tablet <= 820px + safe-area-inset)
     assert.ok(css.includes("@media(pointer:coarse),(max-width:640px)"), "Missing coarse-pointer / mobile touch target media query");
+    assert.ok(css.includes("@media(pointer:coarse),(max-width:820px)"), "Missing coarse-pointer / tablet 820px touch target media query");
     assert.ok(css.includes(".pill,.btn,.vp-btn,.gif-sync-btn{min-height:44px;min-width:44px"), "Missing 44x44px min-height/min-width rule");
+    assert.ok(css.includes("env(safe-area-inset-"), "Missing env(safe-area-inset-*) safe-area padding");
+    assert.ok(css.includes("position:sticky;top:8px;z-index:24"), "Missing sticky .gif-transport-bar rule");
+    assert.ok(css.includes("backdrop-filter:blur(12px)"), "Missing backdrop-filter:blur(12px) on sticky .gif-transport-bar");
+    assert.ok(js.includes('document.addEventListener("visibilitychange"'), "Missing visibilitychange hidden-tab pause listener");
 
     // Hover transforms gated behind @media(hover:hover)
     const hoverMediaIdx = css.indexOf("@media(hover:hover){");
@@ -944,7 +1079,7 @@ export async function runW110DashboardShowcaseA11yTests() {
     assert.ok(css.includes(".compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"), "Missing equal-width repeat(2,minmax(0,1fr)) on .compare-grid");
 
     // Wall transport bar controls
-    for (const id of ["gifTransportBar", "btnGifPlayPause", "btnGifPrevFrame", "btnGifNextFrame", "btnGifSyncAll", "gifWallScrubber", "gifWallFrameReadout"]) {
+    for (const id of ["gifTransportBar", "btnGifPlayPause", "btnGifPrevFrame", "btnGifNextFrame", "btnGifSyncAll", "gifWallScrubber", "gifWallFrameReadout", "gifStickyCount", "btnGifResetFilters"]) {
       assert.ok(html.includes(`id="${id}"`), `Missing #${id} in dashboard HTML`);
     }
     assert.ok(js.includes('id="btnLbRestart"'), "Missing #btnLbRestart in Lightbox player bar");

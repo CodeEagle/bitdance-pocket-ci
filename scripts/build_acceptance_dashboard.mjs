@@ -658,7 +658,7 @@ export function buildDashboardCss() {
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top,#141d2e 0%,var(--bg) 52%);color:var(--text);font-family:var(--sans);line-height:1.45;min-height:100vh}
 a{color:#7db0ff;text-decoration:none}
-.wrap{max-width:1540px;width:100%;box-sizing:border-box;min-width:0;margin:0 auto;padding:20px 24px 72px}
+.wrap{max-width:1540px;width:100%;box-sizing:border-box;min-width:0;margin:0 auto;padding:20px 24px 72px;padding:max(20px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(72px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
 .banner{box-sizing:border-box;max-width:100%;min-width:0;background:linear-gradient(135deg,#151e2e 0%,#101622 65%,#132036 100%);border:1px solid var(--border);border-radius:16px;padding:18px 22px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
 .banner-top{box-sizing:border-box;max-width:100%;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
 .banner-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%;min-width:0}
@@ -691,6 +691,7 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .plat-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
 @media(max-width:1180px){.plat-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.wrap{padding:12px 12px 48px}.banner{padding:14px 14px;border-radius:14px}.title{font-size:17px}.banner-actions{width:100%}#historySelect{width:100%;max-width:100%}.nav-tab{min-width:0;flex:1 1 100%;padding:9px 12px;font-size:12.5px;flex-wrap:wrap}.plat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-row{grid-template-columns:84px 1fr 72px;gap:8px;font-size:11.5px}.matrix-table th:first-child{width:148px}.gif-grid.compare-mode{grid-template-columns:1fr}.gif-wall-scrubber{flex:1 1 100%;min-width:0}#gifSearch,#tblSearch{flex:1 1 100%;width:100%}}
+@media(max-width:640px){.wrap{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}}
 .pcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .pcard-name{font-weight:700;font-size:13px}
@@ -731,8 +732,15 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 
 /* All 163 Showcase GIFs Wall */
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;max-width:100%;min-width:0}
-.gif-transport-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;max-width:100%;min-width:0}
+.gif-transport-bar{position:sticky;top:8px;z-index:24;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:rgba(18,23,34,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.32);max-width:100%;min-width:0}
 .gif-wall-readout{min-width:136px;font-variant-numeric:tabular-nums}
+.gif-sticky-count{white-space:nowrap;flex-shrink:0}
+.gif-reset-pill{white-space:nowrap;flex-shrink:0}
+.gif-reset-pill.has-filters{background:rgba(245,158,11,.18);color:#fcd34d;border-color:rgba(245,158,11,.5)}
+.kbd-hints{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.kbd-hints kbd,.nav-kbd{display:inline-block;padding:1px 5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:10.5px;line-height:1.3}
+.nav-kbd{font-size:10px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:var(--muted)}
+.nav-tab.active .nav-kbd{background:rgba(79,140,255,.22);border-color:rgba(79,140,255,.45);color:#cbd5e1}
 .pill{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:600;transition:background-color .15s,border-color .15s,color .15s}
 .pill.active{background:rgba(79,140,255,.22);color:#93c5fd;border-color:var(--accent)}
 .gif-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}
@@ -780,7 +788,7 @@ table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700
 .mono{font-family:var(--mono)}
 
 /* Lightbox Modal */
-.modal{position:fixed;inset:0;background:rgba(5,8,14,.88);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+.modal{position:fixed;inset:0;background:rgba(5,8,14,.88);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:18px;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .modal.open{display:flex}
 .modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(1380px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
 .modal-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-bottom:1px solid var(--border);background:var(--surface-2)}
@@ -805,6 +813,12 @@ table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700
 @media(pointer:coarse),(max-width:640px){
   .pill,.btn,.vp-btn,.gif-sync-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
   .tab,.nav-tab,select,input[type=search],.lb-scrubber{min-height:44px}
+}
+@media(pointer:coarse),(max-width:820px){
+  .nav-tab,.vp-btn,.pill,.btn,.gif-sync-btn,select,input[type=search],.lb-scrubber,.tab{min-height:44px}
+  .pill,.btn,.vp-btn,.gif-sync-btn{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  .kbd-hints,.nav-kbd{display:none}
+  .gif-transport-bar{top:max(4px,env(safe-area-inset-top));padding:8px 10px;gap:6px}
 }
 
 /* Hover-capable devices only (prevents sticky hover & lift transforms on touch) */
@@ -1383,6 +1397,7 @@ export function buildDashboardJs() {
     const ref = getWallReferenceSequence();
     if (!ref || !ref.primarySeq || ref.primarySeq.frames.length <= 1) return;
     state.gifPaused = true;
+    stopMasterClock();
     syncWallPlayPauseButton();
     const offset = cardEpochOffsets.get(ref.card) || 0;
     const curLock = computeLockstepFrameIndices(ref.offSeq, ref.oursSeq, Math.max(0, globalPlayElapsedMs - offset));
@@ -1453,7 +1468,16 @@ export function buildDashboardJs() {
     });
   }
 
+  function stopMasterClock() {
+    if (rafHandle) {
+      cancelAnimationFrame(rafHandle);
+      rafHandle = 0;
+    }
+    lastRafTs = 0;
+  }
+
   function shouldRunMasterClock() {
+    if (typeof document !== "undefined" && document.hidden) return false;
     const lbOpen = $("lightboxModal") && $("lightboxModal").classList.contains("open") && state.lbType === "gif";
     if (lbOpen && !state.lbPaused) return true;
     if (state.activeView === "showcase-gifs" && !state.gifPaused && visibleCards.size > 0) return true;
@@ -1476,14 +1500,24 @@ export function buildDashboardJs() {
       state.lbElapsedMs += dt;
     }
     paintAllVisibleNow();
-    rafHandle = requestAnimationFrame(masterClockTick);
+    if (shouldRunMasterClock()) {
+      rafHandle = requestAnimationFrame(masterClockTick);
+    }
   }
 
   function kickMasterClock() {
+    if (typeof document !== "undefined" && document.hidden) {
+      stopMasterClock();
+      return;
+    }
     paintAllVisibleNow();
-    if (!rafHandle && shouldRunMasterClock()) {
-      lastRafTs = 0;
-      rafHandle = requestAnimationFrame(masterClockTick);
+    if (shouldRunMasterClock()) {
+      if (!rafHandle) {
+        lastRafTs = 0;
+        rafHandle = requestAnimationFrame(masterClockTick);
+      }
+    } else {
+      stopMasterClock();
     }
   }
 
@@ -1538,6 +1572,22 @@ export function buildDashboardJs() {
     paintAllVisibleNow();
   }
 
+  function hasActiveGifFilters() {
+    return state.gifFilter !== "all" || state.gifQuery.trim() !== "" || state.gifSort !== "rmse_desc";
+  }
+
+  function resetGifFilters() {
+    state.gifFilter = "all";
+    state.gifQuery = "";
+    state.gifSort = "rmse_desc";
+    const searchEl = $("gifSearch");
+    if (searchEl) searchEl.value = "";
+    const sortEl = $("gifSort");
+    if (sortEl) sortEl.value = "rmse_desc";
+    renderGifFilters();
+    renderGifWall();
+  }
+
   window.__BITDANCE_SYNC_PLAYER__ = {
     decodeGifBuffer,
     computeLockstepFrameIndices,
@@ -1550,22 +1600,42 @@ export function buildDashboardJs() {
       lbElapsedMs: state.lbElapsedMs,
       cacheSize: seqCache.size,
       visibleCardCount: visibleCards.size,
+      rafActive: Boolean(rafHandle),
+      documentHidden: typeof document !== "undefined" ? Boolean(document.hidden) : false,
+      hasActiveGifFilters: hasActiveGifFilters(),
     }),
+  };
+
+  const VIEW_HASH_MAP = {
+    matrix: "matrix",
+    "showcase-gifs": "showcase-gifs",
+    performance: "benchmarks",
   };
 
   function resolveInitialView() {
     const h = (window.location.hash || "").replace(/^#/, "");
-    if (h === "showcase-gifs" || h === "performance" || h === "matrix") return h;
+    if (h === "showcase-gifs" || h === "matrix") return h;
+    if (h === "benchmarks" || h === "performance") return "performance";
     return "matrix";
   }
 
   async function init() {
-    const prefersReducedMotion = Boolean(
-      typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    );
-    if (prefersReducedMotion) {
-      state.gifPaused = true;
-      state.lbPaused = true;
+    if (typeof window.matchMedia === "function") {
+      const rmMql = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (rmMql.matches) {
+        state.gifPaused = true;
+        state.lbPaused = true;
+      }
+      if (typeof rmMql.addEventListener === "function") {
+        rmMql.addEventListener("change", (ev) => {
+          if (ev.matches) {
+            state.gifPaused = true;
+            state.lbPaused = true;
+            syncWallPlayPauseButton();
+            stopMasterClock();
+          }
+        });
+      }
     }
     const [dataRes, histRes] = await Promise.all([
       fetch("./data/latest.json", { cache: "no-store" }),
@@ -1584,8 +1654,9 @@ export function buildDashboardJs() {
 
   function setActiveView(view) {
     state.activeView = view;
-    if (window.location.hash !== "#" + view) {
-      history.replaceState(null, "", "#" + view);
+    const hashName = VIEW_HASH_MAP[view] || view;
+    if (window.location.hash !== "#" + hashName) {
+      history.replaceState(null, "", "#" + hashName);
     }
     document.querySelectorAll(".nav-tab").forEach((b) => {
       const isAct = b.dataset.view === view;
@@ -1845,7 +1916,19 @@ export function buildDashboardJs() {
     else if (state.gifSort === "size_desc") list.sort((a, b) => b.byteLength - a.byteLength);
 
     state.filteredGifs = list;
-    $("gifCountLabel").textContent = list.length + " / " + all.length + " showcases";
+    const countText = list.length + " / " + all.length + " showcases";
+    $("gifCountLabel").textContent = countText;
+    const stickyCount = $("gifStickyCount");
+    if (stickyCount) {
+      stickyCount.textContent = list.length + " / " + all.length + " match" + (list.length === 1 ? "" : "es");
+      stickyCount.title = countText;
+    }
+    const resetBtn = $("btnGifResetFilters");
+    if (resetBtn) {
+      const filtersActive = hasActiveGifFilters();
+      resetBtn.classList.toggle("has-filters", filtersActive);
+      resetBtn.textContent = filtersActive ? "✕ Reset Filters" : "Reset Filters";
+    }
     const toggleBtn = $("btnGifCompareToggle");
     if (toggleBtn) {
       toggleBtn.textContent = state.gifCompareMode ? "Compare: Official ⇄ Ours" : "View: Ours Only";
@@ -1944,6 +2027,7 @@ export function buildDashboardJs() {
         { rootMargin: "250px" },
       );
     }
+    const vh = (typeof window !== "undefined" && window.innerHeight) || 900;
     cards.forEach((el) => {
       const syncBtn = el.querySelector(".gif-sync-btn");
       if (syncBtn) {
@@ -1958,6 +2042,11 @@ export function buildDashboardJs() {
       bindCardActivate(el, () => openGifLightbox(list, Number(el.dataset.gidx)));
       if (cardObserver) {
         cardObserver.observe(el);
+        const rect = typeof el.getBoundingClientRect === "function" ? el.getBoundingClientRect() : null;
+        if (rect && rect.height > 0 && rect.bottom >= -250 && rect.top <= vh + 250) {
+          visibleCards.add(el);
+          ensureCardLoaded(el);
+        }
       } else {
         visibleCards.add(el);
         ensureCardLoaded(el);
@@ -2063,9 +2152,9 @@ export function buildDashboardJs() {
         : "Ours Static · " + (item.width || 0) + "×" + (item.height || 0);
       const playerBarHtml =
         '<div class="lb-player-bar">' +
-        '<button id="btnLbPlayPause" class="btn" type="button" aria-pressed="' + (state.lbPaused ? "true" : "false") + '">' + (state.lbPaused ? "▶ Play" : "⏸ Pause") + "</button>" +
-        '<button id="btnLbPrevFrame" class="btn" type="button">◀ Prev Frame</button>' +
-        '<button id="btnLbNextFrame" class="btn" type="button">▶ Next Frame</button>' +
+        '<button id="btnLbPlayPause" class="btn" type="button" aria-pressed="' + (state.lbPaused ? "true" : "false") + '" title="Pause or resume playback (Shortcut: Space)">' + (state.lbPaused ? "▶ Play" : "⏸ Pause") + "</button>" +
+        '<button id="btnLbPrevFrame" class="btn" type="button" title="Step back 1 frame (Shortcut: [)">◀ -1f</button>' +
+        '<button id="btnLbNextFrame" class="btn" type="button" title="Step forward 1 frame (Shortcut: ])">+1f ▶</button>' +
         '<button id="btnLbRestart" class="btn" type="button" title="Sync restart Official and Ours to Frame 0">↻ Sync Restart</button>' +
         '<input id="lbFrameScrubber" class="lb-scrubber" type="range" min="0" max="0" value="0" step="1" aria-label="Frame Scrubber">' +
         '<span id="lbFrameReadout" class="lb-frame-readout">Frame 1 / 1</span>' +
@@ -2354,6 +2443,19 @@ export function buildDashboardJs() {
         resetGlobalClockToZero();
       });
     }
+    if ($("btnGifResetFilters")) {
+      $("btnGifResetFilters").addEventListener("click", () => {
+        resetGifFilters();
+      });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopMasterClock();
+      } else {
+        lastRafTs = 0;
+        kickMasterClock();
+      }
+    });
     if ($("gifWallScrubber")) {
       $("gifWallScrubber").addEventListener("input", (e) => {
         state.gifPaused = true;
@@ -2427,15 +2529,131 @@ export function buildDashboardJs() {
     $("lightboxModal").addEventListener("click", (e) => {
       if (e.target === $("lightboxModal")) closeLightbox();
     });
+    const isTypingTarget = (target) => {
+      if (!target || typeof target !== "object") return false;
+      const tag = String(target.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return true;
+      return Boolean(target.isContentEditable);
+    };
     window.addEventListener("keydown", (e) => {
-      if (!$("lightboxModal").classList.contains("open")) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") $("btnPrev").click();
-      if (e.key === "ArrowRight") $("btnNext").click();
-      if (e.key === " " && state.lbType === "gif" && !["BUTTON", "INPUT", "SELECT", "A"].includes(e.target?.tagName)) {
+      const lbOpen = $("lightboxModal") && $("lightboxModal").classList.contains("open");
+      if (e.key === "Escape") {
+        if (lbOpen) {
+          e.preventDefault();
+          closeLightbox();
+          return;
+        }
+        const activeEl = document.activeElement;
+        if (activeEl && (activeEl.id === "gifSearch" || activeEl.id === "tblSearch" || (activeEl.tagName === "INPUT" && activeEl.type === "search"))) {
+          e.preventDefault();
+          if (activeEl.id === "gifSearch" && state.gifQuery) {
+            activeEl.value = "";
+            state.gifQuery = "";
+            renderGifWall();
+          } else if (activeEl.id === "tblSearch" && state.tblQuery) {
+            activeEl.value = "";
+            state.tblQuery = "";
+            renderChecksTable();
+          }
+          activeEl.blur();
+          return;
+        }
+        if (state.activeView === "showcase-gifs" && state.gifQuery) {
+          e.preventDefault();
+          const gs = $("gifSearch");
+          if (gs) gs.value = "";
+          state.gifQuery = "";
+          renderGifWall();
+        } else if (state.activeView === "performance" && state.tblQuery) {
+          e.preventDefault();
+          const ts = $("tblSearch");
+          if (ts) ts.value = "";
+          state.tblQuery = "";
+          renderChecksTable();
+        }
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isTypingTarget(e.target)) return;
+
+      if (lbOpen) {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          $("btnPrev").click();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          $("btnNext").click();
+        } else if (e.key === "[" && state.lbType === "gif") {
+          e.preventDefault();
+          stepLightboxFrame(-1);
+        } else if (e.key === "]" && state.lbType === "gif") {
+          e.preventDefault();
+          stepLightboxFrame(1);
+        } else if (e.key === " " && state.lbType === "gif" && !e.defaultPrevented && !["BUTTON", "INPUT", "SELECT", "TEXTAREA", "A"].includes(e.target?.tagName)) {
+          e.preventDefault();
+          const btnPP = $("btnLbPlayPause");
+          if (btnPP) btnPP.click();
+        }
+        return;
+      }
+
+      if (e.key === "/") {
         e.preventDefault();
-        const btnPP = $("btnLbPlayPause");
-        if (btnPP) btnPP.click();
+        if (state.activeView === "performance") {
+          const ts = $("tblSearch");
+          if (ts) {
+            ts.focus();
+            if (typeof ts.select === "function") ts.select();
+          }
+        } else {
+          if (state.activeView !== "showcase-gifs") setActiveView("showcase-gifs");
+          const gs = $("gifSearch");
+          if (gs) {
+            gs.focus();
+            if (typeof gs.select === "function") gs.select();
+          }
+        }
+        return;
+      }
+      if (e.key === "1") {
+        e.preventDefault();
+        setActiveView("matrix");
+        return;
+      }
+      if (e.key === "2") {
+        e.preventDefault();
+        setActiveView("showcase-gifs");
+        return;
+      }
+      if (e.key === "3") {
+        e.preventDefault();
+        setActiveView("performance");
+        return;
+      }
+      if (state.activeView === "showcase-gifs") {
+        if (e.key === " ") {
+          if (e.defaultPrevented) return;
+          const interactive =
+            e.target && typeof e.target.closest === "function"
+              ? e.target.closest('button, a, summary, [role="button"]')
+              : null;
+          if (interactive) return;
+          e.preventDefault();
+          state.gifPaused = !state.gifPaused;
+          syncWallPlayPauseButton();
+          kickMasterClock();
+          return;
+        }
+        if (e.key === "ArrowLeft" || e.key === "[") {
+          e.preventDefault();
+          stepWallFrame(-1);
+          return;
+        }
+        if (e.key === "ArrowRight" || e.key === "]") {
+          e.preventDefault();
+          stepWallFrame(1);
+          return;
+        }
       }
     });
   }
@@ -2452,7 +2670,7 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>${title}</title>
   <link rel="stylesheet" href="./assets/dashboard.css">
 </head>
@@ -2484,9 +2702,9 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
     </header>
 
     <nav class="primary-nav" role="tablist" aria-label="Workbench Views">
-      <button class="nav-tab active" role="tab" aria-selected="true" data-view="matrix">Feature × Platform Matrix <span id="navMatrixCount" class="nav-count">—</span></button>
-      <button class="nav-tab" role="tab" aria-selected="false" data-view="showcase-gifs">All 163 Showcase GIFs &amp; Pixel Diff <span id="navGifsCount" class="nav-count">—</span></button>
-      <button class="nav-tab" role="tab" aria-selected="false" data-view="performance">Performance &amp; Assertions <span id="navPerfCount" class="nav-count">—</span></button>
+      <button class="nav-tab active" role="tab" aria-selected="true" data-view="matrix" title="Feature × Platform Matrix (Shortcut: 1)">Feature × Platform Matrix <span id="navMatrixCount" class="nav-count">—</span><kbd class="nav-kbd" aria-hidden="true">1</kbd></button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-view="showcase-gifs" title="All 163 Showcase GIFs &amp; Pixel Diff (Shortcut: 2)">All 163 Showcase GIFs &amp; Pixel Diff <span id="navGifsCount" class="nav-count">—</span><kbd class="nav-kbd" aria-hidden="true">2</kbd></button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-view="performance" title="Benchmarks &amp; Assertions (Shortcut: 3)">Performance &amp; Assertions <span id="navPerfCount" class="nav-count">—</span><kbd class="nav-kbd" aria-hidden="true">3</kbd></button>
     </nav>
 
     <div id="platformStrip" class="plat-strip"></div>
@@ -2512,16 +2730,19 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
           <option value="frames_desc">Sort: Most Frames</option>
           <option value="size_desc">Sort: Largest GIF</option>
         </select>
-        <input id="gifSearch" type="search" placeholder="Search 163 showcases..." aria-label="Search showcases">
+        <input id="gifSearch" type="search" placeholder="Search 163 showcases... (press /)" aria-label="Search showcases" title="Focus search (Shortcut: /), press Esc to clear">
         <span id="gifCountLabel" class="chip">0 / 163</span>
       </div>
       <div id="gifTransportBar" class="gif-transport-bar" role="region" aria-label="Synchronized Showcase Playback Controls">
-        <button id="btnGifPlayPause" class="btn" type="button" aria-pressed="false" title="Pause or resume all synchronized showcases">⏸ Pause All</button>
-        <button id="btnGifPrevFrame" class="btn" type="button" title="Step visible showcases back 1 frame">◀ Prev Frame</button>
-        <button id="btnGifNextFrame" class="btn" type="button" title="Step visible showcases forward 1 frame">▶ Next Frame</button>
-        <button id="btnGifSyncAll" class="btn" type="button" title="Reset all visible showcases to Frame 0">↻ Sync Restart</button>
+        <button id="btnGifPlayPause" class="btn" type="button" aria-pressed="false" title="Pause or resume all synchronized showcases (Shortcut: Space)">⏸ Pause All</button>
+        <button id="btnGifPrevFrame" class="btn" type="button" aria-label="Step back 1 frame" title="Auto-pause &amp; step visible showcases back 1 frame (Shortcuts: ← or [)">◀ -1f</button>
+        <button id="btnGifNextFrame" class="btn" type="button" aria-label="Step forward 1 frame" title="Auto-pause &amp; step visible showcases forward 1 frame (Shortcuts: → or ])">+1f ▶</button>
+        <button id="btnGifSyncAll" class="btn" type="button" aria-label="Reset all visible showcases to Frame 0" title="Reset all visible showcases to Frame 0">↻ Reset f0</button>
         <input id="gifWallScrubber" class="lb-scrubber gif-wall-scrubber" type="range" min="0" max="0" value="0" step="1" aria-label="Shared showcase timeline scrubber">
         <span id="gifWallFrameReadout" class="lb-frame-readout gif-wall-readout">Frame 1 / 1 · 0%</span>
+        <span id="gifStickyCount" class="chip accent gif-sticky-count" aria-live="polite">0 / 163</span>
+        <button id="btnGifResetFilters" class="pill gif-reset-pill" type="button" title="Reset all showcase filters, search query, and sort order">Reset Filters</button>
+        <span class="kbd-hints" aria-hidden="true"><kbd>Space</kbd>Play/Pause <kbd>←</kbd><kbd>→</kbd>Step <kbd>/</kbd>Search <kbd>1</kbd>–<kbd>3</kbd>Tabs <kbd>Esc</kbd>Close</span>
       </div>
       <div id="gifGrid" class="gif-grid compare-mode"></div>
     </section>
@@ -2552,7 +2773,7 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
           <option value="PASS">PASS Only</option>
           <option value="FAIL">FAIL Only</option>
         </select>
-        <input id="tblSearch" type="search" placeholder="Search assertion, route, scenario...">
+        <input id="tblSearch" type="search" placeholder="Search assertion, route, scenario... (press /)" title="Focus search (Shortcut: /), press Esc to clear">
         <span id="checksCount" class="chip">0 assertions</span>
       </div>
       <div class="table-wrap">
@@ -2578,12 +2799,12 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
       <div class="modal-hd">
         <strong id="lbTitle">Inspector</strong>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="btnPrev" class="btn">← Prev</button>
-          <button id="btnNext" class="btn">Next →</button>
-          <button id="btnLbSync" class="btn" type="button" style="display:none">↻ Sync Replay</button>
+          <button id="btnPrev" class="btn" title="Previous item (Shortcut: ←)">← Prev</button>
+          <button id="btnNext" class="btn" title="Next item (Shortcut: →)">Next →</button>
+          <button id="btnLbSync" class="btn" type="button" style="display:none" title="Sync restart Official and Ours to Frame 0">↻ Sync Replay</button>
           <button id="btnZoom" class="btn">1:1 Zoom</button>
           <button id="btnCompare" class="btn primary">Side-by-Side</button>
-          <button id="btnClose" class="btn">✕ Close</button>
+          <button id="btnClose" class="btn" title="Close inspector (Shortcut: Esc)">✕ Close</button>
         </div>
       </div>
       <div id="lbBody" class="modal-body"></div>
