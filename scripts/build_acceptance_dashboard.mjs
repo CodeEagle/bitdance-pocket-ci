@@ -677,7 +677,7 @@ a{color:#7db0ff;text-decoration:none}
 .chip.accent{border-color:rgba(79,140,255,.45);color:#93c5fd}
 select,input[type=search]{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;max-width:100%;min-width:0}
 select:focus,input[type=search]:focus{border-color:var(--accent)}
-.nav-tab:focus-visible,.vp-btn:focus-visible,.pill:focus-visible,.btn:focus-visible,.tab:focus-visible,.gif-sync-btn:focus-visible,select:focus-visible,input[type=search]:focus-visible,input[type=range]:focus-visible,.mcell:focus-visible,.gif-card:focus-visible,.diag-drawer summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav-tab:focus-visible,.vp-btn:focus-visible,.pill:focus-visible,.btn:focus-visible,.seg-btn:focus-visible,.tab:focus-visible,.gif-sync-btn:focus-visible,select:focus-visible,input[type=search]:focus-visible,input[type=range]:focus-visible,.mcell:focus-visible,.gif-card:focus-visible,.diag-drawer summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Primary 3-Tab Workbench Navigation */
 .primary-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 16px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:100%;min-width:0}
@@ -733,6 +733,13 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 /* All 163 Showcase GIFs Wall */
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;max-width:100%;min-width:0}
 .gif-transport-bar{position:sticky;top:8px;z-index:24;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:rgba(18,23,34,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.32);max-width:100%;min-width:0}
+.compare-seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px;border-radius:10px;background:#0d121c;border:1px solid var(--border);max-width:100%;min-width:0}
+.seg-btn{background:transparent;color:#cbd5e1;border:1px solid transparent;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s}
+.seg-btn.active{background:var(--accent);color:#061124;border-color:var(--accent);box-shadow:0 2px 10px rgba(79,140,255,.28)}
+.overlay-opacity-ctrl{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);font-size:11.5px;color:#cbd5e1;max-width:100%;min-width:0}
+.overlay-opacity-lbl{font-weight:700;white-space:nowrap}
+.overlay-opacity-slider{width:96px;max-width:100%;min-width:0;accent-color:var(--accent);cursor:pointer}
+.overlay-opacity-val{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:#93c5fd;font-weight:700}
 .gif-wall-readout{min-width:136px;font-variant-numeric:tabular-nums}
 .gif-sticky-count{white-space:nowrap;flex-shrink:0}
 .gif-reset-pill{white-space:nowrap;flex-shrink:0}
@@ -748,12 +755,15 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .gif-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column}
 .gif-stage{aspect-ratio:4/3;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/16px 16px;display:grid;place-items:center;overflow:hidden;padding:8px;border-bottom:1px solid var(--border)}
 .gif-stage-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;background:#0c1018;border-bottom:1px solid var(--border)}
+.gif-stage-composite{position:relative;min-width:0;aspect-ratio:4/3;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/16px 16px;border-bottom:1px solid var(--border);display:grid;place-items:center;overflow:hidden;padding:26px 8px 8px}
 .gif-pane{position:relative;min-width:0;aspect-ratio:1/1;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/14px 14px;border:1px solid rgba(255,255,255,.06);border-radius:8px;display:grid;place-items:center;overflow:hidden;padding:24px 6px 6px}
 .gif-pane-label{position:absolute;top:4px;left:5px;z-index:2;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:700;font-family:var(--mono);background:rgba(11,14,20,.88);border:1px solid rgba(255,255,255,.14);color:#cbd5e1;pointer-events:none;max-width:calc(100% - 10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gif-pane-label.official-gif{color:#4ade80;border-color:rgba(34,197,94,.45)}
 .gif-pane-label.official-static{color:#cbd5e1;border-color:rgba(148,163,184,.35)}
 .gif-pane-label.official{color:#fcd34d;border-color:rgba(245,158,11,.4)}
 .gif-pane-label.ours{color:#93c5fd;border-color:rgba(79,140,255,.45)}
+.gif-pane-label.overlay{color:#7dd3fc;border-color:rgba(56,189,248,.48)}
+.gif-pane-label.diff{color:#fca5a5;border-color:rgba(248,113,113,.5)}
 .showcase-gif{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .gif-body{padding:10px 11px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .gif-card-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
@@ -812,11 +822,16 @@ table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700
 /* Coarse-pointer & Mobile 44px Touch Targets */
 @media(pointer:coarse),(max-width:640px){
   .pill,.btn,.vp-btn,.gif-sync-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  .seg-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto}
+  .compare-seg{width:100%}
+  .overlay-opacity-ctrl{width:100%;min-height:44px;justify-content:space-between}
+  .overlay-opacity-slider{flex:1;min-height:44px}
   .tab,.nav-tab,select,input[type=search],.lb-scrubber{min-height:44px}
 }
 @media(pointer:coarse),(max-width:820px){
-  .nav-tab,.vp-btn,.pill,.btn,.gif-sync-btn,select,input[type=search],.lb-scrubber,.tab{min-height:44px}
+  .nav-tab,.vp-btn,.pill,.btn,.seg-btn,.gif-sync-btn,select,input[type=search],.lb-scrubber,.overlay-opacity-slider,.tab{min-height:44px}
   .pill,.btn,.vp-btn,.gif-sync-btn{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  .seg-btn{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
   .kbd-hints,.nav-kbd{display:none}
   .gif-transport-bar{top:max(4px,env(safe-area-inset-top));padding:8px 10px;gap:6px}
 }
@@ -827,6 +842,7 @@ table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700
   .nav-tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
   .vp-btn:hover{border-color:var(--accent);color:var(--text)}
   .pill:hover{border-color:var(--accent);color:var(--text)}
+  .seg-btn:not(.active):hover{color:var(--text);background:rgba(255,255,255,.06);border-color:rgba(79,140,255,.4)}
   .mcell:hover{border-color:var(--accent);transform:translateY(-1px)}
   .gif-card:hover{border-color:var(--accent);transform:translateY(-2px)}
   .gif-sync-btn:hover{color:#fff;border-color:var(--accent);background:rgba(79,140,255,.22)}
@@ -1146,6 +1162,89 @@ export function classifyShowcaseParity(item) {
   };
 }
 
+export function composeOverlayRgba(offRgba, oursRgba, alpha = 0.5) {
+  const len = Math.min(offRgba.length, oursRgba.length);
+  const out = new Uint8ClampedArray(len);
+  const a = Math.max(0, Math.min(1, Number(alpha)));
+  const inv = 1 - a;
+  for (let i = 0; i < len; i += 4) {
+    const a1 = offRgba[i + 3] / 255;
+    const a2 = oursRgba[i + 3] / 255;
+    const aOut = a1 * inv + a2 * a;
+    if (aOut > 0) {
+      out[i] = Math.round((offRgba[i] * a1 * inv + oursRgba[i] * a2 * a) / aOut);
+      out[i + 1] = Math.round((offRgba[i + 1] * a1 * inv + oursRgba[i + 1] * a2 * a) / aOut);
+      out[i + 2] = Math.round((offRgba[i + 2] * a1 * inv + oursRgba[i + 2] * a2 * a) / aOut);
+      out[i + 3] = Math.round(aOut * 255);
+    }
+  }
+  return out;
+}
+
+export function computeDiffHighlightRgba(offRgba, oursRgba, gain = 4) {
+  const len = Math.min(offRgba.length, oursRgba.length);
+  const out = new Uint8ClampedArray(len);
+  const ampGain = Math.max(1, Number(gain) || 4);
+  let diffPixels = 0;
+  let maxDiff = 0;
+  const totalPixels = Math.floor(len / 4);
+  for (let i = 0; i < len; i += 4) {
+    const dr = Math.abs(offRgba[i] - oursRgba[i]);
+    const dg = Math.abs(offRgba[i + 1] - oursRgba[i + 1]);
+    const db = Math.abs(offRgba[i + 2] - oursRgba[i + 2]);
+    const da = Math.abs(offRgba[i + 3] - oursRgba[i + 3]);
+    const pxMax = Math.max(dr, dg, db, da);
+    if (pxMax === 0) {
+      if (offRgba[i + 3] === 0 && oursRgba[i + 3] === 0) continue;
+      const luma = Math.round((offRgba[i] * 0.299 + offRgba[i + 1] * 0.587 + offRgba[i + 2] * 0.114) * 0.28);
+      out[i] = luma;
+      out[i + 1] = luma;
+      out[i + 2] = Math.min(255, luma + 8);
+      out[i + 3] = Math.max(96, Math.round(offRgba[i + 3] * 0.45));
+    } else {
+      diffPixels++;
+      if (pxMax > maxDiff) maxDiff = pxMax;
+      const amp = Math.min(255, Math.max(64, pxMax * ampGain));
+      const t = amp / 255;
+      out[i] = 255;
+      out[i + 1] = t < 0.6 ? Math.round((t / 0.6) * 140) : Math.round(140 + ((t - 0.6) / 0.4) * 115);
+      out[i + 2] = t < 0.45 ? Math.round((1 - t / 0.45) * 180) : 0;
+      out[i + 3] = 255;
+    }
+  }
+  return { data: out, diffPixels, totalPixels, maxDiff };
+}
+
+export function sortShowcaseGifs(items, sortMode = "default") {
+  const list = Array.isArray(items) ? items.slice() : [];
+  const labelOf = (item) => String(item?.canonicalName || item?.title || item?.name || "");
+  if (sortMode === "rmse_desc") {
+    list.sort((a, b) => Number(b.rmse ?? 0) - Number(a.rmse ?? 0) || labelOf(a).localeCompare(labelOf(b)));
+  } else if (sortMode === "exact_first") {
+    list.sort(
+      (a, b) =>
+        (b.exact ? 1 : 0) - (a.exact ? 1 : 0) ||
+        Number(a.rmse ?? 0) - Number(b.rmse ?? 0) ||
+        labelOf(a).localeCompare(labelOf(b)),
+    );
+  } else if (sortMode === "animated_first") {
+    const isAnim = (g) => (Boolean(g?.isAnimated) || Boolean(g?.officialIsAnimated) ? 1 : 0);
+    const frameCount = (g) => Number(g?.framesEvaluated || g?.framesExported || g?.officialFrames || 1);
+    list.sort((a, b) => isAnim(b) - isAnim(a) || frameCount(b) - frameCount(a) || labelOf(a).localeCompare(labelOf(b)));
+  } else if (sortMode === "name_asc") {
+    list.sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
+  } else if (sortMode === "frames_desc") {
+    list.sort(
+      (a, b) =>
+        Number(b.framesEvaluated || b.framesExported || 1) - Number(a.framesEvaluated || a.framesExported || 1) ||
+        labelOf(a).localeCompare(labelOf(b)),
+    );
+  } else if (sortMode === "size_desc") {
+    list.sort((a, b) => Number(b.byteLength || 0) - Number(a.byteLength || 0) || labelOf(a).localeCompare(labelOf(b)));
+  }
+  return list;
+}
+
 export function buildDashboardJs() {
   return `(() => {
   const state = {
@@ -1155,9 +1254,11 @@ export function buildDashboardJs() {
     activeViewport: "1440x900",
     metricTab: "jsTurn",
     gifFilter: "all",
-    gifSort: "rmse_desc",
+    gifSort: "default",
     gifQuery: "",
     gifCompareMode: true,
+    compareMode: "side-by-side", // "side-by-side" | "overlay" | "diff"
+    overlayOpacity: 50, // 0..100
     gifPaused: false,
     filteredGifs: [],
     tblPlat: "all",
@@ -1197,6 +1298,13 @@ export function buildDashboardJs() {
 
   ${computeLockstepFrameIndices.toString()}
 
+  ${composeOverlayRgba.toString()}
+
+  ${computeDiffHighlightRgba.toString()}
+
+  ${sortShowcaseGifs.toString()}
+
+  const SORT_CYCLE = ["default", "rmse_desc", "exact_first", "animated_first"];
   const MAX_SEQ_CACHE = 96;
   const seqCache = new Map(); // url -> decoded sequence
   const seqInFlight = new Map(); // url -> Promise
@@ -1206,6 +1314,11 @@ export function buildDashboardJs() {
   let globalPlayElapsedMs = 0;
   let lastRafTs = 0;
   let rafHandle = 0;
+  let compositeDraws = 0;
+  let scratchOffCanvas = null;
+  let scratchOursCanvas = null;
+  let scratchSrcCanvas = null;
+  let reducedMotionMql = null;
 
   function touchCache(url, seq) {
     if (seqCache.has(url)) seqCache.delete(url);
@@ -1215,6 +1328,8 @@ export function buildDashboardJs() {
       visibleCards.forEach((card) => {
         card.querySelectorAll("canvas.sync-canvas").forEach((c) => {
           if (c.dataset.baseSrc) activeUrls.add(c.dataset.baseSrc);
+          if (c.dataset.officialSrc) activeUrls.add(c.dataset.officialSrc);
+          if (c.dataset.oursSrc) activeUrls.add(c.dataset.oursSrc);
         });
       });
       document.querySelectorAll("#lbBody canvas.lb-sync-canvas").forEach((c) => {
@@ -1315,16 +1430,142 @@ export function buildDashboardJs() {
     canvas.dataset.frameCount = String(seq.frames.length);
   }
 
-  function paintContainerPair(container, elapsedMs) {
-    if (!container) return null;
+  function getScratchCanvas(kind) {
+    if (kind === "off") {
+      if (!scratchOffCanvas) scratchOffCanvas = document.createElement("canvas");
+      return scratchOffCanvas;
+    }
+    if (kind === "ours") {
+      if (!scratchOursCanvas) scratchOursCanvas = document.createElement("canvas");
+      return scratchOursCanvas;
+    }
+    if (!scratchSrcCanvas) scratchSrcCanvas = document.createElement("canvas");
+    return scratchSrcCanvas;
+  }
+
+  function extractFrameRgba(seq, frameIdx, targetW, targetH, scratchKind) {
+    if (!seq || !seq.frames || !seq.frames.length) return null;
+    const idx = Math.max(0, Math.min(frameIdx, seq.frames.length - 1));
+    const frame = seq.frames[idx];
+    if (frame.imageData && seq.width === targetW && seq.height === targetH) {
+      return frame.imageData.data;
+    }
+    const dst = getScratchCanvas(scratchKind);
+    if (dst.width !== targetW || dst.height !== targetH) {
+      dst.width = targetW;
+      dst.height = targetH;
+    }
+    const dctx = dst.getContext("2d", { willReadFrequently: true });
+    if (!dctx) return null;
+    dctx.imageSmoothingEnabled = false;
+    dctx.clearRect(0, 0, targetW, targetH);
+    if (frame.imageData) {
+      const src = getScratchCanvas("src");
+      if (src.width !== seq.width || src.height !== seq.height) {
+        src.width = seq.width;
+        src.height = seq.height;
+      }
+      const sctx = src.getContext("2d", { willReadFrequently: true });
+      if (!sctx) return null;
+      sctx.putImageData(frame.imageData, 0, 0);
+      dctx.drawImage(src, 0, 0, targetW, targetH);
+    } else if (frame.bitmap) {
+      dctx.drawImage(frame.bitmap, 0, 0, targetW, targetH);
+    }
+    return dctx.getImageData(0, 0, targetW, targetH).data;
+  }
+
+  function paintCompositeCanvas(canvas, container, offSeq, oursSeq, lock) {
+    if (!canvas || !offSeq || !oursSeq) return;
+    if (state.compareMode === "side-by-side") return;
+    if (typeof document !== "undefined" && document.hidden) return;
+    const mode = state.compareMode;
+    const opacity = state.overlayOpacity;
+    const key = mode + ":" + opacity + ":" + canvas.dataset.officialSrc + "@" + lock.officialIdx + "|" + canvas.dataset.oursSrc + "@" + lock.oursIdx;
+    if (canvas._paintedCompositeKey === key) return;
+    const outW = Math.max(1, Math.max(offSeq.width || 1, oursSeq.width || 1));
+    const outH = Math.max(1, Math.max(offSeq.height || 1, oursSeq.height || 1));
+    const offRgba = extractFrameRgba(offSeq, lock.officialIdx, outW, outH, "off");
+    const oursRgba = extractFrameRgba(oursSeq, lock.oursIdx, outW, outH, "ours");
+    if (!offRgba || !oursRgba) return;
+    if (canvas.width !== outW || canvas.height !== outH) {
+      canvas.width = outW;
+      canvas.height = outH;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    let outRgba;
+    let diffStats = null;
+    if (mode === "overlay") {
+      outRgba = composeOverlayRgba(offRgba, oursRgba, opacity / 100);
+    } else {
+      diffStats = computeDiffHighlightRgba(offRgba, oursRgba, 4);
+      outRgba = diffStats.data;
+    }
+    const imgData = new ImageData(outRgba, outW, outH);
+    ctx.clearRect(0, 0, outW, outH);
+    ctx.putImageData(imgData, 0, 0);
+    compositeDraws++;
+    canvas._paintedCompositeKey = key;
+    canvas.dataset.compareMode = mode;
+    canvas.dataset.frameIndex = String(oursSeq.frames.length > 1 ? lock.oursIdx : lock.officialIdx);
+    canvas.dataset.frameCount = String(Math.max(oursSeq.frames.length, offSeq.frames.length));
+    canvas.dataset.compositeRendered = "1";
+    const labelEl = container ? container.querySelector(".gif-pane-label") : null;
+    if (labelEl) {
+      if (mode === "overlay") {
+        labelEl.textContent = "Overlay " + opacity + "% · Official ⇄ Ours";
+      } else if (diffStats) {
+        const pct = diffStats.totalPixels > 0 ? ((diffStats.diffPixels / diffStats.totalPixels) * 100).toFixed(1) : "0.0";
+        labelEl.textContent =
+          diffStats.diffPixels === 0
+            ? "Diff Highlight · 0px (EXACT)"
+            : "Diff Highlight 4× · " + pct + "% (" + diffStats.diffPixels + "px · Δ" + diffStats.maxDiff + ")";
+      }
+    }
+  }
+
+  function getCardSequences(container) {
+    if (!container) return { offCanvas: null, oursCanvas: null, compCanvas: null, offSeq: null, oursSeq: null };
+    const compCanvas = container.querySelector('canvas.sync-canvas[data-role="composite"]');
+    if (compCanvas) {
+      return {
+        offCanvas: null,
+        oursCanvas: null,
+        compCanvas,
+        offSeq: seqCache.get(compCanvas.dataset.officialSrc) || null,
+        oursSeq: seqCache.get(compCanvas.dataset.oursSrc) || null,
+      };
+    }
     const offCanvas = container.querySelector('canvas.sync-canvas[data-role="official"]');
     const oursCanvas = container.querySelector('canvas.sync-canvas[data-role="ours"]');
-    const offSeq = offCanvas ? seqCache.get(offCanvas.dataset.baseSrc) : null;
-    const oursSeq = oursCanvas ? seqCache.get(oursCanvas.dataset.baseSrc) : null;
+    return {
+      offCanvas,
+      oursCanvas,
+      compCanvas: null,
+      offSeq: offCanvas ? seqCache.get(offCanvas.dataset.baseSrc) || null : null,
+      oursSeq: oursCanvas ? seqCache.get(oursCanvas.dataset.baseSrc) || null : null,
+    };
+  }
+
+  function paintContainerPair(container, elapsedMs) {
+    if (!container) return null;
+    const { offCanvas, oursCanvas, compCanvas, offSeq, oursSeq } = getCardSequences(container);
     if (!offSeq && !oursSeq) return null;
     const lock = computeLockstepFrameIndices(offSeq, oursSeq, elapsedMs);
-    if (offCanvas && offSeq) paintCanvasFrame(offCanvas, offSeq, lock.officialIdx);
-    if (oursCanvas && oursSeq) paintCanvasFrame(oursCanvas, oursSeq, lock.oursIdx);
+    if (compCanvas) {
+      if (state.compareMode !== "side-by-side" && !(typeof document !== "undefined" && document.hidden)) {
+        if (offSeq && oursSeq) {
+          paintCompositeCanvas(compCanvas, container, offSeq, oursSeq, lock);
+        } else if (oursSeq) {
+          paintCanvasFrame(compCanvas, oursSeq, lock.oursIdx);
+        }
+      }
+    } else {
+      if (offCanvas && offSeq) paintCanvasFrame(offCanvas, offSeq, lock.officialIdx);
+      if (oursCanvas && oursSeq) paintCanvasFrame(oursCanvas, oursSeq, lock.oursIdx);
+    }
     const frameTag = container.querySelector(".gif-card-frame");
     if (frameTag) {
       const refSeq = oursSeq && oursSeq.frames.length > 1 ? oursSeq : offSeq || oursSeq;
@@ -1342,10 +1583,7 @@ export function buildDashboardJs() {
 
   function getWallReferenceSequence() {
     for (const card of visibleCards) {
-      const oursCanvas = card.querySelector('canvas.sync-canvas[data-role="ours"]');
-      const offCanvas = card.querySelector('canvas.sync-canvas[data-role="official"]');
-      const oursSeq = oursCanvas ? seqCache.get(oursCanvas.dataset.baseSrc) : null;
-      const offSeq = offCanvas ? seqCache.get(offCanvas.dataset.baseSrc) : null;
+      const { offSeq, oursSeq } = getCardSequences(card);
       if (oursSeq && oursSeq.frames.length > 1) {
         return { card, offSeq, oursSeq, primarySeq: oursSeq };
       }
@@ -1444,6 +1682,7 @@ export function buildDashboardJs() {
   }
 
   function paintAllVisibleNow() {
+    if (typeof document !== "undefined" && document.hidden) return;
     const lbOpen = $("lightboxModal") && $("lightboxModal").classList.contains("open") && state.lbType === "gif";
     if (lbOpen) {
       const painted = paintContainerPair($("lbBody"), state.lbElapsedMs);
@@ -1460,12 +1699,17 @@ export function buildDashboardJs() {
 
   function ensureCardLoaded(card) {
     if (!card) return;
+    const urls = [];
     card.querySelectorAll("canvas.sync-canvas").forEach((c) => {
-      const url = c.dataset.baseSrc;
+      if (c.dataset.baseSrc) urls.push(c.dataset.baseSrc);
+      if (c.dataset.officialSrc) urls.push(c.dataset.officialSrc);
+      if (c.dataset.oursSrc) urls.push(c.dataset.oursSrc);
+    });
+    for (const url of urls) {
       if (url && !seqCache.has(url)) {
         loadMediaSequence(url).then(() => paintAllVisibleNow());
       }
-    });
+    }
   }
 
   function stopMasterClock() {
@@ -1572,18 +1816,54 @@ export function buildDashboardJs() {
     paintAllVisibleNow();
   }
 
+  function syncCompareModeControls() {
+    const group = $("gifCompareModeGroup");
+    if (group) {
+      group.querySelectorAll(".seg-btn").forEach((btn) => {
+        const isAct = state.gifCompareMode && btn.dataset.compareMode === state.compareMode;
+        btn.classList.toggle("active", isAct);
+        btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+      });
+    }
+    const opWrap = $("gifOverlayOpacityWrap");
+    if (opWrap) {
+      opWrap.style.display = state.gifCompareMode && state.compareMode === "overlay" ? "inline-flex" : "none";
+    }
+    const opSlider = $("gifOverlayOpacity");
+    if (opSlider) opSlider.value = String(state.overlayOpacity);
+    const opVal = $("gifOverlayOpacityVal");
+    if (opVal) opVal.textContent = state.overlayOpacity + "%";
+  }
+
+  function setCompareMode(mode) {
+    if (!["side-by-side", "overlay", "diff"].includes(mode)) return;
+    state.compareMode = mode;
+    state.gifCompareMode = true;
+    syncCompareModeControls();
+    renderGifWall();
+  }
+
+  function cycleGifSort() {
+    const idx = SORT_CYCLE.indexOf(state.gifSort);
+    const next = SORT_CYCLE[(idx + 1) % SORT_CYCLE.length];
+    state.gifSort = next;
+    const sortEl = $("gifSort");
+    if (sortEl) sortEl.value = next;
+    renderGifWall();
+  }
+
   function hasActiveGifFilters() {
-    return state.gifFilter !== "all" || state.gifQuery.trim() !== "" || state.gifSort !== "rmse_desc";
+    return state.gifFilter !== "all" || state.gifQuery.trim() !== "" || state.gifSort !== "default";
   }
 
   function resetGifFilters() {
     state.gifFilter = "all";
     state.gifQuery = "";
-    state.gifSort = "rmse_desc";
+    state.gifSort = "default";
     const searchEl = $("gifSearch");
     if (searchEl) searchEl.value = "";
     const sortEl = $("gifSort");
-    if (sortEl) sortEl.value = "rmse_desc";
+    if (sortEl) sortEl.value = "default";
     renderGifFilters();
     renderGifWall();
   }
@@ -1591,11 +1871,18 @@ export function buildDashboardJs() {
   window.__BITDANCE_SYNC_PLAYER__ = {
     decodeGifBuffer,
     computeLockstepFrameIndices,
+    composeOverlayRgba,
+    computeDiffHighlightRgba,
+    sortShowcaseGifs,
     getState: () => ({
       activeView: state.activeView,
       gifPaused: state.gifPaused,
       lbPaused: state.lbPaused,
       lbZoom: state.lbZoom,
+      compareMode: state.compareMode,
+      overlayOpacity: state.overlayOpacity,
+      gifSort: state.gifSort,
+      compositeDraws,
       globalPlayElapsedMs,
       lbElapsedMs: state.lbElapsedMs,
       cacheSize: seqCache.size,
@@ -1621,13 +1908,13 @@ export function buildDashboardJs() {
 
   async function init() {
     if (typeof window.matchMedia === "function") {
-      const rmMql = window.matchMedia("(prefers-reduced-motion: reduce)");
-      if (rmMql.matches) {
+      reducedMotionMql = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (reducedMotionMql.matches) {
         state.gifPaused = true;
         state.lbPaused = true;
       }
-      if (typeof rmMql.addEventListener === "function") {
-        rmMql.addEventListener("change", (ev) => {
+      if (typeof reducedMotionMql.addEventListener === "function") {
+        reducedMotionMql.addEventListener("change", (ev) => {
           if (ev.matches) {
             state.gifPaused = true;
             state.lbPaused = true;
@@ -1910,12 +2197,10 @@ export function buildDashboardJs() {
       return true;
     });
 
-    if (state.gifSort === "rmse_desc") list.sort((a, b) => b.rmse - a.rmse || a.title.localeCompare(b.title));
-    else if (state.gifSort === "name_asc") list.sort((a, b) => a.title.localeCompare(b.title));
-    else if (state.gifSort === "frames_desc") list.sort((a, b) => (b.framesEvaluated || b.framesExported) - (a.framesEvaluated || a.framesExported) || a.title.localeCompare(b.title));
-    else if (state.gifSort === "size_desc") list.sort((a, b) => b.byteLength - a.byteLength);
+    list = sortShowcaseGifs(list, state.gifSort);
 
     state.filteredGifs = list;
+    syncCompareModeControls();
     const countText = list.length + " / " + all.length + " showcases";
     $("gifCountLabel").textContent = countText;
     const stickyCount = $("gifStickyCount");
@@ -1972,12 +2257,19 @@ export function buildDashboardJs() {
         const initH = Math.max(1, Number(g.height || g.officialHeight || initW));
         const stageHtml =
           state.gifCompareMode && g.officialSrc
-            ? '<div class="gif-stage-pair">' +
-              '<div class="gif-pane"><span class="gif-pane-label ' + offCls + '" title="' + esc(offLabel) + '">' + esc(offLabel) + '</span>' +
-              '<canvas class="showcase-gif sync-canvas" width="' + initW + '" height="' + initH + '" data-role="official" data-base-src="./' + esc(g.officialSrc) + '" aria-label="Official ' + esc(displayTitle) + '"></canvas></div>' +
-              '<div class="gif-pane"><span class="gif-pane-label ours" title="' + esc(oursLabel) + '">' + esc(oursLabel) + '</span>' +
-              '<canvas class="showcase-gif sync-canvas" width="' + initW + '" height="' + initH + '" data-role="ours" data-base-src="./' + esc(g.gifSrc) + '" aria-label="Ours ' + esc(displayTitle) + '"></canvas></div>' +
-              "</div>"
+            ? state.compareMode === "side-by-side"
+              ? '<div class="gif-stage-pair">' +
+                '<div class="gif-pane"><span class="gif-pane-label ' + offCls + '" title="' + esc(offLabel) + '">' + esc(offLabel) + '</span>' +
+                '<canvas class="showcase-gif sync-canvas" width="' + initW + '" height="' + initH + '" data-role="official" data-base-src="./' + esc(g.officialSrc) + '" aria-label="Official ' + esc(displayTitle) + '"></canvas></div>' +
+                '<div class="gif-pane"><span class="gif-pane-label ours" title="' + esc(oursLabel) + '">' + esc(oursLabel) + '</span>' +
+                '<canvas class="showcase-gif sync-canvas" width="' + initW + '" height="' + initH + '" data-role="ours" data-base-src="./' + esc(g.gifSrc) + '" aria-label="Ours ' + esc(displayTitle) + '"></canvas></div>' +
+                "</div>"
+              : '<div class="gif-stage-composite">' +
+                '<span class="gif-pane-label ' + (state.compareMode === "overlay" ? "overlay" : "diff") + '">' +
+                (state.compareMode === "overlay" ? "Overlay " + state.overlayOpacity + "% · Official ⇄ Ours" : "Diff Highlight 4× · |Official − Ours|") +
+                "</span>" +
+                '<canvas class="showcase-gif sync-canvas composite-canvas" width="' + initW + '" height="' + initH + '" data-role="composite" data-compare-mode="' + esc(state.compareMode) + '" data-official-src="./' + esc(g.officialSrc) + '" data-ours-src="./' + esc(g.gifSrc) + '" aria-label="' + esc(state.compareMode === "overlay" ? "Overlay " + displayTitle : "Diff Highlight " + displayTitle) + '"></canvas>' +
+                "</div>"
             : '<div class="gif-stage"><canvas class="showcase-gif sync-canvas" width="' + initW + '" height="' + initH + '" data-role="ours" data-base-src="./' + esc(g.gifSrc) + '" aria-label="' + esc(displayTitle) + '"></canvas></div>';
 
         const parityMetric = parity.parityKind === "exact"
@@ -2425,6 +2717,22 @@ export function buildDashboardJs() {
         renderGifWall();
       });
     }
+    if ($("gifCompareModeGroup")) {
+      $("gifCompareModeGroup").querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setCompareMode(btn.dataset.compareMode);
+        });
+      });
+    }
+    if ($("gifOverlayOpacity")) {
+      $("gifOverlayOpacity").addEventListener("input", (e) => {
+        const val = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
+        state.overlayOpacity = val;
+        const opVal = $("gifOverlayOpacityVal");
+        if (opVal) opVal.textContent = val + "%";
+        paintAllVisibleNow();
+      });
+    }
     if ($("btnGifPlayPause")) {
       $("btnGifPlayPause").addEventListener("click", () => {
         state.gifPaused = !state.gifPaused;
@@ -2631,6 +2939,27 @@ export function buildDashboardJs() {
         return;
       }
       if (state.activeView === "showcase-gifs") {
+        const lk = String(e.key || "").toLowerCase();
+        if (lk === "v") {
+          e.preventDefault();
+          setCompareMode("side-by-side");
+          return;
+        }
+        if (lk === "o") {
+          e.preventDefault();
+          setCompareMode("overlay");
+          return;
+        }
+        if (lk === "d") {
+          e.preventDefault();
+          setCompareMode("diff");
+          return;
+        }
+        if (lk === "s") {
+          e.preventDefault();
+          cycleGifSort();
+          return;
+        }
         if (e.key === " ") {
           if (e.defaultPrevented) return;
           const interactive =
@@ -2725,7 +3054,10 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
         <div id="gifFilterPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
         <button id="btnGifCompareToggle" class="btn primary" type="button" aria-pressed="true">Compare: Official ⇄ Ours</button>
         <select id="gifSort" aria-label="Sort Showcases">
-          <option value="rmse_desc">Sort: Worst RMSE First</option>
+          <option value="default">Sort: Default</option>
+          <option value="rmse_desc">Sort: RMSE High → Low</option>
+          <option value="exact_first">Sort: Exact 0px First</option>
+          <option value="animated_first">Sort: Animated First</option>
           <option value="name_asc">Sort: Name A → Z</option>
           <option value="frames_desc">Sort: Most Frames</option>
           <option value="size_desc">Sort: Largest GIF</option>
@@ -2734,6 +3066,16 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
         <span id="gifCountLabel" class="chip">0 / 163</span>
       </div>
       <div id="gifTransportBar" class="gif-transport-bar" role="region" aria-label="Synchronized Showcase Playback Controls">
+        <div id="gifCompareModeGroup" class="compare-seg" role="group" aria-label="Visual Compare Mode">
+          <button class="seg-btn active" type="button" data-compare-mode="side-by-side" aria-pressed="true" title="Side-by-Side Official vs Ours (Shortcut: V)">Side-by-Side</button>
+          <button class="seg-btn" type="button" data-compare-mode="overlay" aria-pressed="false" title="50% Onion-Skin Overlay 叠图 (Shortcut: O)">Overlay 50% 叠图</button>
+          <button class="seg-btn" type="button" data-compare-mode="diff" aria-pressed="false" title="Amplified |Official - Ours| Diff Highlight (Shortcut: D)">Diff Highlight</button>
+        </div>
+        <label id="gifOverlayOpacityWrap" class="overlay-opacity-ctrl" for="gifOverlayOpacity" style="display:none">
+          <span class="overlay-opacity-lbl">Opacity</span>
+          <input id="gifOverlayOpacity" class="overlay-opacity-slider" type="range" min="0" max="100" value="50" step="1" aria-label="Overlay opacity percentage">
+          <span id="gifOverlayOpacityVal" class="mono overlay-opacity-val">50%</span>
+        </label>
         <button id="btnGifPlayPause" class="btn" type="button" aria-pressed="false" title="Pause or resume all synchronized showcases (Shortcut: Space)">⏸ Pause All</button>
         <button id="btnGifPrevFrame" class="btn" type="button" aria-label="Step back 1 frame" title="Auto-pause &amp; step visible showcases back 1 frame (Shortcuts: ← or [)">◀ -1f</button>
         <button id="btnGifNextFrame" class="btn" type="button" aria-label="Step forward 1 frame" title="Auto-pause &amp; step visible showcases forward 1 frame (Shortcuts: → or ])">+1f ▶</button>
@@ -2742,7 +3084,7 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
         <span id="gifWallFrameReadout" class="lb-frame-readout gif-wall-readout">Frame 1 / 1 · 0%</span>
         <span id="gifStickyCount" class="chip accent gif-sticky-count" aria-live="polite">0 / 163</span>
         <button id="btnGifResetFilters" class="pill gif-reset-pill" type="button" title="Reset all showcase filters, search query, and sort order">Reset Filters</button>
-        <span class="kbd-hints" aria-hidden="true"><kbd>Space</kbd>Play/Pause <kbd>←</kbd><kbd>→</kbd>Step <kbd>/</kbd>Search <kbd>1</kbd>–<kbd>3</kbd>Tabs <kbd>Esc</kbd>Close</span>
+        <span class="kbd-hints" aria-hidden="true"><kbd>V</kbd>Side <kbd>O</kbd>Overlay <kbd>D</kbd>Diff <kbd>S</kbd>Sort <kbd>Space</kbd>Play/Pause <kbd>←</kbd><kbd>→</kbd>Step <kbd>/</kbd>Search <kbd>1</kbd>–<kbd>3</kbd>Tabs <kbd>Esc</kbd>Close</span>
       </div>
       <div id="gifGrid" class="gif-grid compare-mode"></div>
     </section>
