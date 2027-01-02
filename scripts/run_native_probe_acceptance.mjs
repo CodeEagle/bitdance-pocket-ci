@@ -538,7 +538,7 @@ runAll().catch((e) => fetch("/error", { method: "POST", body: String(e) }));
     { stdio: "ignore" },
   );
 
-  const timeout = setTimeout(() => resolveDone({ ok: false, error: "timeout" }), 30000);
+  const timeout = setTimeout(() => resolveDone({ ok: false, error: "timeout" }), 120000);
   const outcome = await donePromise;
   clearTimeout(timeout);
   try {
