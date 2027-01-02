@@ -657,7 +657,7 @@ export function buildDashboardCss() {
 }
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top,#141d2e 0%,var(--bg) 52%);color:var(--text);font-family:var(--sans);line-height:1.45;min-height:100vh}
-a{color:#7db0ff;text-decoration:none}a:hover{text-decoration:underline}
+a{color:#7db0ff;text-decoration:none}
 .wrap{max-width:1540px;width:100%;box-sizing:border-box;min-width:0;margin:0 auto;padding:20px 24px 72px}
 .banner{box-sizing:border-box;max-width:100%;min-width:0;background:linear-gradient(135deg,#151e2e 0%,#101622 65%,#132036 100%);border:1px solid var(--border);border-radius:16px;padding:18px 22px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
 .banner-top{box-sizing:border-box;max-width:100%;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
@@ -675,13 +675,13 @@ a{color:#7db0ff;text-decoration:none}a:hover{text-decoration:underline}
 .chip.ok{border-color:rgba(34,197,94,.35);color:#86efac}
 .chip.bad{border-color:rgba(239,68,68,.4);color:#fca5a5}
 .chip.accent{border-color:rgba(79,140,255,.45);color:#93c5fd}
-select,input[type=search]{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;outline:none;max-width:100%;min-width:0}
+select,input[type=search]{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;max-width:100%;min-width:0}
 select:focus,input[type=search]:focus{border-color:var(--accent)}
+.nav-tab:focus-visible,.vp-btn:focus-visible,.pill:focus-visible,.btn:focus-visible,.tab:focus-visible,.gif-sync-btn:focus-visible,select:focus-visible,input[type=search]:focus-visible,input[type=range]:focus-visible,.mcell:focus-visible,.gif-card:focus-visible,.diag-drawer summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Primary 3-Tab Workbench Navigation */
 .primary-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 16px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:100%;min-width:0}
-.nav-tab{flex:1;min-width:210px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer;transition:all .15s}
-.nav-tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-tab{flex:1;min-width:210px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:13.5px;font-weight:700;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
 .nav-tab.active{background:linear-gradient(135deg,rgba(79,140,255,.22),rgba(56,217,169,.14));color:#fff;border-color:rgba(79,140,255,.55);box-shadow:0 4px 16px rgba(79,140,255,.16)}
 .nav-count{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#cbd5e1}
 .nav-tab.active .nav-count{background:var(--accent);color:#061124}
@@ -690,7 +690,7 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 /* Compact 6-Platform Health Strip */
 .plat-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
 @media(max-width:1180px){.plat-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.wrap{padding:12px 12px 48px}.banner{padding:14px 14px;border-radius:14px}.title{font-size:17px}.banner-actions{width:100%}#historySelect{width:100%;max-width:100%}.nav-tab{min-width:0;flex:1 1 100%;padding:9px 12px;font-size:12.5px;flex-wrap:wrap}.plat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-row{grid-template-columns:84px 1fr 72px;gap:8px;font-size:11.5px}}
+@media(max-width:640px){.wrap{padding:12px 12px 48px}.banner{padding:14px 14px;border-radius:14px}.title{font-size:17px}.banner-actions{width:100%}#historySelect{width:100%;max-width:100%}.nav-tab{min-width:0;flex:1 1 100%;padding:9px 12px;font-size:12.5px;flex-wrap:wrap}.plat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-row{grid-template-columns:84px 1fr 72px;gap:8px;font-size:11.5px}.matrix-table th:first-child{width:148px}.gif-grid.compare-mode{grid-template-columns:1fr}.gif-wall-scrubber{flex:1 1 100%;min-width:0}#gifSearch,#tblSearch{flex:1 1 100%;width:100%}}
 .pcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .pcard-name{font-weight:700;font-size:13px}
@@ -698,22 +698,26 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;font-family:var(--mono)}
 .badge.PASS{background:var(--pass-bg);color:#4ade80}.badge.FAIL{background:var(--fail-bg);color:#f87171}.badge.MISSING,.badge.warn{background:var(--warn-bg);color:#fbbf24}
 .badge.classic{background:rgba(79,140,255,.18);color:#93c5fd}.badge.new50{background:rgba(56,217,169,.18);color:#5eead4}.badge.w105{background:rgba(168,85,247,.22);color:#d8b4fe}.badge.text{background:rgba(245,158,11,.18);color:#fcd34d}
+.badge.parity-exact{background:var(--pass-bg);color:#4ade80;border:1px solid rgba(74,222,128,.35)}
+.badge.parity-det{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+.badge.parity-stochastic{background:rgba(192,132,252,.16);color:#e9d5ff;border:1px solid rgba(192,132,252,.35)}
+.badge.ref-animated{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.32)}
+.badge.ref-static{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}
 
 /* Viewport Switcher & Aligned Feature × Platform Matrix */
 .vp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
-.vp-btn{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:9px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
-.vp-btn:hover{border-color:var(--accent);color:var(--text)}
+.vp-btn{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:9px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
 .vp-btn.active{background:var(--accent);color:#061124;border-color:var(--accent)}
 
 .matrix-wrap{border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow-x:auto}
-.matrix-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:860px}
+.matrix-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:860px}
 .matrix-table th{background:var(--surface-2);padding:11px 12px;font-size:12px;font-weight:700;color:var(--text);border-bottom:1px solid var(--border);border-right:1px solid rgba(255,255,255,.05);text-align:center}
-.matrix-table th:first-child{width:220px;text-align:left;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.matrix-table th:first-child,.matrix-table td:first-child{position:sticky;left:0;background:var(--surface);z-index:2;box-shadow:2px 0 8px rgba(0,0,0,.35)}
+.matrix-table th:first-child{width:220px;text-align:left;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px;background:var(--surface-2);z-index:3}
 .matrix-table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.05);vertical-align:top}
 .matrix-row-hd{font-weight:700;font-size:13px;color:var(--text);margin-bottom:4px}
 .matrix-row-sub{font-size:11px;font-family:var(--mono);color:var(--muted)}
 .mcell{background:#090d14;border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
-.mcell:hover{border-color:var(--accent);transform:translateY(-1px)}
 .mcell-img{aspect-ratio:16/10;background:#06090f;display:grid;place-items:center;overflow:hidden}
 .mcell-img.portrait{aspect-ratio:9/15}
 .mcell-img img{width:100%;height:100%;object-fit:contain;display:block}
@@ -726,29 +730,30 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .diag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px;margin-top:14px}
 
 /* All 163 Showcase GIFs Wall */
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.pill{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;max-width:100%;min-width:0}
+.gif-transport-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;max-width:100%;min-width:0}
+.gif-wall-readout{min-width:136px;font-variant-numeric:tabular-nums}
+.pill{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:600;transition:background-color .15s,border-color .15s,color .15s}
 .pill.active{background:rgba(79,140,255,.22);color:#93c5fd;border-color:var(--accent)}
 .gif-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:14px}
 .gif-grid.compare-mode{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
 .gif-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column}
-.gif-card:hover{border-color:var(--accent);transform:translateY(-2px)}
 .gif-stage{aspect-ratio:4/3;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/16px 16px;display:grid;place-items:center;overflow:hidden;padding:8px;border-bottom:1px solid var(--border)}
-.gif-stage-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:#0c1018;border-bottom:1px solid var(--border)}
-.gif-pane{position:relative;aspect-ratio:1/1;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/14px 14px;border:1px solid rgba(255,255,255,.06);border-radius:8px;display:grid;place-items:center;overflow:hidden;padding:24px 6px 6px}
+.gif-stage-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px;background:#0c1018;border-bottom:1px solid var(--border)}
+.gif-pane{position:relative;min-width:0;aspect-ratio:1/1;background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/14px 14px;border:1px solid rgba(255,255,255,.06);border-radius:8px;display:grid;place-items:center;overflow:hidden;padding:24px 6px 6px}
 .gif-pane-label{position:absolute;top:4px;left:5px;z-index:2;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:700;font-family:var(--mono);background:rgba(11,14,20,.88);border:1px solid rgba(255,255,255,.14);color:#cbd5e1;pointer-events:none;max-width:calc(100% - 10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gif-pane-label.official-gif{color:#4ade80;border-color:rgba(34,197,94,.45)}
 .gif-pane-label.official-static{color:#cbd5e1;border-color:rgba(148,163,184,.35)}
 .gif-pane-label.official{color:#fcd34d;border-color:rgba(245,158,11,.4)}
 .gif-pane-label.ours{color:#93c5fd;border-color:rgba(79,140,255,.45)}
 .showcase-gif{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-.gif-body{padding:10px 11px;display:flex;flex-direction:column;gap:5px}
-.gif-card-hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.gif-title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.gif-body{padding:10px 11px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.gif-card-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.gif-title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .gif-subtitle{font-size:10.5px;font-family:var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gif-sync-btn{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.2;flex-shrink:0}
-.gif-sync-btn:hover{color:#fff;border-color:var(--accent);background:rgba(79,140,255,.22)}
+.gif-sync-btn{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.2;flex-shrink:0;transition:background-color .15s,border-color .15s,color .15s}
 .gif-meta{display:flex;flex-wrap:wrap;gap:5px;font-size:10.5px;font-family:var(--mono);color:var(--muted);align-items:center}
+.gif-card-frame{font-variant-numeric:tabular-nums;color:#93c5fd}
 
 /* Performance & Assertions */
 .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
@@ -780,9 +785,9 @@ table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700
 .modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(1380px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
 .modal-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-bottom:1px solid var(--border);background:var(--surface-2)}
 .modal-body{padding:16px;overflow:auto;flex:1}
-.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:860px){.compare-grid{grid-template-columns:1fr}}
-.stage{background:#06090f;border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:safe center;overflow:auto}
+.stage{min-width:0;background:#06090f;border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:safe center;overflow:auto}
 .stage.checker{background:repeating-conic-gradient(#181b22 0% 25%,#232732 0% 50%) 50%/20px 20px}
 .stage img,.stage canvas{max-width:100%;max-height:66vh;object-fit:contain;border-radius:6px}
 .stage.zoomed{align-items:flex-start}
@@ -791,11 +796,34 @@ table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700
 .lb-fit-canvas{width:min(420px,100%);height:min(420px,60vh);max-width:100%;max-height:60vh;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .lb-player-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;margin-top:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px}
 .lb-scrubber{flex:1;min-width:160px;accent-color:var(--accent);cursor:pointer}
-.lb-frame-readout{font-family:var(--mono);font-size:12px;color:var(--text);min-width:108px;text-align:right}
-.btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
-.btn:hover{border-color:var(--accent)}
+.lb-frame-readout{font-family:var(--mono);font-size:12px;color:var(--text);min-width:108px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
 .btn.primary{background:var(--accent);color:#061124;border-color:var(--accent)}
 .empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+
+/* Coarse-pointer & Mobile 44px Touch Targets */
+@media(pointer:coarse),(max-width:640px){
+  .pill,.btn,.vp-btn,.gif-sync-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  .tab,.nav-tab,select,input[type=search],.lb-scrubber{min-height:44px}
+}
+
+/* Hover-capable devices only (prevents sticky hover & lift transforms on touch) */
+@media(hover:hover){
+  a:hover{text-decoration:underline}
+  .nav-tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
+  .vp-btn:hover{border-color:var(--accent);color:var(--text)}
+  .pill:hover{border-color:var(--accent);color:var(--text)}
+  .mcell:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .gif-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .gif-sync-btn:hover{color:#fff;border-color:var(--accent);background:rgba(79,140,255,.22)}
+  .btn:hover{border-color:var(--accent)}
+}
+
+/* Reduced Motion Accessibility */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+  .mcell:hover,.gif-card:hover{transform:none !important}
+}
 `;
 }
 
@@ -1039,12 +1067,15 @@ export function computeLockstepFrameIndices(officialSeq, oursSeq, elapsedMs) {
   if (offAnim && oursAnim) {
     const offDur = officialSeq.totalDurationMs > 0 ? officialSeq.totalDurationMs : officialSeq.frames.length * 100;
     const oursDur = oursSeq.totalDurationMs > 0 ? oursSeq.totalDurationMs : oursSeq.frames.length * 100;
-    const nearEqual = Math.abs(offDur - oursDur) <= 80;
+    const sameFrameCount = officialSeq.frames.length === oursSeq.frames.length;
+    const nearEqual =
+      Math.abs(offDur - oursDur) <= 80 ||
+      (sameFrameCount && Math.abs(offDur - oursDur) <= Math.round(Math.max(offDur, oursDur) * 0.15));
     const cycleMs = nearEqual ? oursDur : Math.max(oursDur, offDur);
     const phase = (((elapsedMs % cycleMs) + cycleMs) % cycleMs) / cycleMs;
     const oursIdx = findFrame(oursSeq, phase * oursDur);
     const officialIdx =
-      nearEqual && officialSeq.frames.length === oursSeq.frames.length
+      nearEqual && sameFrameCount
         ? oursIdx
         : findFrame(officialSeq, phase * offDur);
     return { officialIdx, oursIdx, phase, cycleMs };
@@ -1067,6 +1098,38 @@ export function formatBytecodeAbiDisplay(abi) {
   const m = raw.match(/^(.+:)([0-9a-fA-F]{16,})$/);
   if (!m) return raw;
   return `${m[1]}${m[2].slice(0, 10)}…`;
+}
+
+export function classifyShowcaseParity(item) {
+  const isExact = Boolean(item && item.exact);
+  const isStochastic = Boolean(item && item.hasRandom);
+  const officialAnimated = Boolean(item && item.officialIsAnimated);
+
+  let parityKind;
+  let parityLabel;
+  let parityClass;
+  if (isExact) {
+    parityKind = "exact";
+    parityLabel = "EXACT";
+    parityClass = "PASS parity-exact";
+  } else if (isStochastic) {
+    parityKind = "stochastic";
+    parityLabel = "Stochastic Seed";
+    parityClass = "parity-stochastic";
+  } else {
+    parityKind = "deterministic";
+    parityLabel = "Deterministic Parity";
+    parityClass = "parity-det";
+  }
+
+  return {
+    parityKind,
+    parityLabel,
+    parityClass,
+    officialRefKind: officialAnimated ? "official_gif" : "official_static",
+    officialRefLabel: officialAnimated ? "Official Animated GIF" : "Official Static Ref",
+    officialRefClass: officialAnimated ? "ref-animated" : "ref-static",
+  };
 }
 
 export function buildDashboardJs() {
@@ -1094,12 +1157,27 @@ export function buildDashboardJs() {
     lbZoom: 0, // 0=fit, 1=1:1, 2=2x, 4=4x
     lbPaused: false,
     lbElapsedMs: 0,
+    lastFocusedEl: null,
   };
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  function bindCardActivate(el, onActivate) {
+    if (!el) return;
+    el.addEventListener("click", onActivate);
+    el.addEventListener("keydown", (e) => {
+      if (e.target !== el) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onActivate(e);
+      }
+    });
+  }
+
   ${formatBytecodeAbiDisplay.toString()}
+
+  ${classifyShowcaseParity.toString()}
 
   ${decodeGifBuffer.toString()}
 
@@ -1233,7 +1311,103 @@ export function buildDashboardJs() {
     const lock = computeLockstepFrameIndices(offSeq, oursSeq, elapsedMs);
     if (offCanvas && offSeq) paintCanvasFrame(offCanvas, offSeq, lock.officialIdx);
     if (oursCanvas && oursSeq) paintCanvasFrame(oursCanvas, oursSeq, lock.oursIdx);
+    const frameTag = container.querySelector(".gif-card-frame");
+    if (frameTag) {
+      const refSeq = oursSeq && oursSeq.frames.length > 1 ? oursSeq : offSeq || oursSeq;
+      if (refSeq && refSeq.frames.length > 1) {
+        const refIdx = refSeq === oursSeq ? lock.oursIdx : lock.officialIdx;
+        if (frameTag._lastIdx !== refIdx || frameTag._lastTotal !== refSeq.frames.length) {
+          frameTag.textContent = "F" + (refIdx + 1) + "/" + refSeq.frames.length;
+          frameTag._lastIdx = refIdx;
+          frameTag._lastTotal = refSeq.frames.length;
+        }
+      }
+    }
     return { offSeq, oursSeq, lock };
+  }
+
+  function getWallReferenceSequence() {
+    for (const card of visibleCards) {
+      const oursCanvas = card.querySelector('canvas.sync-canvas[data-role="ours"]');
+      const offCanvas = card.querySelector('canvas.sync-canvas[data-role="official"]');
+      const oursSeq = oursCanvas ? seqCache.get(oursCanvas.dataset.baseSrc) : null;
+      const offSeq = offCanvas ? seqCache.get(offCanvas.dataset.baseSrc) : null;
+      if (oursSeq && oursSeq.frames.length > 1) {
+        return { card, offSeq, oursSeq, primarySeq: oursSeq };
+      }
+      if (offSeq && offSeq.frames.length > 1) {
+        return { card, offSeq, oursSeq, primarySeq: offSeq };
+      }
+    }
+    return null;
+  }
+
+  function updateWallPlayerHud() {
+    const scrubber = $("gifWallScrubber");
+    const readout = $("gifWallFrameReadout");
+    if (!scrubber && !readout) return;
+    const ref = getWallReferenceSequence();
+    if (!ref || !ref.primarySeq || ref.primarySeq.frames.length <= 1) {
+      if (scrubber) {
+        scrubber.max = "0";
+        scrubber.value = "0";
+        scrubber.disabled = true;
+      }
+      if (readout) readout.textContent = "Static · Frame 1 / 1";
+      return;
+    }
+    const offset = cardEpochOffsets.get(ref.card) || 0;
+    const elapsed = Math.max(0, globalPlayElapsedMs - offset);
+    const lock = computeLockstepFrameIndices(ref.offSeq, ref.oursSeq, elapsed);
+    const total = ref.primarySeq.frames.length;
+    const idx = ref.primarySeq === ref.oursSeq ? lock.oursIdx : lock.officialIdx;
+    if (scrubber) {
+      scrubber.max = String(Math.max(0, total - 1));
+      scrubber.value = String(idx);
+      scrubber.disabled = false;
+    }
+    if (readout) {
+      const pct = Math.round((lock.phase || 0) * 100);
+      readout.textContent = "Frame " + (idx + 1) + " / " + total + " · " + pct + "%";
+    }
+  }
+
+  function syncWallPlayPauseButton() {
+    const btn = $("btnGifPlayPause");
+    if (!btn) return;
+    btn.textContent = state.gifPaused ? "▶ Play All" : "⏸ Pause All";
+    btn.setAttribute("aria-pressed", state.gifPaused ? "true" : "false");
+  }
+
+  function stepWallFrame(delta) {
+    const ref = getWallReferenceSequence();
+    if (!ref || !ref.primarySeq || ref.primarySeq.frames.length <= 1) return;
+    state.gifPaused = true;
+    syncWallPlayPauseButton();
+    const offset = cardEpochOffsets.get(ref.card) || 0;
+    const curLock = computeLockstepFrameIndices(ref.offSeq, ref.oursSeq, Math.max(0, globalPlayElapsedMs - offset));
+    const curIdx = ref.primarySeq === ref.oursSeq ? curLock.oursIdx : curLock.officialIdx;
+    const n = ref.primarySeq.frames.length;
+    const nextIdx = ((curIdx + delta) % n + n) % n;
+    const targetFrame = ref.primarySeq.frames[nextIdx];
+    const total = ref.primarySeq.totalDurationMs || n * 100;
+    const u = (targetFrame.startMs + Math.min(1, targetFrame.delayMs * 0.25)) / total;
+    visibleCards.forEach((card) => cardEpochOffsets.delete(card));
+    globalPlayElapsedMs = u * curLock.cycleMs;
+    paintAllVisibleNow();
+  }
+
+  function seekWallToFrameIndex(targetIdx) {
+    const ref = getWallReferenceSequence();
+    if (!ref || !ref.primarySeq || ref.primarySeq.frames.length <= 1) return;
+    const curLock = computeLockstepFrameIndices(ref.offSeq, ref.oursSeq, globalPlayElapsedMs);
+    const idx = Math.max(0, Math.min(ref.primarySeq.frames.length - 1, Number(targetIdx) || 0));
+    const targetFrame = ref.primarySeq.frames[idx];
+    const total = ref.primarySeq.totalDurationMs || ref.primarySeq.frames.length * 100;
+    const u = (targetFrame.startMs + Math.min(1, targetFrame.delayMs * 0.25)) / total;
+    visibleCards.forEach((card) => cardEpochOffsets.delete(card));
+    globalPlayElapsedMs = u * curLock.cycleMs;
+    paintAllVisibleNow();
   }
 
   function updateLightboxPlayerHud(painted) {
@@ -1265,6 +1439,7 @@ export function buildDashboardJs() {
         const offset = cardEpochOffsets.get(card) || 0;
         paintContainerPair(card, Math.max(0, globalPlayElapsedMs - offset));
       });
+      updateWallPlayerHud();
     }
   }
 
@@ -1330,7 +1505,10 @@ export function buildDashboardJs() {
     if (!primarySeq || primarySeq.frames.length <= 1) return;
     state.lbPaused = true;
     const btnPP = $("btnLbPlayPause");
-    if (btnPP) btnPP.textContent = "▶ Play";
+    if (btnPP) {
+      btnPP.textContent = "▶ Play";
+      btnPP.setAttribute("aria-pressed", "true");
+    }
     const curLock = computeLockstepFrameIndices(offSeq, oursSeq, state.lbElapsedMs);
     const curIdx = primarySeq === oursSeq ? curLock.oursIdx : curLock.officialIdx;
     const n = primarySeq.frames.length;
@@ -1382,6 +1560,13 @@ export function buildDashboardJs() {
   }
 
   async function init() {
+    const prefersReducedMotion = Boolean(
+      typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+    if (prefersReducedMotion) {
+      state.gifPaused = true;
+      state.lbPaused = true;
+    }
     const [dataRes, histRes] = await Promise.all([
       fetch("./data/latest.json", { cache: "no-store" }),
       fetch("./history/index.json", { cache: "no-store" }).catch(() => null),
@@ -1393,6 +1578,7 @@ export function buildDashboardJs() {
     }
     state.activeView = resolveInitialView();
     renderAll();
+    syncWallPlayPauseButton();
     bindEvents();
   }
 
@@ -1401,7 +1587,11 @@ export function buildDashboardJs() {
     if (window.location.hash !== "#" + view) {
       history.replaceState(null, "", "#" + view);
     }
-    document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+    document.querySelectorAll(".nav-tab").forEach((b) => {
+      const isAct = b.dataset.view === view;
+      b.classList.toggle("active", isAct);
+      b.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
     document.querySelectorAll(".view-pane").forEach((p) => p.classList.toggle("active", p.id === "view-" + view));
     kickMasterClock();
   }
@@ -1486,7 +1676,7 @@ export function buildDashboardJs() {
       vps
         .map(
           (v) =>
-            '<button class="vp-btn' + (state.activeViewport === v.key ? " active" : "") + '" data-vp="' + esc(v.key) + '">' +
+            '<button class="vp-btn' + (state.activeViewport === v.key ? " active" : "") + '" type="button" aria-pressed="' + (state.activeViewport === v.key ? "true" : "false") + '" data-vp="' + esc(v.key) + '">' +
             esc(v.label) +
             "</button>",
         )
@@ -1535,7 +1725,7 @@ export function buildDashboardJs() {
             const idx = flatShots.length;
             flatShots.push(shot);
             return (
-              '<td><div class="mcell" data-shot-idx="' + idx + '">' +
+              '<td><div class="mcell" tabindex="0" role="button" aria-label="Inspect ' + esc(shot.platformLabel + " " + row.title) + '" data-shot-idx="' + idx + '">' +
               '<div class="mcell-img' + (isPortrait ? " portrait" : "") + '">' +
               '<img loading="lazy" src="./' + esc(shot.src) + '" alt="' + esc(shot.title) + '"></div>' +
               '<div class="mcell-ft"><span>' + (shot.width && shot.height ? shot.width + "×" + shot.height : esc(shot.viewportKey)) + "</span>" +
@@ -1557,7 +1747,7 @@ export function buildDashboardJs() {
       '<table class="matrix-table"><thead><tr>' + headerCells + "</tr></thead><tbody>" + bodyRows + "</tbody></table>";
 
     $("matrixContainer").querySelectorAll(".mcell").forEach((el) => {
-      el.addEventListener("click", () => {
+      bindCardActivate(el, () => {
         openShotLightbox(flatShots, Number(el.dataset.shotIdx));
       });
     });
@@ -1573,14 +1763,14 @@ export function buildDashboardJs() {
     $("diagGrid").innerHTML = diags
       .map(
         (s, idx) =>
-          '<div class="mcell" data-diag-idx="' + idx + '">' +
+          '<div class="mcell" tabindex="0" role="button" aria-label="Inspect diagnostic ' + esc(s.platform + " " + s.stepId) + '" data-diag-idx="' + idx + '">' +
           '<div class="mcell-img"><img loading="lazy" src="./' + esc(s.src) + '" alt="' + esc(s.title) + '"></div>' +
           '<div class="mcell-ft"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.platform + " · " + s.stepId) + "</span>" +
           "<span>" + esc(s.viewportKey) + "</span></div></div>",
       )
       .join("");
     $("diagGrid").querySelectorAll(".mcell").forEach((el) => {
-      el.addEventListener("click", () => openShotLightbox(diags, Number(el.dataset.diagIdx)));
+      bindCardActivate(el, () => openShotLightbox(diags, Number(el.dataset.diagIdx)));
     });
   }
 
@@ -1596,24 +1786,28 @@ export function buildDashboardJs() {
       officialGif: all.filter((g) => g.officialIsAnimated).length,
       officialStatic: all.filter((g) => !g.officialIsAnimated).length,
       text: all.filter((g) => g.hasTextNode).length,
-      exact: all.filter((g) => g.exact).length,
+      exact: all.filter((g) => classifyShowcaseParity(g).parityKind === "exact").length,
+      deterministic: all.filter((g) => classifyShowcaseParity(g).parityKind === "deterministic").length,
+      stochastic: all.filter((g) => classifyShowcaseParity(g).parityKind === "stochastic").length,
       diff: all.filter((g) => !g.exact && g.rmse > 0).length,
     };
     const pills = [
       { id: "all", label: "All (" + counts.all + ")" },
+      { id: "exact", label: "EXACT (" + counts.exact + ")" },
+      { id: "deterministic", label: "Deterministic Parity (" + counts.deterministic + ")" },
+      { id: "stochastic", label: "Stochastic Seed (" + counts.stochastic + ")" },
+      { id: "officialGif", label: "Official Animated GIF (" + counts.officialGif + ")" },
+      { id: "officialStatic", label: "Official Static Ref (" + counts.officialStatic + ")" },
       { id: "classic", label: "Classic (" + counts.classic + ")" },
       { id: "new50", label: "New v1.22 (" + counts.new50 + ")" },
       ...(counts.w105 > 0 ? [{ id: "w105", label: "W105B New (" + counts.w105 + ")" }] : []),
-      { id: "officialGif", label: "Official GIF (" + counts.officialGif + ")" },
-      { id: "officialStatic", label: "Official Static (" + counts.officialStatic + ")" },
       { id: "animated", label: "Animated (" + counts.animated + ")" },
       { id: "static", label: "Static (" + counts.static + ")" },
       { id: "text", label: "Text / Font (" + counts.text + ")" },
-      { id: "exact", label: "EXACT 0px (" + counts.exact + ")" },
       { id: "diff", label: "Diff > 0 (" + counts.diff + ")" },
     ];
     $("gifFilterPills").innerHTML = pills
-      .map((p) => '<button class="pill' + (state.gifFilter === p.id ? " active" : "") + '" data-gf="' + esc(p.id) + '">' + esc(p.label) + "</button>")
+      .map((p) => '<button class="pill' + (state.gifFilter === p.id ? " active" : "") + '" type="button" aria-pressed="' + (state.gifFilter === p.id ? "true" : "false") + '" data-gf="' + esc(p.id) + '">' + esc(p.label) + "</button>")
       .join("");
     $("gifFilterPills").querySelectorAll(".pill").forEach((b) =>
       b.addEventListener("click", () => {
@@ -1628,6 +1822,7 @@ export function buildDashboardJs() {
     const all = state.data.showcaseGifs || [];
     const q = state.gifQuery.trim().toLowerCase();
     let list = all.filter((g) => {
+      const parity = classifyShowcaseParity(g);
       if (state.gifFilter === "classic" && g.packTag !== "classic") return false;
       if (state.gifFilter === "new50" && g.packTag !== "new50") return false;
       if (state.gifFilter === "w105" && g.packTag !== "w105") return false;
@@ -1636,9 +1831,11 @@ export function buildDashboardJs() {
       if (state.gifFilter === "animated" && !g.isAnimated) return false;
       if (state.gifFilter === "static" && g.isAnimated) return false;
       if (state.gifFilter === "text" && !g.hasTextNode) return false;
-      if (state.gifFilter === "exact" && !g.exact) return false;
+      if (state.gifFilter === "exact" && parity.parityKind !== "exact") return false;
+      if (state.gifFilter === "deterministic" && parity.parityKind !== "deterministic") return false;
+      if (state.gifFilter === "stochastic" && parity.parityKind !== "stochastic") return false;
       if (state.gifFilter === "diff" && (g.exact || g.rmse <= 0)) return false;
-      if (q && !(g.title + " " + (g.canonicalName || "") + " " + g.name + " " + g.packTag).toLowerCase().includes(q)) return false;
+      if (q && !(g.title + " " + (g.canonicalName || "") + " " + g.name + " " + g.packTag + " " + parity.parityLabel + " " + parity.officialRefLabel).toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -1653,11 +1850,13 @@ export function buildDashboardJs() {
     if (toggleBtn) {
       toggleBtn.textContent = state.gifCompareMode ? "Compare: Official ⇄ Ours" : "View: Ours Only";
       toggleBtn.className = "btn" + (state.gifCompareMode ? " primary" : "");
+      toggleBtn.setAttribute("aria-pressed", state.gifCompareMode ? "true" : "false");
     }
     const grid = $("gifGrid");
     grid.classList.toggle("compare-mode", state.gifCompareMode);
     if (!list.length) {
       grid.innerHTML = '<div class="empty">No Showcase GIFs match the active filters.</div>';
+      updateWallPlayerHud();
       return;
     }
 
@@ -1670,14 +1869,15 @@ export function buildDashboardJs() {
     grid.innerHTML = list
       .map((g, idx) => {
         const displayTitle = g.canonicalName || g.title || g.name;
+        const parity = classifyShowcaseParity(g);
         const fpsVal = g.rawFps || g.fps || 30;
         const fEval = g.framesEvaluated || g.framesExported || 1;
         const durStr = Number(g.actualDurationSec || 0).toFixed(2) + "s";
         const offDurStr = Number(g.officialDurationSec || 0).toFixed(2) + "s";
         const offCls = g.officialIsAnimated ? "official-gif" : "official-static";
         const offLabel = g.officialIsAnimated
-          ? "Official GIF · " + (g.officialFrames || 1) + "f · " + offDurStr
-          : "Official Static";
+          ? "Official Animated GIF · " + (g.officialFrames || 1) + "f · " + offDurStr
+          : "Official Static Ref";
         const oursIsAnimated = Boolean(g.isAnimated) && (g.framesUnique || 1) > 1;
         const oursLabel = oursIsAnimated
           ? "Ours · " + fEval + "/" + g.framesTotal + "f · " + durStr + " @ " + fpsVal + "fps"
@@ -1685,32 +1885,41 @@ export function buildDashboardJs() {
         const warnStaticMismatch = Boolean(g.officialIsAnimated && !oursIsAnimated);
         const warnIncomplete = g.fullDuration === false || fEval < g.framesTotal;
         const warnDrift = g.durationAligned === false || Number(g.durationDeltaSec || 0) > 0.025;
+        const initW = Math.max(1, Number(g.width || g.officialWidth || 64));
+        const initH = Math.max(1, Number(g.height || g.officialHeight || initW));
         const stageHtml =
           state.gifCompareMode && g.officialSrc
             ? '<div class="gif-stage-pair">' +
-              '<div class="gif-pane"><span class="gif-pane-label ' + offCls + '">' + offLabel + '</span>' +
-              '<canvas class="showcase-gif sync-canvas" data-role="official" data-base-src="./' + esc(g.officialSrc) + '" aria-label="Official ' + esc(displayTitle) + '"></canvas></div>' +
-              '<div class="gif-pane"><span class="gif-pane-label ours">' + oursLabel + '</span>' +
-              '<canvas class="showcase-gif sync-canvas" data-role="ours" data-base-src="./' + esc(g.gifSrc) + '" aria-label="' + esc(displayTitle) + '"></canvas></div>' +
+              '<div class="gif-pane"><span class="gif-pane-label ' + offCls + '" title="' + esc(offLabel) + '">' + esc(offLabel) + '</span>' +
+              '<canvas class="showcase-gif sync-canvas" width="' + initW + '" height="' + initH + '" data-role="official" data-base-src="./' + esc(g.officialSrc) + '" aria-label="Official ' + esc(displayTitle) + '"></canvas></div>' +
+              '<div class="gif-pane"><span class="gif-pane-label ours" title="' + esc(oursLabel) + '">' + esc(oursLabel) + '</span>' +
+              '<canvas class="showcase-gif sync-canvas" width="' + initW + '" height="' + initH + '" data-role="ours" data-base-src="./' + esc(g.gifSrc) + '" aria-label="Ours ' + esc(displayTitle) + '"></canvas></div>' +
               "</div>"
-            : '<div class="gif-stage"><canvas class="showcase-gif sync-canvas" data-role="ours" data-base-src="./' + esc(g.gifSrc) + '" aria-label="' + esc(displayTitle) + '"></canvas></div>';
+            : '<div class="gif-stage"><canvas class="showcase-gif sync-canvas" width="' + initW + '" height="' + initH + '" data-role="ours" data-base-src="./' + esc(g.gifSrc) + '" aria-label="' + esc(displayTitle) + '"></canvas></div>';
+
+        const parityMetric = parity.parityKind === "exact"
+          ? ""
+          : '<span>RMSE ' + g.rmse.toFixed(1) + " · SSIM " + g.ssim.toFixed(3) + "</span>";
 
         return (
-          '<div class="gif-card" data-gidx="' + idx + '">' +
+          '<div class="gif-card" tabindex="0" role="button" aria-label="Inspect showcase ' + esc(displayTitle) + ' (' + esc(parity.parityLabel) + ', ' + esc(parity.officialRefLabel) + ')" data-gidx="' + idx + '">' +
           stageHtml +
           '<div class="gif-body">' +
           '<div class="gif-card-hd">' +
           '<div class="gif-title" title="' + esc(g.name) + '">' + esc(displayTitle) + "</div>" +
-          '<button class="gif-sync-btn" type="button" title="Sync Replay Frame 0">↻</button>' +
+          '<button class="gif-sync-btn" type="button" aria-label="Sync restart ' + esc(displayTitle) + ' to Frame 0" title="Sync Replay Frame 0">↻</button>' +
           "</div>" +
           '<div class="gif-subtitle" title="' + esc(g.name) + '">' + esc(g.name) + "</div>" +
           '<div class="gif-meta">' +
           '<span class="badge ' + esc(g.packTag) + '">' + (g.packTag === "w105" ? "W105B" : g.packTag === "new50" ? "v1.22" : "Classic") + "</span>" +
-          (g.exact ? '<span class="badge PASS">EXACT</span>' : '<span class="badge MISSING">RMSE ' + g.rmse.toFixed(1) + "</span>") +
+          '<span class="badge ' + esc(parity.parityClass) + '">' + esc(parity.parityLabel) + "</span>" +
+          '<span class="badge ' + esc(parity.officialRefClass) + '">' + esc(parity.officialRefLabel) + "</span>" +
           (g.hasTextNode ? '<span class="badge text">TEXT</span>' : "") +
           (warnStaticMismatch ? '<span class="badge FAIL">STATIC MISMATCH</span>' : "") +
           (warnIncomplete ? '<span class="badge warn">INCOMPLETE FRAMES</span>' : "") +
           (warnDrift ? '<span class="badge warn">DURATION DRIFT</span>' : "") +
+          parityMetric +
+          (oursIsAnimated ? '<span class="gif-card-frame">F1/' + fEval + "</span>" : "") +
           "<span>" + (oursIsAnimated ? fEval + "/" + g.framesTotal + "f@" + fpsVal + "fps · " + durStr : "Static") + "</span>" +
           "<span>" + g.width + "×" + g.height + "</span>" +
           "</div></div></div>"
@@ -1746,7 +1955,7 @@ export function buildDashboardJs() {
           kickMasterClock();
         });
       }
-      el.addEventListener("click", () => openGifLightbox(list, Number(el.dataset.gidx)));
+      bindCardActivate(el, () => openGifLightbox(list, Number(el.dataset.gidx)));
       if (cardObserver) {
         cardObserver.observe(el);
       } else {
@@ -1754,6 +1963,15 @@ export function buildDashboardJs() {
         ensureCardLoaded(el);
       }
     });
+    kickMasterClock();
+  }
+
+  function closeLightbox() {
+    $("lightboxModal").classList.remove("open");
+    if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function" && document.contains(state.lastFocusedEl)) {
+      state.lastFocusedEl.focus();
+    }
+    state.lastFocusedEl = null;
     kickMasterClock();
   }
 
@@ -1766,6 +1984,7 @@ export function buildDashboardJs() {
   }
 
   function openShotLightbox(list, idx) {
+    state.lastFocusedEl = document.activeElement;
     state.lbType = "shot";
     state.lbList = list;
     state.lbIdx = idx;
@@ -1773,9 +1992,11 @@ export function buildDashboardJs() {
     state.lbZoom = 0;
     renderLightbox();
     $("lightboxModal").classList.add("open");
+    if ($("btnClose")) $("btnClose").focus();
   }
 
   function openGifLightbox(list, idx) {
+    state.lastFocusedEl = document.activeElement;
     state.lbType = "gif";
     state.lbList = list;
     state.lbIdx = idx;
@@ -1783,10 +2004,14 @@ export function buildDashboardJs() {
     state.lbGifMode = item?.officialSrc ? "official" : item?.triptychSrc ? "triptych" : "ours";
     state.lbCompare = state.lbGifMode !== "ours";
     state.lbZoom = 0;
-    state.lbPaused = false;
+    const prefersReducedMotion = Boolean(
+      typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+    state.lbPaused = prefersReducedMotion;
     state.lbElapsedMs = 0;
     renderLightbox();
     $("lightboxModal").classList.add("open");
+    if ($("btnClose")) $("btnClose").focus();
     kickMasterClock();
   }
 
@@ -1832,24 +2057,28 @@ export function buildDashboardJs() {
       const warnStaticMismatch = Boolean(item.officialIsAnimated && !oursIsAnimated);
       const warnIncomplete = item.fullDuration === false || fEval < item.framesTotal;
       const warnDrift = item.durationAligned === false || Number(item.durationDeltaSec || 0) > 0.025;
+      const parity = classifyShowcaseParity(item);
       const oursChipLabel = oursIsAnimated
         ? "Ours · " + fEval + "/" + item.framesTotal + "f · " + durActual + "s @ " + fpsVal + "fps"
         : "Ours Static · " + (item.width || 0) + "×" + (item.height || 0);
       const playerBarHtml =
         '<div class="lb-player-bar">' +
-        '<button id="btnLbPlayPause" class="btn" type="button">' + (state.lbPaused ? "▶ Play" : "⏸ Pause") + "</button>" +
+        '<button id="btnLbPlayPause" class="btn" type="button" aria-pressed="' + (state.lbPaused ? "true" : "false") + '">' + (state.lbPaused ? "▶ Play" : "⏸ Pause") + "</button>" +
         '<button id="btnLbPrevFrame" class="btn" type="button">◀ Prev Frame</button>' +
         '<button id="btnLbNextFrame" class="btn" type="button">▶ Next Frame</button>' +
+        '<button id="btnLbRestart" class="btn" type="button" title="Sync restart Official and Ours to Frame 0">↻ Sync Restart</button>' +
         '<input id="lbFrameScrubber" class="lb-scrubber" type="range" min="0" max="0" value="0" step="1" aria-label="Frame Scrubber">' +
         '<span id="lbFrameReadout" class="lb-frame-readout">Frame 1 / 1</span>' +
         "</div>";
       const metaChips =
         '<div class="meta-row">' +
         '<span class="chip accent">' + (item.packTag === "w105" ? "W105B New" : item.packTag === "new50" ? "New v1.22" : "Classic 113") + "</span>" +
+        '<span class="badge ' + esc(parity.parityClass) + '">' + esc(parity.parityLabel) + "</span>" +
+        '<span class="badge ' + esc(parity.officialRefClass) + '">' + esc(parity.officialRefLabel) + "</span>" +
         '<span class="chip">' + item.width + "×" + item.height + " (render " + item.renderedWidth + "×" + item.renderedHeight + ")</span>" +
         '<span class="chip ' + (item.fullDuration ? "ok" : "") + '">' + fEval + "/" + item.framesTotal + "f · " + fpsVal + " FPS · " + durActual + "s / " + durExpected + "s (Δ" + durDelta + "s)</span>" +
         (item.officialSrc
-          ? '<span class="chip ' + (item.officialIsAnimated ? "ok" : "") + '">Official: ' + (item.officialIsAnimated ? "GIF" : "Static") + " " + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s (" + esc(item.officialSource || "ref") + ")</span>"
+          ? '<span class="chip ' + (item.officialIsAnimated ? "ok" : "") + '">' + esc(parity.officialRefLabel) + ": " + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s (" + esc(item.officialSource || "ref") + ")</span>"
           : "") +
         (warnStaticMismatch ? '<span class="chip bad">STATIC MISMATCH</span>' : "") +
         (warnIncomplete ? '<span class="chip" style="border-color:rgba(245,158,11,.5);color:#fbbf24">INCOMPLETE FRAMES</span>' : "") +
@@ -1867,8 +2096,8 @@ export function buildDashboardJs() {
       if (state.lbGifMode === "official" && item.officialSrc) {
         const offChipCls = item.officialIsAnimated ? "chip ok" : "chip";
         const offChip = item.officialIsAnimated
-          ? "Official GIF · " + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s"
-          : "Official Static (" + (item.officialWidth || item.width) + "×" + (item.officialHeight || item.height) + ")";
+          ? "Official Animated GIF · " + (item.officialFrames || 1) + "f · " + Number(item.officialDurationSec || 0).toFixed(2) + "s"
+          : "Official Static Ref (" + (item.officialWidth || item.width) + "×" + (item.officialHeight || item.height) + ")";
         body.innerHTML =
           '<div class="compare-grid">' +
           '<div class="stage checker' + (state.lbZoom > 0 ? " zoomed" : "") + '">' +
@@ -1914,6 +2143,7 @@ export function buildDashboardJs() {
         btnPP.addEventListener("click", () => {
           state.lbPaused = !state.lbPaused;
           btnPP.textContent = state.lbPaused ? "▶ Play" : "⏸ Pause";
+          btnPP.setAttribute("aria-pressed", state.lbPaused ? "true" : "false");
           kickMasterClock();
         });
       }
@@ -1921,11 +2151,22 @@ export function buildDashboardJs() {
       if (btnPrevF) btnPrevF.addEventListener("click", () => stepLightboxFrame(-1));
       const btnNextF = $("btnLbNextFrame");
       if (btnNextF) btnNextF.addEventListener("click", () => stepLightboxFrame(1));
+      const btnRestart = $("btnLbRestart");
+      if (btnRestart) {
+        btnRestart.addEventListener("click", () => {
+          state.lbElapsedMs = 0;
+          paintAllVisibleNow();
+          kickMasterClock();
+        });
+      }
       const scrubber = $("lbFrameScrubber");
       if (scrubber) {
         scrubber.addEventListener("input", (e) => {
           state.lbPaused = true;
-          if (btnPP) btnPP.textContent = "▶ Play";
+          if (btnPP) {
+            btnPP.textContent = "▶ Play";
+            btnPP.setAttribute("aria-pressed", "true");
+          }
           seekLightboxToFrameIndex(e.target.value);
         });
       }
@@ -2098,13 +2339,26 @@ export function buildDashboardJs() {
     if ($("btnGifPlayPause")) {
       $("btnGifPlayPause").addEventListener("click", () => {
         state.gifPaused = !state.gifPaused;
-        $("btnGifPlayPause").textContent = state.gifPaused ? "▶ Play All" : "⏸ Pause All";
+        syncWallPlayPauseButton();
         kickMasterClock();
       });
+    }
+    if ($("btnGifPrevFrame")) {
+      $("btnGifPrevFrame").addEventListener("click", () => stepWallFrame(-1));
+    }
+    if ($("btnGifNextFrame")) {
+      $("btnGifNextFrame").addEventListener("click", () => stepWallFrame(1));
     }
     if ($("btnGifSyncAll")) {
       $("btnGifSyncAll").addEventListener("click", () => {
         resetGlobalClockToZero();
+      });
+    }
+    if ($("gifWallScrubber")) {
+      $("gifWallScrubber").addEventListener("input", (e) => {
+        state.gifPaused = true;
+        syncWallPlayPauseButton();
+        seekWallToFrameIndex(e.target.value);
       });
     }
     if ($("btnLbSync")) {
@@ -2136,10 +2390,7 @@ export function buildDashboardJs() {
       state.tblQuery = e.target.value;
       renderChecksTable();
     });
-    $("btnClose").addEventListener("click", () => {
-      $("lightboxModal").classList.remove("open");
-      kickMasterClock();
-    });
+    $("btnClose").addEventListener("click", () => closeLightbox());
     $("btnCompare").addEventListener("click", () => {
       if (state.lbType === "gif") {
         const item = state.lbList[state.lbIdx];
@@ -2174,20 +2425,14 @@ export function buildDashboardJs() {
       renderLightbox();
     });
     $("lightboxModal").addEventListener("click", (e) => {
-      if (e.target === $("lightboxModal")) {
-        $("lightboxModal").classList.remove("open");
-        kickMasterClock();
-      }
+      if (e.target === $("lightboxModal")) closeLightbox();
     });
     window.addEventListener("keydown", (e) => {
       if (!$("lightboxModal").classList.contains("open")) return;
-      if (e.key === "Escape") {
-        $("lightboxModal").classList.remove("open");
-        kickMasterClock();
-      }
+      if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowLeft") $("btnPrev").click();
       if (e.key === "ArrowRight") $("btnNext").click();
-      if (e.key === " " && state.lbType === "gif") {
+      if (e.key === " " && state.lbType === "gif" && !["BUTTON", "INPUT", "SELECT", "A"].includes(e.target?.tagName)) {
         e.preventDefault();
         const btnPP = $("btnLbPlayPause");
         if (btnPP) btnPP.click();
@@ -2238,10 +2483,10 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
       </div>
     </header>
 
-    <nav class="primary-nav" aria-label="Workbench Views">
-      <button class="nav-tab active" data-view="matrix">Feature × Platform Matrix <span id="navMatrixCount" class="nav-count">—</span></button>
-      <button class="nav-tab" data-view="showcase-gifs">All 163 Showcase GIFs &amp; Pixel Diff <span id="navGifsCount" class="nav-count">—</span></button>
-      <button class="nav-tab" data-view="performance">Performance &amp; Assertions <span id="navPerfCount" class="nav-count">—</span></button>
+    <nav class="primary-nav" role="tablist" aria-label="Workbench Views">
+      <button class="nav-tab active" role="tab" aria-selected="true" data-view="matrix">Feature × Platform Matrix <span id="navMatrixCount" class="nav-count">—</span></button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-view="showcase-gifs">All 163 Showcase GIFs &amp; Pixel Diff <span id="navGifsCount" class="nav-count">—</span></button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-view="performance">Performance &amp; Assertions <span id="navPerfCount" class="nav-count">—</span></button>
     </nav>
 
     <div id="platformStrip" class="plat-strip"></div>
@@ -2260,17 +2505,23 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
     <section id="view-showcase-gifs" class="view-pane">
       <div class="filters">
         <div id="gifFilterPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-        <button id="btnGifCompareToggle" class="btn primary" type="button">Compare: Official ⇄ Ours</button>
-        <button id="btnGifPlayPause" class="btn" type="button" title="Pause or resume all synchronized showcases">⏸ Pause All</button>
-        <button id="btnGifSyncAll" class="btn" type="button" title="Reset all visible showcases to Frame 0">↻ Sync Frame 0</button>
+        <button id="btnGifCompareToggle" class="btn primary" type="button" aria-pressed="true">Compare: Official ⇄ Ours</button>
         <select id="gifSort" aria-label="Sort Showcases">
           <option value="rmse_desc">Sort: Worst RMSE First</option>
           <option value="name_asc">Sort: Name A → Z</option>
           <option value="frames_desc">Sort: Most Frames</option>
           <option value="size_desc">Sort: Largest GIF</option>
         </select>
-        <input id="gifSearch" type="search" placeholder="Search 163 showcases...">
+        <input id="gifSearch" type="search" placeholder="Search 163 showcases..." aria-label="Search showcases">
         <span id="gifCountLabel" class="chip">0 / 163</span>
+      </div>
+      <div id="gifTransportBar" class="gif-transport-bar" role="region" aria-label="Synchronized Showcase Playback Controls">
+        <button id="btnGifPlayPause" class="btn" type="button" aria-pressed="false" title="Pause or resume all synchronized showcases">⏸ Pause All</button>
+        <button id="btnGifPrevFrame" class="btn" type="button" title="Step visible showcases back 1 frame">◀ Prev Frame</button>
+        <button id="btnGifNextFrame" class="btn" type="button" title="Step visible showcases forward 1 frame">▶ Next Frame</button>
+        <button id="btnGifSyncAll" class="btn" type="button" title="Reset all visible showcases to Frame 0">↻ Sync Restart</button>
+        <input id="gifWallScrubber" class="lb-scrubber gif-wall-scrubber" type="range" min="0" max="0" value="0" step="1" aria-label="Shared showcase timeline scrubber">
+        <span id="gifWallFrameReadout" class="lb-frame-readout gif-wall-readout">Frame 1 / 1 · 0%</span>
       </div>
       <div id="gifGrid" class="gif-grid compare-mode"></div>
     </section>
