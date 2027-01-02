@@ -630,6 +630,8 @@ export function aggregateAcceptanceData({
       overflowCount: totalOverflowCount,
       screenshotsTotal: allScreenshots.length,
       showcaseGifsTotal: showcaseGifs.length,
+      showcaseGifsCarriedForward: false,
+      showcaseGifsSourceRunId: null,
     },
     matrixSchema: {
       viewports: MATRIX_VIEWPORTS,
@@ -638,6 +640,7 @@ export function aggregateAcceptanceData({
     featureMatrix,
     diagnosticScreenshots,
     showcaseGifs,
+    showcaseGifsFallback: null,
     conformance,
     bptrSummary,
     platforms,
@@ -648,6 +651,7 @@ export function aggregateAcceptanceData({
 
 export function buildDashboardCss() {
   return `:root{
+  color-scheme:dark;
   --bg:#0b0e14;--surface:#121722;--surface-2:#192130;--border:#263146;
   --text:#e8eef9;--muted:#8d9bb5;--accent:#4f8cff;--accent-2:#38d9a9;
   --pass:#22c55e;--pass-bg:rgba(34,197,94,.14);--fail:#ef4444;--fail-bg:rgba(239,68,68,.15);
@@ -675,7 +679,12 @@ a{color:#7db0ff;text-decoration:none}
 .chip.ok{border-color:rgba(34,197,94,.35);color:#86efac}
 .chip.bad{border-color:rgba(239,68,68,.4);color:#fca5a5}
 .chip.accent{border-color:rgba(79,140,255,.45);color:#93c5fd}
-select,input[type=search]{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;max-width:100%;min-width:0}
+.chip.warn{background:var(--warn-bg);border-color:rgba(245,158,11,.42);color:#fcd34d}
+a.chip,a.chip:visited,#runLink,#runLink:visited{background-color:rgba(25,33,48,.92);background-image:linear-gradient(135deg,rgba(79,140,255,.20),rgba(56,217,169,.10));border:1px solid rgba(125,176,255,.42);color:#dbeafe;font-weight:600;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background-color .15s,border-color .15s,color .15s}
+select,input[type=search]{-webkit-appearance:none;appearance:none;color-scheme:dark;background-color:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12.5px;max-width:100%;min-width:0}
+select{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2393c5fd' d='M2.2 4.1 6 7.9l3.8-3.8 1.1 1.1L6 10.1 1.1 5.2z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px 12px;cursor:pointer}
+select option{background-color:var(--surface);color:var(--text)}
+#historySelect{background-color:rgba(25,33,48,.92);border:1px solid rgba(125,176,255,.38);color:#e8eef9;border-radius:10px;font-family:var(--mono);font-size:12px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:background-color .15s,border-color .15s,color .15s}
 select:focus,input[type=search]:focus{border-color:var(--accent)}
 .nav-tab:focus-visible,.vp-btn:focus-visible,.pill:focus-visible,.btn:focus-visible,.seg-btn:focus-visible,.tab:focus-visible,.gif-sync-btn:focus-visible,select:focus-visible,input[type=search]:focus-visible,input[type=range]:focus-visible,.mcell:focus-visible,.gif-card:focus-visible,.diag-drawer summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -731,6 +740,9 @@ select:focus,input[type=search]:focus{border-color:var(--accent)}
 .diag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px;margin-top:14px}
 
 /* All 163 Showcase GIFs Wall */
+.fallback-banner{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;margin-bottom:12px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.38);color:#fde68a;font-size:12.5px}
+.fallback-banner.visible{display:flex}
+.fallback-banner strong{color:#fef08a}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;max-width:100%;min-width:0}
 .gif-transport-bar{position:sticky;top:8px;z-index:24;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:14px;background:rgba(18,23,34,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.32);max-width:100%;min-width:0}
 .compare-seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px;border-radius:10px;background:#0d121c;border:1px solid var(--border);max-width:100%;min-width:0}
@@ -839,6 +851,8 @@ table.data-tbl th{background:var(--surface-2);color:var(--muted);font-weight:700
 /* Hover-capable devices only (prevents sticky hover & lift transforms on touch) */
 @media(hover:hover){
   a:hover{text-decoration:underline}
+  a.chip:hover,#runLink:hover{background-color:rgba(31,44,68,.96);border-color:rgba(125,176,255,.78);color:#ffffff;text-decoration:none}
+  #historySelect:hover{background-color:rgba(31,44,68,.96);border-color:rgba(125,176,255,.72)}
   .nav-tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
   .vp-btn:hover{border-color:var(--accent);color:var(--text)}
   .pill:hover{border-color:var(--accent);color:var(--text)}
@@ -1961,6 +1975,7 @@ export function buildDashboardJs() {
     renderViewportBar();
     renderFeatureMatrix();
     renderDiagnosticDrawer();
+    renderGifFallbackBanner();
     renderGifFilters();
     renderGifWall();
     renderKpis();
@@ -2010,8 +2025,31 @@ export function buildDashboardJs() {
   function renderNavCounts() {
     const d = state.data;
     $("navMatrixCount").textContent = "5 Viewports × 6 Features";
-    $("navGifsCount").textContent = String((d.showcaseGifs || []).length) + " GIFs";
+    const gifCount = (d.showcaseGifs || []).length;
+    const isCarried = Boolean(d.showcaseGifsFallback && d.showcaseGifsFallback.carriedForward);
+    $("navGifsCount").textContent = String(gifCount) + (isCarried ? " GIFs (fallback)" : " GIFs");
     $("navPerfCount").textContent = String((d.checks || []).length) + " Checks";
+  }
+
+  function renderGifFallbackBanner() {
+    const el = $("gifFallbackBanner");
+    if (!el) return;
+    const fb = state.data?.showcaseGifsFallback;
+    if (fb && fb.carriedForward) {
+      const srcLabel = fb.sourceRunId ? "Run #" + fb.sourceRunId : "prior deployed snapshot";
+      const shaPart = fb.sourceCommitShort ? " (" + fb.sourceCommitShort + ")" : "";
+      el.innerHTML =
+        '<span><strong>Fallback Showcase Gallery (Carried Forward)</strong> · Current run produced 0 fresh Showcase GIFs; showing ' +
+        esc(fb.count || (state.data.showcaseGifs || []).length) +
+        " carried-forward GIFs from " +
+        esc(srcLabel + shaPart) +
+        ".</span>" +
+        '<span class="chip warn">Carried Forward</span>';
+      el.classList.add("visible");
+    } else {
+      el.innerHTML = "";
+      el.classList.remove("visible");
+    }
   }
 
   function renderPlatformStrip() {
@@ -2606,7 +2644,7 @@ export function buildDashboardJs() {
       { label: "Control Traversal Coverage", val: s.controlCoveragePct + "%", sub: s.controlsVisited + " / " + s.controlsTotal + " controls · " + s.scenariosPassed + "/" + s.scenariosTotal + " scenarios" },
       { label: "Zero-Crash & Layout Hygiene", val: s.runtimeExceptions === 0 && s.overflowCount === 0 ? "CLEAN" : s.runtimeExceptions + " ERR / " + s.overflowCount + " OVF", sub: s.checksPassed + " / " + s.checksTotal + " assertions passed" },
       { label: "Cross-Platform Smoothness", val: avgFps + " FPS", sub: "Worst JS Turn P95: " + maxP95 + " ms · 60FPS target" },
-      { label: "All " + (s.showcaseGifsTotal || 163) + " Showcase GIFs", val: (s.showcaseGifsTotal || 0) + " / " + Math.max(163, s.showcaseGifsTotal || 0), sub: conf ? "EXACT " + (conf.totalExactCount ?? "—") + " · RMSE " + (conf.allMeanRmse ?? "—") + " · SSIM " + (conf.allMeanSsim ?? "—") : "Pixel-crisp LCT GIF89a" },
+      { label: "All " + (s.showcaseGifsTotal || 163) + " Showcase GIFs" + (s.showcaseGifsCarriedForward ? " (Fallback)" : ""), val: (s.showcaseGifsTotal || 0) + " / " + Math.max(163, s.showcaseGifsTotal || 0), sub: s.showcaseGifsCarriedForward ? "Carried forward from Run #" + (s.showcaseGifsSourceRunId || "prior") + " (current run produced 0)" : conf ? "EXACT " + (conf.totalExactCount ?? "—") + " · RMSE " + (conf.allMeanRmse ?? "—") + " · SSIM " + (conf.allMeanSsim ?? "—") : "Pixel-crisp LCT GIF89a" },
     ]
       .map((k) => '<div class="kpi"><div class="kpi-label">' + esc(k.label) + '</div><div class="kpi-val">' + esc(k.val) + '</div><div class="kpi-sub">' + esc(k.sub) + "</div></div>")
       .join("");
@@ -3050,6 +3088,7 @@ export function buildDashboardHtml({ title = "BitDance Studio — Cross-Platform
 
     <!-- VIEW 2: All 163 Showcase Animated GIFs & Pixel Diff -->
     <section id="view-showcase-gifs" class="view-pane">
+      <div id="gifFallbackBanner" class="fallback-banner" role="status" aria-live="polite"></div>
       <div class="filters">
         <div id="gifFilterPills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
         <button id="btnGifCompareToggle" class="btn primary" type="button" aria-pressed="true">Compare: Official ⇄ Ours</button>
@@ -3175,6 +3214,115 @@ function copyDirClean(src, dst, skipDirNames = null) {
   }
 }
 
+function stripParentPrefix(relPath) {
+  let s = String(relPath || "").replaceAll("\\", "/").trim();
+  while (s.startsWith("../")) s = s.slice(3);
+  return s.replace(/^\/+/, "");
+}
+
+export function resolvePriorShowcaseGifs({ existingSiteDir = "", effectiveHistoryDir = "" } = {}) {
+  const candidates = [];
+  if (existingSiteDir && existsSync(existingSiteDir)) {
+    const rootData = readJsonIfExists(join(existingSiteDir, "data", "latest.json"));
+    if (rootData) {
+      candidates.push({
+        data: rootData,
+        gifsRootCandidates: [join(existingSiteDir, "showcase-gifs")],
+      });
+    }
+  }
+  if (effectiveHistoryDir && existsSync(effectiveHistoryDir)) {
+    const histIdx = readJsonIfExists(join(effectiveHistoryDir, "index.json"));
+    const orderedIds = [];
+    if (Array.isArray(histIdx?.snapshots)) {
+      for (const s of histIdx.snapshots) {
+        if (s?.id && s.id !== "latest") orderedIds.push(String(s.id));
+      }
+    }
+    for (const ent of readdirSync(effectiveHistoryDir, { withFileTypes: true })) {
+      if (ent.isDirectory() && !orderedIds.includes(ent.name)) {
+        orderedIds.push(ent.name);
+      }
+    }
+    for (const id of orderedIds) {
+      const snapDir = join(effectiveHistoryDir, id);
+      const snapData = readJsonIfExists(join(snapDir, "data", "latest.json"));
+      if (!snapData) continue;
+      const gifsRootCandidates = [];
+      if (existsSync(join(snapDir, "showcase-gifs"))) {
+        gifsRootCandidates.push(join(snapDir, "showcase-gifs"));
+      }
+      if (existingSiteDir && existsSync(join(existingSiteDir, "showcase-gifs"))) {
+        gifsRootCandidates.push(join(existingSiteDir, "showcase-gifs"));
+      }
+      candidates.push({ data: snapData, gifsRootCandidates });
+    }
+  }
+
+  for (const cand of candidates) {
+    const rawItems = Array.isArray(cand.data?.showcaseGifs) ? cand.data.showcaseGifs : [];
+    if (rawItems.length === 0) continue;
+    for (const gifsRoot of cand.gifsRootCandidates) {
+      if (!gifsRoot || !existsSync(gifsRoot)) continue;
+      const resolveRelIfPresent = (rawPath) => {
+        if (!rawPath) return null;
+        const clean = stripParentPrefix(rawPath);
+        if (!clean.startsWith("showcase-gifs/")) return null;
+        const sub = clean.slice("showcase-gifs/".length);
+        return existsSync(join(gifsRoot, sub)) ? clean : null;
+      };
+      const verifiedItems = [];
+      for (const item of rawItems) {
+        const gifSrc = resolveRelIfPresent(item.gifSrc);
+        if (!gifSrc) continue;
+        verifiedItems.push({
+          ...item,
+          gifSrc,
+          triptychSrc: resolveRelIfPresent(item.triptychSrc),
+          officialSrc: resolveRelIfPresent(item.officialSrc),
+          carriedForward: true,
+        });
+      }
+      if (verifiedItems.length === 0) continue;
+
+      const prevFb = cand.data.showcaseGifsFallback?.carriedForward ? cand.data.showcaseGifsFallback : null;
+      const sourceRunId = String(prevFb?.sourceRunId || cand.data.runId || "prior");
+      const sourceCommitSha = String(prevFb?.sourceCommitSha || cand.data.commitSha || "unknown");
+      const sourceCommitShort = String(
+        prevFb?.sourceCommitShort ||
+          cand.data.commitShort ||
+          (sourceCommitSha !== "unknown" ? sourceCommitSha.slice(0, 12) : "unknown"),
+      );
+      const sourceTimestamp = String(prevFb?.sourceTimestamp || cand.data.timestamp || "");
+
+      return {
+        gifsRoot,
+        items: verifiedItems,
+        fallback: {
+          carriedForward: true,
+          reason: "Current run produced 0 showcase GIFs; carried forward from prior deployed snapshot.",
+          sourceRunId,
+          sourceCommitSha,
+          sourceCommitShort,
+          sourceTimestamp,
+          count: verifiedItems.length,
+        },
+      };
+    }
+  }
+  return null;
+}
+
+function applyCarriedForwardShowcaseGifs(data, prior) {
+  if (!prior || !Array.isArray(prior.items) || prior.items.length === 0) return data;
+  data.showcaseGifs = prior.items;
+  data.showcaseGifsFallback = prior.fallback;
+  data.summary.showcaseGifsTotal = prior.items.length;
+  data.summary.showcaseGifsCarriedForward = true;
+  data.summary.showcaseGifsSourceRunId = prior.fallback.sourceRunId;
+  return data;
+}
+
 function rewriteSnapshotGifLinks(data) {
   if (!Array.isArray(data?.showcaseGifs) || data.showcaseGifs.length === 0) return data;
   return {
@@ -3253,7 +3401,16 @@ export function buildAcceptanceDashboard({
       repo,
       timestamp,
     });
-    const snapData = rootHasShowcaseGifs ? rewriteSnapshotGifLinks(data) : data;
+    if (data.showcaseGifs.length === 0) {
+      const priorGifs = resolvePriorShowcaseGifs({ existingSiteDir, effectiveHistoryDir });
+      if (priorGifs) {
+        if (!existsSync(join(absOut, "showcase-gifs"))) {
+          copyDirClean(priorGifs.gifsRoot, join(absOut, "showcase-gifs"));
+        }
+        applyCarriedForwardShowcaseGifs(data, priorGifs);
+      }
+    }
+    const snapData = existsSync(join(absOut, "showcase-gifs")) ? rewriteSnapshotGifLinks(data) : data;
     writeFileSync(join(snapDir, "assets", "dashboard.css"), css, "utf8");
     writeFileSync(join(snapDir, "assets", "dashboard.js"), js, "utf8");
     writeFileSync(join(snapDir, "index.html"), html, "utf8");
@@ -3274,14 +3431,23 @@ export function buildAcceptanceDashboard({
       timestamp,
     });
 
-    // Preserve existing root showcase-gifs/ when a promoted build (e.g. pre-merge main) emits none,
-    // so archived snapshots referencing ../../showcase-gifs/ never 404.
-    if (
-      !existsSync(join(absOut, "showcase-gifs")) &&
-      existingSiteDir &&
-      existsSync(join(existingSiteDir, "showcase-gifs"))
-    ) {
-      copyDirClean(join(existingSiteDir, "showcase-gifs"), join(absOut, "showcase-gifs"));
+    // If the current run produced 0 showcase GIFs (e.g. partial failure), carry forward
+    // existing showcase-gifs/ & verified metadata from the prior deployed gh-pages snapshot
+    // (clearly tagged as carried-forward / fallback without masking any gate failure).
+    if (data.showcaseGifs.length === 0) {
+      const priorGifs = resolvePriorShowcaseGifs({ existingSiteDir, effectiveHistoryDir });
+      if (priorGifs) {
+        if (!existsSync(join(absOut, "showcase-gifs"))) {
+          copyDirClean(priorGifs.gifsRoot, join(absOut, "showcase-gifs"));
+        }
+        applyCarriedForwardShowcaseGifs(data, priorGifs);
+      } else if (
+        !existsSync(join(absOut, "showcase-gifs")) &&
+        existingSiteDir &&
+        existsSync(join(existingSiteDir, "showcase-gifs"))
+      ) {
+        copyDirClean(join(existingSiteDir, "showcase-gifs"), join(absOut, "showcase-gifs"));
+      }
     }
 
     writeFileSync(join(absOut, "assets", "dashboard.css"), css, "utf8");

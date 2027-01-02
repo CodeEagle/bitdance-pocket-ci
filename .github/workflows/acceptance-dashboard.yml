@@ -48,6 +48,8 @@ jobs:
       app_version: ${{ steps.run_win.outputs.app_version }}
       app_build: ${{ steps.run_win.outputs.app_build }}
       target_branch: ${{ steps.target_ref.outputs.branch }}
+      guest_assets_ready: ${{ steps.run_win.outputs.guest_assets_ready }}
+      web_dist_ready: ${{ steps.run_win.outputs.web_dist_ready }}
     steps:
       - name: Checkout Public CI Repo
         uses: actions/checkout@v4
@@ -157,7 +159,6 @@ jobs:
           npm run check
           npm run lint
           npm run build:mobile
-          npm run build:web
 
           SDK_VERSION="$(node -p "require('node:fs').existsSync(process.env.POCKET_SDK_ROOT + '/package.json') ? (JSON.parse(require('node:fs').readFileSync(process.env.POCKET_SDK_ROOT + '/package.json', 'utf8')).version || '${OPEN_SDK_VERSION}') : '${OPEN_SDK_VERSION}'")"
           BC_ABI="$(node -p "JSON.parse(require('node:fs').readFileSync('flutter/assets/app.bytecode.json', 'utf8')).runtimeAbi || '${OPEN_SDK_ABI}'")"
@@ -166,12 +167,16 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/guest-flutter-assets" "$RUNNER_TEMP/guest-web-dist"
           cp flutter/assets/app.qjbc flutter/assets/app.pak flutter/assets/app.bytecode.json flutter/assets/guest-manifest.json "$RUNNER_TEMP/guest-flutter-assets/"
+          echo "guest_assets_ready=true" >> "$GITHUB_OUTPUT"
+
+          npm run build:web
           (cd build/web && tar -czf ../PixelComposerPocket-web.tar.gz .)
           mv build/PixelComposerPocket-web.tar.gz "$RUNNER_TEMP/guest-web-dist/PixelComposerPocket-web.tar.gz"
           WEB_BYTES="$(node -p "require('node:fs').statSync(process.env.RUNNER_TEMP + '/guest-web-dist/PixelComposerPocket-web.tar.gz').size")"
           QJBC_BYTES="$(node -p "require('node:fs').statSync('flutter/assets/app.qjbc').size + require('node:fs').statSync('flutter/assets/app.pak').size")"
           printf '{"source_sha":"%s","sdk_version":"%s","bytecode_abi":"%s","web_bytes":%s,"guest_bytes":%s}\n' \
             "$SOURCE_SHA" "$SDK_VERSION" "$BC_ABI" "$WEB_BYTES" "$QJBC_BYTES" > "$RUNNER_TEMP/guest-web-dist/guest-meta.json"
+          echo "web_dist_ready=true" >> "$GITHUB_OUTPUT"
 
           DURATION_PRE=$(( $(date +%s) - T_START ))
           node "$GITHUB_WORKSPACE/ci-runner/scripts/run_native_probe_acceptance.mjs" \
@@ -200,22 +205,25 @@ jobs:
           fi
 
       - name: Upload Guest Assets for Downstream Native & Web Jobs
+        if: ${{ always() && !cancelled() && steps.run_win.outputs.guest_assets_ready == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: guest-flutter-assets
           path: ${{ runner.temp }}/guest-flutter-assets/*
           retention-days: 1
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Upload Compiled Web Studio Bundle
+        if: ${{ always() && !cancelled() && steps.run_win.outputs.web_dist_ready == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: guest-web-dist
           path: ${{ runner.temp }}/guest-web-dist/*
           retention-days: 1
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Upload Mobile Probe Baseline for Android Job
+        if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: mobile-probe-baseline
@@ -235,6 +243,7 @@ jobs:
   probe-macos-ios-arm64:
     name: "2/6 macOS + iOS arm64 · Zero-Queue Cross-Compile, FFI/SHA-256 & 5-Viewport Baseline"
     needs: probe-windows-x64
+    if: ${{ !cancelled() && needs.probe-windows-x64.outputs.source_sha != '' && needs.probe-windows-x64.outputs.guest_assets_ready == 'true' }}
     runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
@@ -587,6 +596,7 @@ jobs:
   probe-linux-conformance:
     name: "3/6 Linux x64 · 163-Project Pixel Conformance & Visual Regression"
     needs: probe-windows-x64
+    if: ${{ !cancelled() && needs.probe-windows-x64.outputs.source_sha != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -613,8 +623,8 @@ jobs:
         working-directory: private-src
         env:
           SOURCE_SHA: ${{ needs.probe-windows-x64.outputs.source_sha }}
-          SDK_VERSION: ${{ needs.probe-windows-x64.outputs.sdk_version }}
-          BC_ABI: ${{ needs.probe-windows-x64.outputs.bytecode_abi }}
+          SDK_VERSION: ${{ needs.probe-windows-x64.outputs.sdk_version || needs.probe-windows-x64.outputs.open_sdk_version || 'unknown' }}
+          BC_ABI: ${{ needs.probe-windows-x64.outputs.bytecode_abi || 'qjbc-v1' }}
         run: |
           set -euo pipefail
           T_START=$(date +%s)
@@ -944,6 +954,7 @@ jobs:
   probe-web-wasm:
     name: "4/6 Web WASM · Headless Chromium / WebGL Acceptance"
     needs: probe-windows-x64
+    if: ${{ !cancelled() && needs.probe-windows-x64.outputs.source_sha != '' && needs.probe-windows-x64.outputs.web_dist_ready == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -1018,6 +1029,7 @@ jobs:
   probe-android-arm64:
     name: "5/6 Android arm64-v8a · Release APK, JNI Symbols & Mobile Probe"
     needs: probe-windows-x64
+    if: ${{ !cancelled() && needs.probe-windows-x64.outputs.source_sha != '' && needs.probe-windows-x64.outputs.guest_assets_ready == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
