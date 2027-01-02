@@ -1,0 +1,16 @@
+FAILED COMMAND: node --experimental-strip-types tests/test_w53d_store_and_testflight_contract.mjs
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: app.tsx must pass showQuickUpdate={otaAllowed()} to MobileWorkspacePaneSwitcher
+    at file:///home/runner/work/bitdance-pocket-ci/bitdance-pocket-ci/private-src/tests/test_w53d_store_and_testflight_contract.mjs:555:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
